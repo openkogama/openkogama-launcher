@@ -171,8 +171,16 @@ jobs:
           cmake --build build/launcher
           cmake --install build/launcher --prefix "$PWD/dist"
           cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 dist/lib/
-          if env -u LD_LIBRARY_PATH ldd dist/openkogama-launcher | grep "not found"; then exit 1; fi
-          if objdump -T dist/openkogama-launcher dist/lib/*.so* | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
+          if ! readelf -d dist/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
+          if [ ! -d dist/plugins ]; then echo "no Qt plugins deployed"; exit 1; fi
+          for f in dist/openkogama-launcher dist/plugins/*/*.so; do
+            [ -f "$f" ] || continue
+            if env -u LD_LIBRARY_PATH ldd "$f" | grep -E "not found|=> /usr/lib[^ ]*/libQt6"; then
+              echo "unresolved or host Qt library in $f"
+              exit 1
+            fi
+          done
+          if objdump -T dist/openkogama-launcher dist/lib/*.so* dist/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
 
       - name: package
         env:
