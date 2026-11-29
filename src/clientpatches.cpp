@@ -417,7 +417,7 @@ const QList<ClientPatch> &ClientPatches::all() {
 }
 
 QStringList ClientPatches::apply(const QString &instancePath, const QString &serverUrl, const QString &version, const std::optional<QStringList> &features,
-    QStringList *active, QString *themes) {
+    QStringList *active, QString *themes, bool tunneled) {
     QStringList notes;
     if (Settings::clientPatch(SeveralWindows))
         if (const int released = SingleInstance::release(Paths::instances()); released > 0)
@@ -437,7 +437,7 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (Settings::clientPatch(WorldSwitch)) fixes << WorldSwitch;
     if (Settings::clientPatch(ServerTeleport)) fixes << ServerTeleport;
     if (Settings::clientPatch(Camera)) fixes << Camera;
-    if (Settings::clientPatch(Tcp) && features && features->contains(Tcp) && !udpReaches(serverUrl, ServerFeatures::udpPort(serverUrl)))
+    if (!tunneled && Settings::clientPatch(Tcp) && features && features->contains(Tcp) && !udpReaches(serverUrl, ServerFeatures::udpPort(serverUrl)))
         fixes << Tcp;
     QStringList applied;
     const bool mods = Settings::clientPatch(Mods);
