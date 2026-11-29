@@ -9,10 +9,13 @@
 #include "paths.h"
 #include "gameruntime.h"
 #include "gamelauncher.h"
+#include "clientpatches.h"
+#include "serverfeatures.h"
 #include "centereddelegate.h"
 #include <QApplication>
 #include <QBuffer>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -670,6 +673,33 @@ private slots:
             QVERIFY(QDir::cleanPath(b.path).startsWith(managedRoot));
     }
 #endif
+
+    void tunneledJoinNeverAppliesTcpPatch()
+    {
+        MockServer server;
+        // Simulate an unpatched host behind a P2P tunnel that still advertises "tcp"
+        // and an unreachable local UDP port (e.g. port 9).
+        server.routes["/api/server"] = QByteArrayLiteral(
+            "{\"title\":\"Hosted\",\"udp\":9,\"features\":[\"player\",\"tcp\"]}");
+        const auto features = ServerFeatures::fetch(server.url());
+        QVERIFY(features.has_value());
+        QVERIFY(features->contains("tcp"));
+        QCOMPARE(ServerFeatures::udpPort(server.url()), 9);
+
+        QTemporaryDir inst;
+        QVERIFY(inst.isValid());
+        Settings::setClientPatch("tcp", true);
+
+        QStringList active;
+        QElapsedTimer timer;
+        timer.start();
+        const QStringList notes = ClientPatches::apply(inst.path(), server.url(), "3.5.18", features, &active, nullptr, /*tunneled=*/true);
+        // Should skip the 3x700ms UDP probe and never select the TCP patch on a P2P tunnel.
+        QVERIFY(timer.elapsed() < 1500);
+        QVERIFY(!active.contains("tcp"));
+        for (const QString &note : notes)
+            QVERIFY(!note.contains("TCP"));
+    }
 
     void cleanupTestCase()
     {
