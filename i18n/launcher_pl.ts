@@ -179,215 +179,215 @@
     <name>ArchiveBrowser</name>
     <message>
         <source>Search archived maps...</source>
-        <translation type="unfinished"></translation>
+        <translation>Szukaj w archiwum map...</translation>
     </message>
     <message>
         <source>Search archived avatars...</source>
-        <translation type="unfinished"></translation>
+        <translation>Szukaj w archiwum awatarów...</translation>
     </message>
     <message>
         <source>Search archived models...</source>
-        <translation type="unfinished"></translation>
+        <translation>Szukaj w archiwum modeli...</translation>
     </message>
     <message>
         <source>All regions</source>
-        <translation type="unfinished"></translation>
+        <translation>Wszystkie regiony</translation>
     </message>
     <message>
         <source>All types</source>
-        <translation type="unfinished"></translation>
+        <translation>Wszystkie rodzaje</translation>
     </message>
     <message>
         <source>Most played</source>
-        <translation type="unfinished"></translation>
+        <translation>Najczęściej grane</translation>
     </message>
     <message>
         <source>Most liked</source>
-        <translation type="unfinished"></translation>
+        <translation>Najwięcej polubień</translation>
     </message>
     <message>
         <source>Newest</source>
-        <translation type="unfinished"></translation>
+        <translation>Najnowsze</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nazwa</translation>
     </message>
     <message>
         <source>Most popular</source>
-        <translation type="unfinished"></translation>
+        <translation>Najpopularniejsze</translation>
     </message>
     <message>
         <source>Most cubes</source>
-        <translation type="unfinished"></translation>
+        <translation>Najwięcej kostek</translation>
     </message>
     <message>
         <source>All years</source>
-        <translation type="unfinished"></translation>
+        <translation>Wszystkie lata</translation>
     </message>
     <message>
         <source>Archived maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Mapy z archiwum</translation>
     </message>
     <message>
         <source>Archived avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Awatary z archiwum</translation>
     </message>
     <message>
         <source>Archived models</source>
-        <translation type="unfinished"></translation>
+        <translation>Modele z archiwum</translation>
     </message>
     <message>
         <source>Loading maps archive...</source>
-        <translation type="unfinished"></translation>
+        <translation>Wczytywanie archiwum map...</translation>
     </message>
     <message>
         <source>Loading avatars archive...</source>
-        <translation type="unfinished"></translation>
+        <translation>Wczytywanie archiwum awatarów...</translation>
     </message>
     <message>
         <source>Loading models archive...</source>
-        <translation type="unfinished"></translation>
+        <translation>Wczytywanie archiwum modeli...</translation>
     </message>
     <message>
         <source>Could not load the archive. Press F5 to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się wczytać archiwum. Naciśnij F5, żeby spróbować ponownie.</translation>
     </message>
     <message>
         <source>Untitled map</source>
-        <translation type="unfinished"></translation>
+        <translation>Mapa bez nazwy</translation>
     </message>
     <message>
         <source>Model %1</source>
-        <translation type="unfinished">Model %1</translation>
+        <translation>Model %1</translation>
     </message>
     <message>
         <source>Avatar %1</source>
-        <translation type="unfinished">Awatar %1</translation>
+        <translation>Awatar %1</translation>
     </message>
     <message>
         <source>No archived maps match your search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Żadna mapa z archiwum nie pasuje do wyszukiwania.</translation>
     </message>
     <message>
         <source>No archived avatars match your search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Żaden awatar z archiwum nie pasuje do wyszukiwania.</translation>
     </message>
     <message>
         <source>No archived models match your search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Żaden model z archiwum nie pasuje do wyszukiwania.</translation>
     </message>
     <message>
         <source>%1 plays</source>
-        <translation type="unfinished"></translation>
+        <translation>zagrania: %1</translation>
     </message>
     <message numerus="yes">
         <source>%n map(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mapa</numerusform>
+            <numerusform>%n mapy</numerusform>
+            <numerusform>%n map</numerusform>
         </translation>
     </message>
     <message>
         <source>%1 cubes</source>
-        <translation type="unfinished"></translation>
+        <translation>kostki: %1</translation>
     </message>
     <message>
         <source>by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>autor: %1</translation>
     </message>
     <message>
         <source>scale %1</source>
-        <translation type="unfinished"></translation>
+        <translation>skala %1</translation>
     </message>
     <message>
         <source>No map selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie wybrano mapy</translation>
     </message>
     <message>
         <source>No avatar selected</source>
-        <translation type="unfinished">Nie wybrano awatara</translation>
+        <translation>Nie wybrano awatara</translation>
     </message>
     <message>
         <source>No model selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie wybrano modelu</translation>
     </message>
     <message>
         <source>Add to my worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodaj do moich światów</translation>
     </message>
     <message>
         <source>Add to my avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodaj do moich awatarów</translation>
     </message>
     <message>
         <source>Add to my inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodaj do ekwipunku</translation>
     </message>
     <message numerus="yes">
         <source>%n selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Zaznaczono: %n</numerusform>
+            <numerusform>Zaznaczono: %n</numerusform>
+            <numerusform>Zaznaczono: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n map(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Dodaj %n mapę</numerusform>
+            <numerusform>Dodaj %n mapy</numerusform>
+            <numerusform>Dodaj %n map</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n avatar(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Dodaj %n awatar</numerusform>
+            <numerusform>Dodaj %n awatary</numerusform>
+            <numerusform>Dodaj %n awatarów</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n model(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Dodaj %n model</numerusform>
+            <numerusform>Dodaj %n modele</numerusform>
+            <numerusform>Dodaj %n modeli</numerusform>
         </translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Odśwież</translation>
     </message>
     <message>
         <source>Download matching client (%1)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobierz pasującego klienta (%1)...</translation>
     </message>
     <message>
         <source>Copy name</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopiuj nazwę</translation>
     </message>
     <message>
         <source>More by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Więcej od %1</translation>
     </message>
     <message>
         <source>Open on openkogama.org</source>
-        <translation type="unfinished"></translation>
+        <translation>Otwórz na openkogama.org</translation>
     </message>
     <message>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importuj</translation>
     </message>
     <message>
         <source>No download links are available for this map.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta mapa nie ma linków do pobrania.</translation>
     </message>
     <message>
         <source>Could not fetch map details: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się pobrać szczegółów mapy: %1</translation>
     </message>
 </context>
 <context>
@@ -410,7 +410,7 @@
     </message>
     <message>
         <source>the game window can be resized and maximized</source>
-        <translation type="unfinished"></translation>
+        <translation>można zmieniać rozmiar okna gry i je maksymalizować</translation>
     </message>
     <message>
         <source>could not patch %1, the game keeps its own</source>
@@ -430,11 +430,11 @@
     </message>
     <message>
         <source>Resizable and maximizable window</source>
-        <translation type="unfinished"></translation>
+        <translation>Okno ze zmianą rozmiaru i maksymalizacją</translation>
     </message>
     <message>
         <source>Enables window resizing and the maximize button on older KoGaMa versions that were built with a fixed window size, by setting resizableWindow in kogama_Data/globalgamemanagers or mainData. The original stays as .original next to it and comes back when this is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pozwala zmieniać rozmiar okna i włącza przycisk maksymalizacji w starszych wersjach KoGaMy, zbudowanych ze stałym rozmiarem okna, przez ustawienie resizableWindow w kogama_Data/globalgamemanagers albo mainData. Oryginał zostaje obok jako .original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
     <message>
         <source>Server sounds in the Sound Emitter list</source>
@@ -502,11 +502,11 @@
     </message>
     <message>
         <source>put the original boot.config back</source>
-        <translation type="unfinished"></translation>
+        <translation>przywrócono oryginalny boot.config</translation>
     </message>
     <message>
         <source>took the one window lock out of boot.config</source>
-        <translation type="unfinished"></translation>
+        <translation>usunięto blokadę jednego okna z boot.config</translation>
     </message>
     <message>
         <source>took okmod.dll and the mods out of the game</source>
@@ -526,15 +526,15 @@
     </message>
     <message>
         <source>other players show up 150 ms behind instead of 600 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>inni gracze są widoczni z opóźnieniem 150 ms zamiast 600 ms</translation>
     </message>
     <message>
         <source>the game no longer closes when it hides the E icon of an interface that is gone</source>
-        <translation type="unfinished"></translation>
+        <translation>gra nie zamyka się już, gdy chowa ikonę E interfejsu, którego już nie ma</translation>
     </message>
     <message>
         <source>Closes the lock that keeps a game version to one window, so another window can start. On versions with a kogama_Data/boot.config it also takes the single-instance line out of it, so a game left running in the background cannot keep the next one from starting. The original stays as boot.config.original and comes back when this is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zdejmuje blokadę, która trzyma wersję gry w jednym oknie, żeby mogło się otworzyć kolejne. W wersjach z kogama_Data/boot.config usuwa z niego też linię single-instance, żeby gra pozostawiona w tle nie blokowała startu następnej. Oryginał zostaje jako boot.config.original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
     <message>
         <source>Server themes</source>
@@ -554,19 +554,19 @@
     </message>
     <message>
         <source>Low latency</source>
-        <translation type="unfinished"></translation>
+        <translation>Niskie opóźnienie</translation>
     </message>
     <message>
         <source>Shows other players and what they move 150 ms behind instead of 600 ms, closer to a real-time game. The game sends your own movement 30 times a second instead of 5 and talks to the server up to 100 times a second instead of 14. Only on servers that offer it, because they have to time what they send for the shorter delay. Changes TransformNetworkManager, MVNetworkReporter and MVNetworkGame.Service in kogama_Data/Managed/Assembly-CSharp.dll, or in GameAssembly.dll on IL2CPP versions. The original stays as .original next to it and comes back when this is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pokazuje innych graczy i to, co przesuwają, z opóźnieniem 150 ms zamiast 600 ms, bliżej gry w czasie rzeczywistym. Gra wysyła twój ruch 30 razy na sekundę zamiast 5 i rozmawia z serwerem do 100 razy na sekundę zamiast 14. Działa tylko na serwerach, które to oferują, bo muszą dopasować to, co wysyłają, do krótszego opóźnienia. Zmienia TransformNetworkManager, MVNetworkReporter i MVNetworkGame.Service w kogama_Data/Managed/Assembly-CSharp.dll, a w wersjach IL2CPP w GameAssembly.dll. Oryginał zostaje obok jako .original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
     <message>
         <source>E icon fix</source>
-        <translation type="unfinished"></translation>
+        <translation>Poprawka ikony E</translation>
     </message>
     <message>
         <source>Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. The original stays as .original next to it and comes back when this is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie pozwala grze się zamknąć, gdy próbuje schować ikonę E po zniknięciu interfejsu, do którego ta ikona należy. Wersja 3.5 robi to na ekranie śmierci w każdej klatce, aż się podda i wczyta od nowa. Sprawia, że DesktopPlayModeController.HideEUseIcon pomija ikonę, której już nie ma, w GameAssembly.dll, albo opakowuje tę metodę w blok try w kogama_Data/Managed/Assembly-CSharp.dll. Oryginał zostaje obok jako .original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
     <message>
         <source>Mods</source>
@@ -609,7 +609,7 @@
     </message>
     <message>
         <source>this game version is already running in another window, which kept this one from starting, end kogama.exe in Task Manager and start the game again</source>
-        <translation type="unfinished"></translation>
+        <translation>ta wersja gry działa już w innym oknie i to ono nie pozwoliło jej wystartować, zakończ kogama.exe w Menedżerze zadań i uruchom grę ponownie</translation>
     </message>
     <message>
         <source>the game closed right after it started, an antivirus may have removed or blocked some of its files, deleting and installing this version again usually helps</source>
@@ -726,74 +726,74 @@
     <name>DownloadManager</name>
     <message>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Mapa</translation>
     </message>
     <message>
         <source>Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Awatar</translation>
     </message>
     <message>
         <source>Item</source>
-        <translation type="unfinished"></translation>
+        <translation>Przedmiot</translation>
     </message>
     <message>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Model</translation>
     </message>
 </context>
 <context>
     <name>DownloadsPopup</name>
     <message>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobrane</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Wyczyść</translation>
     </message>
     <message>
         <source>Cancel all</source>
-        <translation type="unfinished"></translation>
+        <translation>Anuluj wszystko</translation>
     </message>
     <message>
         <source>No downloads yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nic jeszcze nie pobrano.</translation>
     </message>
     <message>
         <source>Queued</source>
-        <translation type="unfinished"></translation>
+        <translation>W kolejce</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Anuluj</translation>
+        <translation>Anuluj</translation>
     </message>
     <message>
         <source>Downloading... %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobieranie... %1%</translation>
     </message>
     <message>
         <source>Downloading...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobieranie...</translation>
     </message>
     <message>
         <source>Added</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodano</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Pokaż</translation>
     </message>
     <message>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się</translation>
     </message>
     <message>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Ponów</translation>
     </message>
     <message>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Anulowano</translation>
     </message>
 </context>
 <context>
@@ -911,85 +911,87 @@ Jeśli to twoje konto, zaloguj się. W przeciwnym razie wybierz inny nick.</tran
     <name>GameRuntime</name>
     <message>
         <source>GE-Proton is required</source>
-        <translation type="unfinished"></translation>
+        <translation>Potrzebny jest GE-Proton</translation>
     </message>
     <message>
         <source>KoGaMa runs on Linux through GE-Proton, a Wine build made for games.
 
 Download and install the latest GE-Proton now? (~600 MB)</source>
-        <translation type="unfinished"></translation>
+        <translation>KoGaMa działa na Linuksie przez GE-Proton, wersję Wine zrobioną dla gier.
+
+Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobierz</translation>
     </message>
     <message>
         <source>Use system Wine</source>
-        <translation type="unfinished"></translation>
+        <translation>Użyj Wine z systemu</translation>
     </message>
     <message>
         <source>Checking for the latest GE-Proton release...</source>
-        <translation type="unfinished"></translation>
+        <translation>Sprawdzanie najnowszego wydania GE-Proton...</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Anuluj</translation>
+        <translation>Anuluj</translation>
     </message>
     <message>
         <source>Install GE-Proton</source>
-        <translation type="unfinished"></translation>
+        <translation>Instalacja GE-Proton</translation>
     </message>
     <message>
         <source>Could not check for GE-Proton releases: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się sprawdzić wydań GE-Proton: %1</translation>
     </message>
     <message>
         <source>The latest GE-Proton (%1) is already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Najnowszy GE-Proton (%1) jest już zainstalowany.</translation>
     </message>
     <message>
         <source>Could not find a compatible GE-Proton package for this architecture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie znaleziono paczki GE-Proton pasującej do tej architektury.</translation>
     </message>
     <message>
         <source>Could not get the checksum of %1. Please try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się pobrać sumy kontrolnej %1. Spróbuj ponownie.</translation>
     </message>
     <message>
         <source>Could not write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się zapisać do %1</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobieranie %1...</translation>
     </message>
     <message>
         <source>Downloading %1 (%2 / %3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobieranie %1 (%2 / %3)...</translation>
     </message>
     <message>
         <source>Could not download %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się pobrać %1: %2</translation>
     </message>
     <message>
         <source>Downloaded %1 failed checksum verification. Please try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobrany %1 nie przeszedł sprawdzenia sumy kontrolnej. Spróbuj ponownie.</translation>
     </message>
     <message>
         <source>Extracting %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Rozpakowywanie %1...</translation>
     </message>
     <message>
         <source>Could not extract %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się rozpakować %1.</translation>
     </message>
     <message>
         <source>The downloaded archive did not contain a valid GE-Proton runtime.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobrane archiwum nie zawierało działającego GE-Proton.</translation>
     </message>
     <message>
         <source>Could not move %1 into place.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się przenieść %1 na miejsce.</translation>
     </message>
 </context>
 <context>
@@ -1297,11 +1299,11 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
     </message>
     <message>
         <source>Downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobrane</translation>
     </message>
     <message>
         <source>Show ongoing and recent downloads</source>
-        <translation type="unfinished"></translation>
+        <translation>Pokaż trwające i ostatnie pobierania</translation>
     </message>
     <message>
         <source>&amp;Servers</source>
@@ -1459,59 +1461,63 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
     </message>
     <message>
         <source>Downloads (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobrane (%1)</translation>
     </message>
     <message>
         <source>Download matching client</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobierz pasującego klienta</translation>
     </message>
     <message>
         <source>No matching KoGaMa client version was found for this map.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie znaleziono wersji klienta KoGaMy pasującej do tej mapy.</translation>
     </message>
     <message>
         <source>You are already using a %1 client (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Już używasz klienta z roku %1 (%2).</translation>
     </message>
     <message>
         <source>You already have a %1 client installed (%2). Switch to it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Masz już zainstalowanego klienta z roku %1 (%2). Przełączyć się na niego teraz?</translation>
     </message>
     <message>
         <source>This map</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta mapa</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is from %2.
 
 Would you like to also download the matching KoGaMa %3 client (%4, %5)?</source>
-        <translation type="unfinished"></translation>
+        <translation>„%1” pochodzi z roku %2.
+
+Pobrać też pasującego klienta KoGaMy %3 (%4, %5)?</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is from %2.
 
 Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
-        <translation type="unfinished"></translation>
+        <translation>„%1” pochodzi z roku %2.
+
+Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobierz</translation>
     </message>
     <message>
         <source>Download map &amp;&amp; client</source>
-        <translation type="unfinished"></translation>
+        <translation>Pobierz mapę i klienta</translation>
     </message>
     <message>
         <source>Map only</source>
-        <translation type="unfinished"></translation>
+        <translation>Tylko mapę</translation>
     </message>
     <message>
         <source>Don&apos;t ask again when adding maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie pytaj więcej przy dodawaniu map</translation>
     </message>
     <message>
         <source>Add this item to your inventory?</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodać ten przedmiot do ekwipunku?</translation>
     </message>
     <message>
         <source>Server settings</source>
@@ -2002,15 +2008,15 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Install latest...</source>
-        <translation type="unfinished"></translation>
+        <translation>Zainstaluj najnowszy...</translation>
     </message>
     <message>
         <source>Runtime:</source>
-        <translation type="unfinished"></translation>
+        <translation>Środowisko:</translation>
     </message>
     <message>
         <source>Ask to download a matching KoGaMa client when adding archived maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Pytaj o pobranie pasującego klienta KoGaMy przy dodawaniu map z archiwum</translation>
     </message>
     <message>
         <source>Not signed in</source>
@@ -2030,11 +2036,11 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Automatic (newest GE-Proton)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatycznie (najnowszy GE-Proton)</translation>
     </message>
     <message>
         <source>System Wine</source>
-        <translation type="unfinished"></translation>
+        <translation>Wine z systemu</translation>
     </message>
     <message>
         <source>Language</source>
@@ -2383,43 +2389,43 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Archiwum</translation>
     </message>
     <message>
         <source>My worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Moje światy</translation>
     </message>
     <message>
         <source>Worlds saved on your computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Światy zapisane na twoim komputerze</translation>
     </message>
     <message>
         <source>Browse and download archived KoGaMa maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Przeglądaj i pobieraj mapy KoGaMy z archiwum</translation>
     </message>
     <message>
         <source>My avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Moje awatary</translation>
     </message>
     <message>
         <source>Avatars saved on your computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Awatary zapisane na twoim komputerze</translation>
     </message>
     <message>
         <source>Browse and download archived KoGaMa avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Przeglądaj i pobieraj awatary KoGaMy z archiwum</translation>
     </message>
     <message>
         <source>My inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Mój ekwipunek</translation>
     </message>
     <message>
         <source>Models saved on your computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Modele zapisane na twoim komputerze</translation>
     </message>
     <message>
         <source>Browse and download archived KoGaMa models</source>
-        <translation type="unfinished"></translation>
+        <translation>Przeglądaj i pobieraj modele KoGaMy z archiwum</translation>
     </message>
     <message>
         <source>Scale...</source>
@@ -2439,10 +2445,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>%n selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Zaznaczono: %n</numerusform>
+            <numerusform>Zaznaczono: %n</numerusform>
+            <numerusform>Zaznaczono: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -2551,7 +2557,7 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Export worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportuj światy</translation>
     </message>
     <message>
         <source>Export world</source>
@@ -2575,10 +2581,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>Delete %n world(s)? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usunąć %n świat? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n światy? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n światów? Tego nie da się cofnąć.</numerusform>
         </translation>
     </message>
     <message>
@@ -2587,62 +2593,62 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Some worlds could not be deleted because they are open in the game. Close them first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się usunąć części światów, bo są otwarte w grze. Najpierw je zamknij.</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usunąć %n awatar? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n awatary? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n awatarów? Tego nie da się cofnąć.</numerusform>
         </translation>
     </message>
     <message>
         <source>Your currently active avatar will be kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Awatar, którego teraz używasz, zostanie.</translation>
     </message>
     <message>
         <source>Could not delete some avatars.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się usunąć części awatarów.</translation>
     </message>
     <message>
         <source>Models and items (*.kgmodel *.kgitem *.kscubes *.json *.bin);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Modele i przedmioty (*.kgmodel *.kgitem *.kscubes *.json *.bin);;Wszystkie pliki (*)</translation>
     </message>
     <message>
         <source>Export item</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportuj przedmiot</translation>
     </message>
     <message>
         <source>KoGaMa items (*.kgitem)</source>
-        <translation type="unfinished"></translation>
+        <translation>Przedmioty KoGaMa (*.kgitem)</translation>
     </message>
     <message>
         <source>Could not delete some items.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się usunąć części przedmiotów.</translation>
     </message>
     <message numerus="yes">
         <source>Could not export %n item(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Nie udało się wyeksportować %n przedmiotu.</numerusform>
+            <numerusform>Nie udało się wyeksportować %n przedmiotów.</numerusform>
+            <numerusform>Nie udało się wyeksportować %n przedmiotów.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Export %n item(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eksportuj %n przedmiot...</numerusform>
+            <numerusform>Eksportuj %n przedmioty...</numerusform>
+            <numerusform>Eksportuj %n przedmiotów...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Delete %n item(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usuń %n przedmiot</numerusform>
+            <numerusform>Usuń %n przedmioty</numerusform>
+            <numerusform>Usuń %n przedmiotów</numerusform>
         </translation>
     </message>
     <message>
@@ -2659,10 +2665,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>Export %n world(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eksportuj %n świat...</numerusform>
+            <numerusform>Eksportuj %n światy...</numerusform>
+            <numerusform>Eksportuj %n światów...</numerusform>
         </translation>
     </message>
     <message>
@@ -2671,10 +2677,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>Delete %n world(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usuń %n świat</numerusform>
+            <numerusform>Usuń %n światy</numerusform>
+            <numerusform>Usuń %n światów</numerusform>
         </translation>
     </message>
     <message>
@@ -2715,7 +2721,7 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Export avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportuj awatary</translation>
     </message>
     <message>
         <source>Export avatar</source>
@@ -2747,18 +2753,18 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>Export %n avatar(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eksportuj %n awatar...</numerusform>
+            <numerusform>Eksportuj %n awatary...</numerusform>
+            <numerusform>Eksportuj %n awatarów...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usuń %n awatar</numerusform>
+            <numerusform>Usuń %n awatary</numerusform>
+            <numerusform>Usuń %n awatarów</numerusform>
         </translation>
     </message>
     <message>
@@ -2839,7 +2845,7 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Export models</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportuj modele</translation>
     </message>
     <message>
         <source>Export model</source>
@@ -2859,10 +2865,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message numerus="yes">
         <source>Delete %n item(s) from your inventory? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Usunąć %n przedmiot z ekwipunku? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n przedmioty z ekwipunku? Tego nie da się cofnąć.</numerusform>
+            <numerusform>Usunąć %n przedmiotów z ekwipunku? Tego nie da się cofnąć.</numerusform>
         </translation>
     </message>
     <message>
