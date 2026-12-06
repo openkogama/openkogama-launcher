@@ -45,6 +45,8 @@ const QString WorldSwitch = "world-switch";
 const QString Tcp = "tcp";
 const QString ServerTeleport = "teleport";
 const QString Camera = "camera";
+const QString LowLatency = "low-latency";
+const QString UseIcon = "use-icon";
 const QString ResizableWindow = "resizable-window";
 const QString Mods = "mods";
 const QString ModLoader = "okmod.dll";
@@ -680,6 +682,8 @@ QString describe(const QString &fix) {
     if (fix == Tcp) return QCoreApplication::translate("ClientPatches", "the game connects over TCP, because its UDP traffic does not reach this server");
     if (fix == ServerTeleport) return QCoreApplication::translate("ClientPatches", "the server can move your avatar at once");
     if (fix == Camera) return QCoreApplication::translate("ClientPatches", "the camera no longer leaves only the sky after it touches a wall");
+    if (fix == LowLatency) return QCoreApplication::translate("ClientPatches", "other players show up 150 ms behind instead of 600 ms");
+    if (fix == UseIcon) return QCoreApplication::translate("ClientPatches", "the game no longer closes when it hides the E icon of an interface that is gone");
     return fix;
 }
 
@@ -735,6 +739,19 @@ const QList<ClientPatch> &ClientPatches::all() {
              "where only the sky stayed on screen until a respawn. Clamps the square root in PlaymodeCamera like the game itself did from 1.32.4, "
              "in kogama_Data/Managed/Assembly-CSharp.dll, or in the Assembly-CSharp.dll inside the .unityweb of web player versions. "
              "The original stays as .original next to it and comes back when this is off.")},
+        {LowLatency, QCoreApplication::translate("ClientPatches", "Low latency"),
+         QCoreApplication::translate("ClientPatches",
+             "Shows other players and what they move 150 ms behind instead of 600 ms, closer to a real-time game. The game sends your own "
+             "movement 30 times a second instead of 5 and talks to the server up to 100 times a second instead of 14. Only on servers that "
+             "offer it, because they have to time what they send for the shorter delay. Changes TransformNetworkManager, MVNetworkReporter and "
+             "MVNetworkGame.Service in kogama_Data/Managed/Assembly-CSharp.dll, or in GameAssembly.dll on IL2CPP versions. "
+             "The original stays as .original next to it and comes back when this is off.")},
+        {UseIcon, QCoreApplication::translate("ClientPatches", "E icon fix"),
+         QCoreApplication::translate("ClientPatches",
+             "Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every "
+             "frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no "
+             "longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. "
+             "The original stays as .original next to it and comes back when this is off.")},
         {Mods, QCoreApplication::translate("ClientPatches", "Mods"),
          QCoreApplication::translate("ClientPatches",
              "Loads the mods you put in the mods folder in the launcher's data folder into the game, and the launcher's own scripts mod "
@@ -772,6 +789,8 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (Settings::clientPatch(WorldSwitch)) fixes << WorldSwitch;
     if (Settings::clientPatch(ServerTeleport)) fixes << ServerTeleport;
     if (Settings::clientPatch(Camera)) fixes << Camera;
+    if (Settings::clientPatch(LowLatency) && features && features->contains(LowLatency)) fixes << LowLatency;
+    if (Settings::clientPatch(UseIcon)) fixes << UseIcon;
     if (!tunneled && Settings::clientPatch(Tcp) && features && features->contains(Tcp) && !udpReaches(serverUrl, ServerFeatures::udpPort(serverUrl)))
         fixes << Tcp;
     QStringList applied;
@@ -789,7 +808,7 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (!native.isEmpty()) {
         const bool wide = is64Bit(native);
         QStringList nativeFixes;
-        for (const QString &fix : {WorldSwitch, Tcp, ServerTeleport})
+        for (const QString &fix : {WorldSwitch, Tcp, ServerTeleport, LowLatency, UseIcon})
             if (fixes.contains(fix)) nativeFixes << fix;
         const bool scripts = serverScripts(features, wide);
         if (mods && (!ownMods(wide).isEmpty() || scripts) && stageLoader(instancePath, wide)) nativeFixes << Mods;
@@ -806,7 +825,7 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
 
 QStringList ClientPatches::applyWeb(const QString &file) {
     QStringList fixes;
-    for (const QString &fix : {ColossusLaser, WorldSwitch, ServerTeleport, Camera})
+    for (const QString &fix : {ColossusLaser, WorldSwitch, ServerTeleport, Camera, UseIcon})
         if (Settings::clientPatch(fix)) fixes << fix;
     QStringList applied, notes;
     if (const QString note = fixCode(file, fixes, applied); !note.isEmpty()) notes << note;
