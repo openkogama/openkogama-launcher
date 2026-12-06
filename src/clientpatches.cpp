@@ -22,6 +22,7 @@
 #include <QProcess>
 #include <QUrlQuery>
 #include <QtEndian>
+#include <cstring>
 
 static constexpr int ContentTimeout = 3000;
 static constexpr int PatchTimeout = 60000;
@@ -43,6 +44,7 @@ const QString WorldSwitch = "world-switch";
 const QString Tcp = "tcp";
 const QString ServerTeleport = "teleport";
 const QString Camera = "camera";
+const QString ResizableWindow = "resizable-window";
 const QString Mods = "mods";
 const QString ModLoader = "okmod.dll";
 const QString Scripts = "scripts";
@@ -166,6 +168,288 @@ int serverTool(const QStringList &arguments, const QByteArray &input = {}, QByte
     if (output) *output = printed;
     if (code != 0 && code != NothingToChange) qWarning("Client %s failed: %s", qPrintable(arguments.value(1)), printed.constData());
     return code;
+}
+
+QString playerSettingsFile(const QString &instancePath) {
+    const QDir instance(instancePath);
+    for (const QString &folder : instance.entryList({"*_Data"}, QDir::Dirs)) {
+        for (const QString &name : {QStringLiteral("globalgamemanagers"), QStringLiteral("mainData")}) {
+            const QString file = instance.filePath(folder + "/" + name);
+            if (QFile::exists(file)) return file;
+        }
+    }
+    return {};
+}
+
+struct PlayerSettingsSlice {
+    QString unityVersion;
+    qint64 offset = -1;
+    qint64 size = 0;
+};
+
+PlayerSettingsSlice findPlayerSettings(const QByteArray &bytes) {
+    if (bytes.size() < 20) return {};
+    const char *raw = bytes.constData();
+    const quint32 format = qFromBigEndian<quint32>(raw + 8);
+    if (format < 9 || format > 30) return {};
+
+    qint64 dataOffset = 0;
+    bool bigEndian = false;
+    qint64 pos = 20;
+    if (format >= 22) {
+        if (bytes.size() < 48) return {};
+        dataOffset = qFromBigEndian<qint64>(raw + 32);
+        bigEndian = raw[40] != 0;
+        pos = 48;
+    } else {
+        dataOffset = qFromBigEndian<quint32>(raw + 12);
+        bigEndian = raw[16] != 0;
+    }
+    if (dataOffset < 0 || dataOffset > bytes.size()) return {};
+
+    auto readU16 = [&](quint16 &out) -> bool {
+        if (pos + 2 > bytes.size()) return false;
+        out = bigEndian ? qFromBigEndian<quint16>(raw + pos) : qFromLittleEndian<quint16>(raw + pos);
+        pos += 2;
+        return true;
+    };
+    auto readU32 = [&](quint32 &out) -> bool {
+        if (pos + 4 > bytes.size()) return false;
+        out = bigEndian ? qFromBigEndian<quint32>(raw + pos) : qFromLittleEndian<quint32>(raw + pos);
+        pos += 4;
+        return true;
+    };
+    auto readI32 = [&](qint32 &out) -> bool {
+        quint32 u = 0;
+        if (!readU32(u)) return false;
+        out = static_cast<qint32>(u);
+        return true;
+    };
+    auto readU64 = [&](quint64 &out) -> bool {
+        if (pos + 8 > bytes.size()) return false;
+        out = bigEndian ? qFromBigEndian<quint64>(raw + pos) : qFromLittleEndian<quint64>(raw + pos);
+        pos += 8;
+        return true;
+    };
+
+    const qsizetype nul = bytes.indexOf('\0', pos);
+    if (nul <= pos || nul - pos > 64) return {};
+    const QString unityVersion = QString::fromLatin1(bytes.constData() + pos, nul - pos);
+    pos = nul + 1;
+
+    quint32 targetPlatform = 0;
+    if (!readU32(targetPlatform)) return {};
+    bool enableTypeTree = false;
+    if (format >= 13) {
+        if (pos + 1 > bytes.size()) return {};
+        enableTypeTree = raw[pos++] != 0;
+    }
+
+    qint32 typeCount = 0;
+    if (!readI32(typeCount) || typeCount < 0 || typeCount > 100000) return {};
+    QList<qint32> types;
+    types.reserve(typeCount);
+    for (qint32 i = 0; i < typeCount; ++i) {
+        qint32 classId = 0;
+        if (!readI32(classId)) return {};
+        if (format >= 16) pos += 1;
+        if (format >= 17) pos += 2;
+        if (format >= 13) {
+            if ((format < 16 && classId < 0) || (format >= 16 && classId == 114)) pos += 16;
+            pos += 16;
+        }
+        if (pos > bytes.size()) return {};
+        if (enableTypeTree) {
+            qint32 nodeCount = 0, strBufSize = 0;
+            if (!readI32(nodeCount) || !readI32(strBufSize) || nodeCount < 0 || strBufSize < 0) return {};
+            const qint64 nodeSize = format >= 19 ? 32 : 24;
+            if (qint64(nodeCount) > (bytes.size() - pos) / nodeSize) return {};
+            pos += qint64(nodeCount) * nodeSize;
+            if (strBufSize > bytes.size() - pos) return {};
+            pos += strBufSize;
+            if (format >= 21) {
+                qint32 depCount = 0;
+                if (!readI32(depCount) || depCount < 0 || qint64(depCount) > (bytes.size() - pos) / 4) return {};
+                pos += qint64(depCount) * 4;
+            }
+        }
+        types.append(classId);
+    }
+
+    qint32 objectCount = 0;
+    if (!readI32(objectCount) || objectCount < 0 || objectCount > 1000000) return {};
+    for (qint32 i = 0; i < objectCount; ++i) {
+        if (format >= 14) {
+            pos = (pos + 3) & ~qint64(3);
+            pos += 8;
+        } else {
+            pos += 4;
+        }
+        if (pos > bytes.size()) return {};
+
+        qint64 byteStart = 0;
+        if (format >= 22) {
+            quint64 u = 0;
+            if (!readU64(u) || u > quint64(bytes.size())) return {};
+            byteStart = qint64(u);
+        } else {
+            quint32 u = 0;
+            if (!readU32(u)) return {};
+            byteStart = qint64(u);
+        }
+        quint32 byteSize = 0;
+        qint32 typeId = 0;
+        if (!readU32(byteSize) || !readI32(typeId)) return {};
+
+        qint32 classId = 0;
+        if (format < 16) {
+            quint16 cid = 0;
+            if (!readU16(cid)) return {};
+            classId = cid;
+            pos += 2;
+        } else {
+            if (typeId < 0 || typeId >= types.size()) return {};
+            classId = types[typeId];
+        }
+        if (format == 15 || format == 16) pos += 1;
+        if (pos > bytes.size()) return {};
+
+        if (classId == 129) {
+            if (byteStart < 0 || byteSize == 0 || dataOffset + byteStart + qint64(byteSize) > bytes.size()) return {};
+            return {unityVersion, dataOffset + byteStart, qint64(byteSize)};
+        }
+    }
+    return {};
+}
+
+qint64 findResizableWindowOffset(const QByteArray &bytes, const PlayerSettingsSlice &ps) {
+    if (ps.offset < 0 || ps.size < 128) return -1;
+    const QStringList parts = ps.unityVersion.split('.');
+    if (parts.size() < 2) return -1;
+    bool okMajor = false, okMinor = false;
+    const int major = parts[0].toInt(&okMajor);
+    const int minor = parts[1].toInt(&okMinor);
+    if (!okMajor || !okMinor) return -1;
+
+    // Offsets relative to iosShowActivityIndicatorOnLoading (-1) + androidShowActivityIndicatorOnLoading (-1),
+    // verified against official Unity PlayerSettings TypeTree layouts.
+    int rwDelta = -1;
+    int catDelta = -1;
+    int drdDelta = -1;
+    if (major == 5 && minor >= 1 && minor <= 3) {
+        rwDelta = 34;
+        drdDelta = 12;
+    } else if (major == 5 && minor == 4) {
+        rwDelta = 39;
+        drdDelta = 16;
+    } else if (major == 5 && minor == 5) {
+        rwDelta = 38;
+        drdDelta = 16;
+    } else if (major == 5 && minor == 6) {
+        rwDelta = 38;
+        catDelta = 40;
+        drdDelta = 16;
+    } else if (major == 2017 || (major == 2018 && (minor == 2 || minor == 3))) {
+        rwDelta = 49;
+        catDelta = 52;
+        drdDelta = 12;
+    } else if (major == 2018 && minor == 4) {
+        rwDelta = 45;
+        catDelta = 48;
+        drdDelta = 8;
+    } else if (major >= 2019 && major <= 2021) {
+        rwDelta = 70;
+        catDelta = 72;
+    } else if (major == 2022) {
+        rwDelta = 67;
+        catDelta = 72;
+    } else {
+        return -1;
+    }
+
+    const QByteArray anchorNeedle(8, '\xFF');
+    const char *blob = bytes.constData() + ps.offset;
+    qint64 found = -1;
+    for (qint64 anchor = 64; anchor + rwDelta + 2 <= ps.size; anchor += 4) {
+        if (memcmp(blob + anchor, anchorNeedle.constData(), 8) != 0) continue;
+        if (drdDelta >= 0) {
+            const qint32 drd = qFromLittleEndian<qint32>(blob + anchor + drdDelta);
+            if (drd < 0 || drd > 2) continue;
+        }
+        const quint8 prevBool = quint8(blob[anchor + rwDelta - 1]);
+        const quint8 rwBool = quint8(blob[anchor + rwDelta]);
+        const quint8 nextBool = quint8(blob[anchor + rwDelta + 1]);
+        if (prevBool > 1 || rwBool > 1 || nextBool > 1) continue;
+
+        if (catDelta >= 0) {
+            if (anchor + catDelta + 4 > ps.size) continue;
+            bool padOk = true;
+            for (qint64 p = anchor + rwDelta + 2; p < anchor + catDelta; ++p) {
+                if (blob[p] != 0) { padOk = false; break; }
+            }
+            if (!padOk) continue;
+            const quint32 catLen = qFromLittleEndian<quint32>(blob + anchor + catDelta);
+            if (catLen > 64 || anchor + catDelta + 4 + qint64(catLen) > ps.size) continue;
+            bool asciiOk = true;
+            for (quint32 k = 0; k < catLen; ++k) {
+                const unsigned char ch = static_cast<unsigned char>(blob[anchor + catDelta + 4 + k]);
+                if (ch < 0x20 || ch > 0x7E) { asciiOk = false; break; }
+            }
+            if (!asciiOk) continue;
+        }
+
+        if (found >= 0) return -1; // ambiguous match; refuse to patch
+        found = ps.offset + anchor + rwDelta;
+    }
+    return found;
+}
+
+QString patchResizableWindow(const QString &instancePath, bool enabled) {
+    const QString file = playerSettingsFile(instancePath);
+    if (file.isEmpty()) return {};
+    const QString name = QFileInfo(file).fileName();
+    const QString original = file + ".original";
+    if (!enabled) {
+        if (!QFile::exists(original) || !replace(original, file)) return {};
+        QFile::remove(original);
+        return QCoreApplication::translate("ClientPatches", "put the original %1 back").arg(name);
+    }
+
+    const QString sourcePath = QFile::exists(original) ? original : file;
+    QFile sourceFile(sourcePath);
+    if (!sourceFile.open(QIODevice::ReadOnly)) return {};
+    QByteArray bytes = sourceFile.readAll();
+    sourceFile.close();
+
+    const PlayerSettingsSlice ps = findPlayerSettings(bytes);
+    const qint64 offset = findResizableWindowOffset(bytes, ps);
+    if (offset < 0 || quint8(bytes[offset]) != 0) return {};
+
+    if (QFile::exists(original)) {
+        QFile current(file);
+        if (current.open(QIODevice::ReadOnly) && current.size() == bytes.size() && current.seek(offset)) {
+            char value = 0;
+            if (current.read(&value, 1) == 1 && value == 1)
+                return QCoreApplication::translate("ClientPatches", "the game window can be resized and maximized");
+        }
+    } else if (!QFile::copy(file, original)) {
+        return {};
+    }
+
+    bytes[offset] = 1;
+    const QString staged = file + ".new";
+    QFile::remove(staged);
+    QFile out(staged);
+    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size()) {
+        out.close();
+        QFile::remove(staged);
+        return {};
+    }
+    out.close();
+    const bool swapped = replace(staged, file);
+    QFile::remove(staged);
+    if (!swapped) return {};
+    return QCoreApplication::translate("ClientPatches", "the game window can be resized and maximized");
 }
 
 QString sharedAssets(const QString &instancePath) {
@@ -365,6 +649,11 @@ const QList<ClientPatch> &ClientPatches::all() {
     static const QList<ClientPatch> patches = {
         {SeveralWindows, QCoreApplication::translate("ClientPatches", "Several game windows"),
          QCoreApplication::translate("ClientPatches", "Closes the lock that keeps a game version to one window, so another window can start.")},
+        {ResizableWindow, QCoreApplication::translate("ClientPatches", "Resizable and maximizable window"),
+         QCoreApplication::translate("ClientPatches",
+             "Enables window resizing and the maximize button on older KoGaMa versions that were built with a fixed window size, "
+             "by setting resizableWindow in kogama_Data/globalgamemanagers or mainData. "
+             "The original stays as .original next to it and comes back when this is off.")},
         {SoundEmitterList, QCoreApplication::translate("ClientPatches", "Server sounds in the Sound Emitter list"),
          QCoreApplication::translate("ClientPatches",
              "Adds the server's own sounds to the Sound Emitter list of 3.5 by rewriting kogama_Data/data.unity3d. "
@@ -422,6 +711,8 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (Settings::clientPatch(SeveralWindows))
         if (const int released = SingleInstance::release(Paths::instances()); released > 0)
             notes << QCoreApplication::translate("ClientPatches", "closed the one window lock in %n running game(s)", nullptr, released);
+    if (const QString note = patchResizableWindow(instancePath, Settings::clientPatch(ResizableWindow)); !note.isEmpty())
+        notes << note;
 
     const bool sounds = Settings::clientPatch(SoundEmitterList);
     const bool skies = Settings::clientPatch(ServerThemes);
