@@ -114,10 +114,6 @@ if(WIN32)
     )
 elseif(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
-    # Bundled Qt libraries live in lib/ next to the executable. Emitting DT_RPATH
-    # (instead of DT_RUNPATH) ensures the search path is inherited by transitive
-    # dependencies (e.g. libQt6Gui -> libQt6DBus) and dlopen()ed plugins, so host
-    # Qt libraries with a different version are never picked up.
     file(RELATIVE_PATH _launcher_libdir "/${CMAKE_INSTALL_BINDIR}" "/${CMAKE_INSTALL_LIBDIR}")
     set_target_properties(openkogama-launcher PROPERTIES
         INSTALL_RPATH "$ORIGIN:$ORIGIN/${_launcher_libdir}"

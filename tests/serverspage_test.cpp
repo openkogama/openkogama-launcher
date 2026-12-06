@@ -642,24 +642,24 @@ private slots:
             };
             meta.append(unityVersion);
             meta.append('\0');
-            appendLE32(5); // targetPlatform
-            meta.append('\0'); // enableTypeTree = false
-            appendLE32(1); // typeCount = 1
-            appendLE32(129); // classId = PlayerSettings
-            if (format >= 16) meta.append('\0'); // isStripped
-            if (format >= 17) appendLE16(0xFFFF); // scriptTypeIndex
-            meta.append(QByteArray(16, '\0')); // oldTypeHash
-            appendLE32(1); // objectCount = 1
+            appendLE32(5);
+            meta.append('\0');
+            appendLE32(1);
+            appendLE32(129);
+            if (format >= 16) meta.append('\0');
+            if (format >= 17) appendLE16(0xFFFF);
+            meta.append(QByteArray(16, '\0'));
+            appendLE32(1);
             while ((meta.size() % 4) != 0) meta.append('\0');
-            appendLE64(1); // pathId
-            if (format >= 22) appendLE64(0); else appendLE32(0); // byteStart = 0
+            appendLE64(1);
+            if (format >= 22) appendLE64(0); else appendLE32(0);
             appendLE32(quint32(playerSettings.size()));
-            appendLE32(0); // typeId = 0
+            appendLE32(0);
             if (format < 16) {
-                appendLE16(129); // classId
-                appendLE16(0);   // isDestroyed
+                appendLE16(129);
+                appendLE16(0);
             }
-            if (format == 15 || format == 16) meta.append('\0'); // stripped
+            if (format == 15 || format == 16) meta.append('\0');
 
             const qint64 headerSize = format >= 22 ? 48 : 20;
             const qint64 dataOffset = ((headerSize + meta.size() + 15) / 16) * 16;
@@ -682,13 +682,12 @@ private slots:
             return out;
         };
 
-        // 1. Unity 5.2 (mainData, format 15): anchor at +112, drd=2 at +124, forceSingleInstance=1 at +145, resizableWindow=0 at +146
         {
             QByteArray ps(256, '\0');
             memset(ps.data() + 112, 0xFF, 8);
-            ps[112 + 12] = 2; // displayResolutionDialog
-            ps[112 + 33] = 1; // forceSingleInstance
-            ps[112 + 34] = 0; // resizableWindow
+            ps[112 + 12] = 2;
+            ps[112 + 33] = 1;
+            ps[112 + 34] = 0;
             const QByteArray raw = buildAssets(15, "5.2.4f1", ps);
             const qint64 rwPos = raw.size() - ps.size() + 112 + 34;
 
@@ -714,7 +713,6 @@ private slots:
                 QCOMPARE(quint8(patched[rwPos]), quint8(1));
             }
 
-            // Disabling the patch restores the original bytes and removes .original
             Settings::setClientPatch("resizable-window", false);
             const QStringList restoreNotes = ClientPatches::apply(inst.path(), "http://127.0.0.1:1", "1.31.2.463", std::nullopt);
             QVERIFY(!restoreNotes.isEmpty());
@@ -727,13 +725,12 @@ private slots:
             Settings::setClientPatch("resizable-window", true);
         }
 
-        // 2. Unity 2018.4 (globalgamemanagers, format 17): anchor at +280, drd=2 at +288, rw=0 at +325, macAppStoreCategory at +328
         {
             QByteArray ps(420, '\0');
             memset(ps.data() + 280, 0xFF, 8);
-            ps[280 + 8] = 2;  // displayResolutionDialog
-            ps[280 + 44] = 1; // forceSingleInstance
-            ps[280 + 45] = 0; // resizableWindow
+            ps[280 + 8] = 2;
+            ps[280 + 44] = 1;
+            ps[280 + 45] = 0;
             const QByteArray cat = "public.app-category.games";
             qToLittleEndian<quint32>(quint32(cat.size()), ps.data() + 280 + 48);
             memcpy(ps.data() + 280 + 52, cat.constData(), size_t(cat.size()));
@@ -760,12 +757,11 @@ private slots:
             }
         }
 
-        // 3. Unity 2022.3 (already resizableWindow=1): must leave file untouched with no .original
         {
             QByteArray ps(460, '\0');
             memset(ps.data() + 332, 0xFF, 8);
-            ps[332 + 66] = 1; // useFlipModelSwapchain
-            ps[332 + 67] = 1; // resizableWindow = already 1
+            ps[332 + 66] = 1;
+            ps[332 + 67] = 1;
             const QByteArray cat = "public.app-category.games";
             qToLittleEndian<quint32>(quint32(cat.size()), ps.data() + 332 + 72);
             memcpy(ps.data() + 332 + 76, cat.constData(), size_t(cat.size()));
@@ -846,8 +842,6 @@ private slots:
     void tunneledJoinNeverAppliesTcpPatch()
     {
         MockServer server;
-        // Simulate an unpatched host behind a P2P tunnel that still advertises "tcp"
-        // and an unreachable local UDP port (e.g. port 9).
         server.routes["/api/server"] = QByteArrayLiteral(
             "{\"title\":\"Hosted\",\"udp\":9,\"features\":[\"player\",\"tcp\"]}");
         const auto features = ServerFeatures::fetch(server.url());
@@ -862,8 +856,7 @@ private slots:
         QStringList active;
         QElapsedTimer timer;
         timer.start();
-        const QStringList notes = ClientPatches::apply(inst.path(), server.url(), "3.5.18", features, &active, nullptr, /*tunneled=*/true);
-        // Should skip the 3x700ms UDP probe and never select the TCP patch on a P2P tunnel.
+        const QStringList notes = ClientPatches::apply(inst.path(), server.url(), "3.5.18", features, &active, nullptr, true);
         QVERIFY(timer.elapsed() < 1500);
         QVERIFY(!active.contains("tcp"));
         for (const QString &note : notes)

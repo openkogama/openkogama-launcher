@@ -330,14 +330,18 @@ qint64 findResizableWindowOffset(const QByteArray &bytes, const PlayerSettingsSl
     const int major = parts[0].toInt(&okMajor);
     const int minor = parts[1].toInt(&okMinor);
     if (!okMajor || !okMinor) return -1;
+    int patch = 0;
+    if (parts.size() > 2)
+        for (const QChar c : parts[2]) {
+            if (!c.isDigit()) break;
+            patch = patch * 10 + c.digitValue();
+        }
 
-    // Offsets relative to iosShowActivityIndicatorOnLoading (-1) + androidShowActivityIndicatorOnLoading (-1),
-    // verified against official Unity PlayerSettings TypeTree layouts.
     int rwDelta = -1;
     int catDelta = -1;
     int drdDelta = -1;
     if (major == 5 && minor >= 1 && minor <= 3) {
-        rwDelta = 34;
+        rwDelta = minor == 3 && patch >= 8 ? 35 : 34;
         drdDelta = 12;
     } else if (major == 5 && minor == 4) {
         rwDelta = 39;
@@ -398,7 +402,7 @@ qint64 findResizableWindowOffset(const QByteArray &bytes, const PlayerSettingsSl
             if (!asciiOk) continue;
         }
 
-        if (found >= 0) return -1; // ambiguous match; refuse to patch
+        if (found >= 0) return -1;
         found = ps.offset + anchor + rwDelta;
     }
     return found;
