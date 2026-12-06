@@ -845,85 +845,87 @@ Bu hesap seninse giriş yap. Değilse başka bir takma ad seç.</translation>
     <name>GameRuntime</name>
     <message>
         <source>GE-Proton is required</source>
-        <translation type="unfinished"></translation>
+        <translation>GE-Proton gerekli</translation>
     </message>
     <message>
         <source>KoGaMa runs on Linux through GE-Proton, a Wine build made for games.
 
 Download and install the latest GE-Proton now? (~600 MB)</source>
-        <translation type="unfinished"></translation>
+        <translation>KoGaMa, Linux&apos;ta oyunlar için hazırlanmış bir Wine derlemesi olan GE-Proton üzerinden çalışır.
+
+En güncel GE-Proton şimdi indirilip kurulsun mu? (~600 MB)</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished">İndir</translation>
+        <translation>İndir</translation>
     </message>
     <message>
         <source>Use system Wine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem Wine&apos;ını kullan</translation>
     </message>
     <message>
         <source>Checking for the latest GE-Proton release...</source>
-        <translation type="unfinished"></translation>
+        <translation>En güncel GE-Proton sürümü kontrol ediliyor...</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">İptal</translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <source>Install GE-Proton</source>
-        <translation type="unfinished"></translation>
+        <translation>GE-Proton Kur</translation>
     </message>
     <message>
         <source>Could not check for GE-Proton releases: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>GE-Proton sürümleri kontrol edilemedi: %1</translation>
     </message>
     <message>
         <source>The latest GE-Proton (%1) is already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>En güncel GE-Proton (%1) zaten kurulu.</translation>
     </message>
     <message>
         <source>Could not find a compatible GE-Proton package for this architecture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu işlemci mimarisi için uyumlu bir GE-Proton paketi bulunamadı.</translation>
     </message>
     <message>
         <source>Could not get the checksum of %1. Please try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 için doğrulama özeti alınamadı. Lütfen tekrar deneyin.</translation>
     </message>
     <message>
         <source>Could not write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 konumuna yazılamadı</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 indiriliyor...</translation>
     </message>
     <message>
         <source>Downloading %1 (%2 / %3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 indiriliyor (%2 / %3)...</translation>
     </message>
     <message>
         <source>Could not download %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 indirilemedi: %2</translation>
     </message>
     <message>
         <source>Downloaded %1 failed checksum verification. Please try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>İndirilen %1 doğrulama kontrolünden geçemedi. Lütfen tekrar deneyin.</translation>
     </message>
     <message>
         <source>Extracting %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 çıkarılıyor...</translation>
     </message>
     <message>
         <source>Could not extract %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 çıkarılamadı.</translation>
     </message>
     <message>
         <source>The downloaded archive did not contain a valid GE-Proton runtime.</source>
-        <translation type="unfinished"></translation>
+        <translation>İndirilen arşiv geçerli bir GE-Proton çalıştırma ortamı içermiyor.</translation>
     </message>
     <message>
         <source>Could not move %1 into place.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hedef konuma taşınamadı.</translation>
     </message>
 </context>
 <context>
@@ -1930,11 +1932,11 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     </message>
     <message>
         <source>Install latest...</source>
-        <translation type="unfinished"></translation>
+        <translation>En güncelini kur...</translation>
     </message>
     <message>
         <source>Runtime:</source>
-        <translation type="unfinished"></translation>
+        <translation>Çalıştırma ortamı:</translation>
     </message>
     <message>
         <source>Ask to download a matching KoGaMa client when adding archived maps</source>
@@ -1958,11 +1960,11 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     </message>
     <message>
         <source>Automatic (newest GE-Proton)</source>
-        <translation type="unfinished"></translation>
+        <translation>Otomatik (en yeni GE-Proton)</translation>
     </message>
     <message>
         <source>System Wine</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem Wine&apos;ı</translation>
     </message>
     <message>
         <source>Language</source>
