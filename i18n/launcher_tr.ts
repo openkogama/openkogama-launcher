@@ -383,6 +383,18 @@
 <context>
     <name>ClientPatches</name>
     <message>
+        <source>the game window can be resized and maximized</source>
+        <translation>oyun penceresi yeniden boyutlandırılabilir ve büyütülebilir</translation>
+    </message>
+    <message>
+        <source>Resizable and maximizable window</source>
+        <translation>Boyutlandırılabilir ve büyütülebilir pencere</translation>
+    </message>
+    <message>
+        <source>Enables window resizing and the maximize button on older KoGaMa versions that were built with a fixed window size, by setting resizableWindow in kogama_Data/globalgamemanagers or mainData. The original stays as .original next to it and comes back when this is off.</source>
+        <translation>Sabit pencere boyutuyla derlenmiş eski KoGaMa sürümlerinde kogama_Data/globalgamemanagers veya mainData içindeki resizableWindow ayarını açarak pencereyi yeniden boyutlandırmayı ve büyütme düğmesini etkinleştirir. Orijinal dosya yanında .original olarak saklanır ve bu ayar kapatıldığında geri yüklenir.</translation>
+    </message>
+    <message>
         <source>put the original %1 back</source>
         <translation>orijinal %1 geri yüklendi</translation>
     </message>
