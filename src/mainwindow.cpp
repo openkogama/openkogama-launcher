@@ -919,19 +919,18 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
     }
 
     box.exec();
-    if (dontAsk && dontAsk->isChecked())
-        Settings::setAskMapClientVersion(false);
-
     if (box.clickedButton() == cancelBtn) {
         if (cancelled) *cancelled = true;
         return false;
     }
+    if (box.clickedButton() != downloadBtn && (!mapOnlyBtn || box.clickedButton() != mapOnlyBtn))
+        return false;
+    if (dontAsk && dontAsk->isChecked())
+        Settings::setAskMapClientVersion(false);
     if (mapOnlyBtn && box.clickedButton() == mapOnlyBtn) {
         m_skippedClientYears.insert(bestYear);
         return false;
     }
-    if (box.clickedButton() != downloadBtn)
-        return false;
 
     m_installing = true;
     ui->actionInstall->setEnabled(false);
