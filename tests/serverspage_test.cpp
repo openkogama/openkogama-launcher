@@ -9,6 +9,7 @@
 #include "paths.h"
 #include "gameruntime.h"
 #include "gamelauncher.h"
+#include "clientpatches.h"
 #include "centereddelegate.h"
 #include <QApplication>
 #include <QBuffer>
