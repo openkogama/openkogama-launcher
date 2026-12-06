@@ -667,6 +667,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Model</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1426,6 +1430,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Don&apos;t ask again when adding maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add this item to your inventory?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2502,6 +2510,18 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Models and items (*.kgmodel *.kgitem *.kscubes *.json *.bin);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>KoGaMa items (*.kgitem)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not delete some items.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2659,10 +2679,6 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Import models</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Models (*.kgmodel *.kscubes *.json *.bin);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

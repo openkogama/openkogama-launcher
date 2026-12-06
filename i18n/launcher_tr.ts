@@ -667,6 +667,10 @@
         <translation>Avatar</translation>
     </message>
     <message>
+        <source>Item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Model</source>
         <translation>Model</translation>
     </message>
@@ -1472,6 +1476,10 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>Add this avatar?</source>
         <translation>Bu avatar eklensin mi?</translation>
+    </message>
+    <message>
+        <source>Add this item to your inventory?</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Add this model to your inventory?</source>
@@ -2512,6 +2520,18 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
         <translation>Bazı avatarlar silinemedi.</translation>
     </message>
     <message>
+        <source>Models and items (*.kgmodel *.kgitem *.kscubes *.json *.bin);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>KoGaMa items (*.kgitem)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not delete some items.</source>
         <translation>Bazı öğeler silinemedi.</translation>
     </message>
@@ -2670,10 +2690,6 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>Import models</source>
         <translation>Modelleri içe aktar</translation>
-    </message>
-    <message>
-        <source>Models (*.kgmodel *.kscubes *.json *.bin);;All files (*)</source>
-        <translation>Modeller (*.kgmodel *.kscubes *.json *.bin);;Tüm dosyalar (*)</translation>
     </message>
     <message>
         <source>Import %1</source>
