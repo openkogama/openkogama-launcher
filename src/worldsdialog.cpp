@@ -33,6 +33,13 @@
 
 static constexpr int NameRole = Qt::UserRole + 1;
 static constexpr int ImageRole = Qt::UserRole + 2;
+static constexpr int CategoryRole = Qt::UserRole + 3;
+
+static bool isGameItem(const QListWidgetItem *item)
+{
+    const int category = item->data(CategoryRole).toInt();
+    return category == 7 || category == 8;
+}
 static constexpr int ActiveRole = Qt::UserRole + 3;
 static constexpr int PlatformerRole = Qt::UserRole + 4;
 static constexpr int PluginsTimeout = 120000;
@@ -1378,6 +1385,7 @@ void WorldsDialog::loadInventory(int select, bool refreshPictures) {
         for (int i = 0; i < items.size(); ++i) {
             QListWidgetItem *item = ui->inventoryList->item(i);
             const QString name = items[i].toObject()["name"].toString();
+            item->setData(CategoryRole, items[i].toObject()["category"].toInt());
             const QString text = name.isEmpty() || name == GameModelName ? tr("Model %1").arg(ids[i]) : name;
             if (item->text() != text) {
                 item->setText(text);
@@ -1591,7 +1599,9 @@ void WorldsDialog::exportItem() {
 
     QListWidgetItem *item = sel.first();
     int itemId = item->data(Qt::UserRole).toInt();
-    QString path = QFileDialog::getSaveFileName(this, tr("Export model"), safeFileName(item->text()) + ".kgmodel", tr("KoGaMa models (*.kgmodel)"));
+    QString path = isGameItem(item)
+        ? QFileDialog::getSaveFileName(this, tr("Export item"), safeFileName(item->text()) + ".kgitem", tr("KoGaMa items (*.kgitem)"))
+        : QFileDialog::getSaveFileName(this, tr("Export model"), safeFileName(item->text()) + ".kgmodel", tr("KoGaMa models (*.kgmodel)"));
     if (path.isEmpty()) return;
 
     QUrl url(LocalServerUrl + "/api/inventory/model");
@@ -1700,8 +1710,9 @@ void WorldsDialog::exportBatch(const QString &endpoint, QList<QPair<int, QString
     QNetworkReply *reply = m_net->get(QNetworkRequest(url));
     connect(reply, &QNetworkReply::finished, this, [this, reply, endpoint, items, dir, ext, baseName, failed]() mutable {
         reply->deleteLater();
-        QFile file(uniqueFilePath(dir, baseName, ext));
-        if (reply->error() != QNetworkReply::NoError || !file.open(QIODevice::WriteOnly) || file.write(reply->readAll()) < 0)
+        const QByteArray data = reply->readAll();
+        QFile file(uniqueFilePath(dir, baseName, data.startsWith("OKI1") ? QStringLiteral(".kgitem") : ext));
+        if (reply->error() != QNetworkReply::NoError || !file.open(QIODevice::WriteOnly) || file.write(data) < 0)
             failed++;
         exportBatch(endpoint, items, dir, ext, failed);
     });
