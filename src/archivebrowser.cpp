@@ -26,6 +26,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -245,6 +246,7 @@ ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
 
     connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
         m_placeholder = QIcon();
+        m_thumbnailCache.clear();
         if (m_loaded) applyFilter();
     });
 
@@ -808,7 +810,9 @@ void ArchiveBrowser::fetchNextThumbnail()
                 QPixmap pixmap;
                 if (pixmap.loadFromData(reply->readAll())) {
                     const QSize imgSize = m_kind == Maps ? TileGrid::WideImage : TileGrid::SquareImage;
-                    const QIcon icon = TileGrid::icon(TileGrid::cover(pixmap, imgSize));
+                    QPixmap tile = TileGrid::backdrop(imgSize, palette().color(QPalette::Button));
+                    QPainter(&tile).drawPixmap(0, 0, TileGrid::cover(pixmap, imgSize));
+                    const QIcon icon = TileGrid::icon(tile);
                     if (m_thumbnailCache.size() >= MaxCachedThumbnails)
                         m_thumbnailCache.clear();
                     m_thumbnailCache.insert(urlStr, icon);
