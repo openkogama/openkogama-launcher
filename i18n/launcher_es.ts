@@ -423,10 +423,6 @@
         <translation>Varias ventanas del juego</translation>
     </message>
     <message>
-        <source>Closes the lock that keeps a game version to one window, so another window can start.</source>
-        <translation>Libera el bloqueo que impide abrir una misma versión del juego en varias ventanas, para que se pueda iniciar otra ventana.</translation>
-    </message>
-    <message>
         <source>Resizable and maximizable window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -497,6 +493,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>put the original boot.config back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>took the one window lock out of boot.config</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>took okmod.dll and the mods out of the game</source>
         <translation type="unfinished"></translation>
     </message>
@@ -509,6 +513,18 @@
     </message>
     <message>
         <source>the server can move your avatar at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>other players show up 150 ms behind instead of 600 ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the game no longer closes when it hides the E icon of an interface that is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closes the lock that keeps a game version to one window, so another window can start. On versions with a kogama_Data/boot.config it also takes the single-instance line out of it, so a game left running in the background cannot keep the next one from starting. The original stays as boot.config.original and comes back when this is off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -525,6 +541,22 @@
     </message>
     <message>
         <source>Lets the server move your avatar at once, without the hidden vehicles and teleporters it uses otherwise: when the server sends your own avatar a teleport, the game puts it there. Adds a check after MVNetworkGame.OnUpdateWorldObjectEvent reads a transform in kogama_Data/Managed/Assembly-CSharp.dll, or in GameAssembly.dll on IL2CPP versions, where the check goes in place of an OnDrawGizmos the game never calls. The original stays as .original next to it and comes back when this is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low latency</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows other players and what they move 150 ms behind instead of 600 ms, closer to a real-time game. The game sends your own movement 30 times a second instead of 5 and talks to the server up to 100 times a second instead of 14. Only on servers that offer it, because they have to time what they send for the shorter delay. Changes TransformNetworkManager, MVNetworkReporter and MVNetworkGame.Service in kogama_Data/Managed/Assembly-CSharp.dll, or in GameAssembly.dll on IL2CPP versions. The original stays as .original next to it and comes back when this is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E icon fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. The original stays as .original next to it and comes back when this is off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -565,6 +597,10 @@
     <message>
         <source>game exited with code %1</source>
         <translation>El juego se ha cerrado con el código %1</translation>
+    </message>
+    <message>
+        <source>this game version is already running in another window, which kept this one from starting, end kogama.exe in Task Manager and start the game again</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>the game closed right after it started, an antivirus may have removed or blocked some of its files, deleting and installing this version again usually helps</source>
