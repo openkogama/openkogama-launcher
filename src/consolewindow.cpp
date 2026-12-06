@@ -1,4 +1,5 @@
 #include "consolewindow.h"
+#include "singleinstance.h"
 #include "theme.h"
 
 #include <QApplication>
@@ -107,8 +108,12 @@ void ConsoleWindow::gameFinished(int exitCode, QProcess::ExitStatus status)
         return;
     append(0, "[launcher] " + tr("game exited with code %1").arg(exitCode));
     const bool quick = m_started.secsTo(QDateTime::currentDateTime()) < QuickExitSecs;
-    if (quick && status == QProcess::NormalExit && exitCode == 0)
-        append(0, "[launcher] " + tr("the game closed right after it started, an antivirus may have removed or blocked some of its files, deleting and installing this version again usually helps"));
+    const bool silent = quick && status == QProcess::NormalExit && exitCode == 0;
+    const QString instance = QFileInfo(QFileInfo(m_sources[0].path).path()).path();
+    if (silent && m_sources[0].offset == 0 && SingleInstance::running(instance) > 0)
+        append(0, "[launcher] " + tr("this game version is already running in another window, which kept this one from starting, end kogama.exe in Task Manager and start the game again"));
+    else if (silent)
+        append(0,"[launcher] " + tr("the game closed right after it started, an antivirus may have removed or blocked some of its files, deleting and installing this version again usually helps"));
     if (status == QProcess::CrashExit || exitCode != 0 || quick)
         reportCrash(0);
 }

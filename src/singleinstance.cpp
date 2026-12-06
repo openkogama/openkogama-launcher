@@ -110,8 +110,22 @@ int SingleInstance::release(const QString &instances) {
     return released;
 }
 
+int SingleInstance::running(const QString &instance) {
+    HANDLE processes = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (processes == INVALID_HANDLE_VALUE) return 0;
+    int found = 0;
+    const QString root = QDir::cleanPath(instance) + "/";
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    for (BOOL more = Process32FirstW(processes, &entry); more; more = Process32NextW(processes, &entry))
+        if (imagePath(entry.th32ProcessID).startsWith(root, Qt::CaseInsensitive)) found++;
+    CloseHandle(processes);
+    return found;
+}
+
 #else
 
 int SingleInstance::release(const QString &) { return 0; }
+int SingleInstance::running(const QString &) { return 0; }
 
 #endif

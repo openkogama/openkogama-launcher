@@ -20,6 +20,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
+#include <QSaveFile>
 #include <QUrlQuery>
 #include <QtEndian>
 #include <cstring>
@@ -52,6 +53,7 @@ const QString ScriptsMod = "scripts.dll";
 const QString ModShim = "OkModShim.dll";
 const QString Narrow = "x86";
 const QByteArray ShimReference = "OkModShim";
+const QByteArray SingleInstanceKey = "single-instance=";
 const QByteArray UdpProbe = "OKUDP?";
 const QByteArray Applied = "client fix: applied ";
 const QByteArray ThemesUnchanged = "themes unchanged";
@@ -521,6 +523,40 @@ QString gameAssembly(const QString &instancePath) {
     return QFile::exists(file) ? file : QString();
 }
 
+QString bootConfig(const QString &instancePath) {
+    const QDir instance(instancePath);
+    for (const QString &folder : instance.entryList({"*_Data"}, QDir::Dirs)) {
+        const QString file = instance.filePath(folder + "/boot.config");
+        if (QFile::exists(file)) return file;
+    }
+    return {};
+}
+
+QString oneWindowLock(const QString &instancePath, bool open) {
+    const QString file = bootConfig(instancePath);
+    if (file.isEmpty()) return {};
+    const QString original = file + ".original";
+    if (!open) {
+        if (!QFile::exists(original) || !replace(original, file)) return {};
+        QFile::remove(original);
+        return QCoreApplication::translate("ClientPatches", "put the original boot.config back");
+    }
+
+    QFile config(file);
+    if (!config.open(QIODevice::ReadOnly)) return {};
+    const QList<QByteArray> lines = config.readAll().split('\n');
+    config.close();
+    QList<QByteArray> kept;
+    for (const QByteArray &line : lines)
+        if (!line.trimmed().startsWith(SingleInstanceKey)) kept << line;
+    if (kept.size() == lines.size()) return {};
+    if (!QFile::exists(original) && !QFile::copy(file, original)) return {};
+
+    QSaveFile changed(file);
+    if (!changed.open(QIODevice::WriteOnly) || changed.write(kept.join('\n')) < 0 || !changed.commit()) return {};
+    return QCoreApplication::translate("ClientPatches", "took the one window lock out of boot.config");
+}
+
 bool is64Bit(const QString &file) {
     QFile binary(file);
     if (!binary.open(QIODevice::ReadOnly)) return false;
@@ -652,7 +688,9 @@ QString describe(const QString &fix) {
 const QList<ClientPatch> &ClientPatches::all() {
     static const QList<ClientPatch> patches = {
         {SeveralWindows, QCoreApplication::translate("ClientPatches", "Several game windows"),
-         QCoreApplication::translate("ClientPatches", "Closes the lock that keeps a game version to one window, so another window can start.")},
+         QCoreApplication::translate("ClientPatches", "Closes the lock that keeps a game version to one window, so another window can start. On versions with a "
+             "kogama_Data/boot.config it also takes the single-instance line out of it, so a game left running in the background "
+             "cannot keep the next one from starting. The original stays as boot.config.original and comes back when this is off.")},
         {ResizableWindow, QCoreApplication::translate("ClientPatches", "Resizable and maximizable window"),
          QCoreApplication::translate("ClientPatches",
              "Enables window resizing and the maximize button on older KoGaMa versions that were built with a fixed window size, "
@@ -712,7 +750,9 @@ const QList<ClientPatch> &ClientPatches::all() {
 QStringList ClientPatches::apply(const QString &instancePath, const QString &serverUrl, const QString &version, const std::optional<QStringList> &features,
     QStringList *active, QString *themes, bool tunneled) {
     QStringList notes;
-    if (Settings::clientPatch(SeveralWindows))
+    const bool windows = Settings::clientPatch(SeveralWindows);
+    if (const QString note = oneWindowLock(instancePath, windows); !note.isEmpty()) notes << note;
+    if (windows)
         if (const int released = SingleInstance::release(Paths::instances()); released > 0)
             notes << QCoreApplication::translate("ClientPatches", "closed the one window lock in %n running game(s)", nullptr, released);
     if (const QString note = patchResizableWindow(instancePath, Settings::clientPatch(ResizableWindow)); !note.isEmpty())
