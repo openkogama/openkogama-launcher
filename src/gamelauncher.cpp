@@ -290,7 +290,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
             session += "&unity=" + unity;
         QStringList active;
         QString themes;
-        notes += ClientPatches::apply(path, url, version, features, &active, &themes);
+        notes += ClientPatches::apply(path, url, version, features, &active, &themes, viaCode);
         if (!active.isEmpty())
             session += "&patches=" + active.join(',');
         if (!themes.isEmpty())
