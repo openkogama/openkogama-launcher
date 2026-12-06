@@ -168,6 +168,8 @@ int unindented(const std::array<uchar, 8> &corners)
 
 qsizetype cubesStart(const QByteArray &file)
 {
+    if (file.startsWith("OKI1"))
+        return file.size() >= 24 && qFromBigEndian<qint32>(file.constData() + 4) > 0 ? 24 : file.size();
     return file.startsWith("OKM1") ? 8 : 0;
 }
 
@@ -420,15 +422,20 @@ int cubeCount(const QByteArray &file)
     return std::max(qFromBigEndian<qint32>(file.constData() + start), 0);
 }
 
+qsizetype scaleAt(const QByteArray &file)
+{
+    return file.startsWith("OKI1") ? 12 : 4;
+}
+
 bool hasScale(const QByteArray &file)
 {
-    return cubesStart(file) != 0 && file.size() >= 8;
+    return cubesStart(file) != 0 && file.size() >= scaleAt(file) + 4;
 }
 
 float scale(const QByteArray &file)
 {
     if (!hasScale(file)) return 1;
-    const float value = qFromBigEndian<float>(file.constData() + 4);
+    const float value = qFromBigEndian<float>(file.constData() + scaleAt(file));
     return std::isfinite(value) && value > 0 ? value : 1;
 }
 

@@ -77,7 +77,7 @@ std::optional<ImportRequest> importOf(const QString &link)
     const QUrlQuery query(url);
     ImportRequest request;
     request.kind = query.queryItemValue("kind", QUrl::FullyDecoded).trimmed().toLower();
-    if (request.kind != "map" && request.kind != "model" && request.kind != "avatar") return std::nullopt;
+    if (request.kind != "map" && request.kind != "model" && request.kind != "avatar" && request.kind != "item") return std::nullopt;
     request.name = query.queryItemValue("name", QUrl::FullyDecoded).trimmed();
     request.sha256 = query.queryItemValue("sha256", QUrl::FullyDecoded).trimmed().toLower();
     request.scale = query.queryItemValue("scale", QUrl::FullyDecoded).trimmed();

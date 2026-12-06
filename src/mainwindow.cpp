@@ -977,6 +977,7 @@ void MainWindow::openImport(const ImportRequest &request, bool confirm, const QU
     if (confirm) {
         const QString question = request.kind == "map" ? tr("Add this map to your worlds?")
             : request.kind == "avatar" ? tr("Add this avatar?")
+            : request.kind == "item" ? tr("Add this item to your inventory?")
             : tr("Add this model to your inventory?");
         if (QMessageBox::question(this, tr("Import"), request.name.isEmpty() ? question : question + "\n\n" + request.name) != QMessageBox::Yes)
             return;

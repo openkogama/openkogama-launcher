@@ -23,6 +23,7 @@ QString kindLabel(const QString &kind)
 {
     if (kind == "map") return DownloadManager::tr("Map");
     if (kind == "avatar") return DownloadManager::tr("Avatar");
+    if (kind == "item") return DownloadManager::tr("Item");
     return DownloadManager::tr("Model");
 }
 
@@ -31,6 +32,7 @@ QString entryDisplayName(const DownloadEntry &entry)
     if (!entry.request.name.isEmpty()) return entry.request.name;
     if (entry.request.kind == "map") return DownloadManager::tr("Map");
     if (entry.request.kind == "avatar") return DownloadManager::tr("Avatar");
+    if (entry.request.kind == "item") return DownloadManager::tr("Item");
     return DownloadManager::tr("Model");
 }
 

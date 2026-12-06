@@ -1500,7 +1500,7 @@ void WorldsDialog::updateInventoryActions() {
 }
 
 void WorldsDialog::importModel() {
-    const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Import models"), QString(), tr("Models (*.kgmodel *.kscubes *.json *.bin);;All files (*)"));
+    const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Import models"), QString(), tr("Models and items (*.kgmodel *.kgitem *.kscubes *.json *.bin);;All files (*)"));
     if (!paths.isEmpty()) importModels(paths, QString(), {}, {});
 }
 
