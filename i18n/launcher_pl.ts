@@ -409,6 +409,10 @@
         <translation>przywrócono oryginalny %1</translation>
     </message>
     <message>
+        <source>the game window can be resized and maximized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>could not patch %1, the game keeps its own</source>
         <translation>nie udało się załatać %1, gra zostaje przy swoim pliku</translation>
     </message>
@@ -427,6 +431,14 @@
     <message>
         <source>Closes the lock that keeps a game version to one window, so another window can start.</source>
         <translation>Zdejmuje blokadę, która pozwala danej wersji gry działać tylko w jednym oknie, więc można uruchomić kolejne okno.</translation>
+    </message>
+    <message>
+        <source>Resizable and maximizable window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enables window resizing and the maximize button on older KoGaMa versions that were built with a fixed window size, by setting resizableWindow in kogama_Data/globalgamemanagers or mainData. The original stays as .original next to it and comes back when this is off.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Server sounds in the Sound Emitter list</source>
