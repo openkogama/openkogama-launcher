@@ -6,6 +6,7 @@
 #include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QScreen>
 #include <QScrollArea>
 #include <QStyle>
@@ -16,8 +17,42 @@
 namespace {
 
 constexpr int SettleDelayMs = 350;
-constexpr int PopupWidth = 370;
+constexpr int PopupWidth = 380;
 constexpr int PopupMaxHeight = 420;
+constexpr int ActionWidth = 84;
+constexpr int HeaderHeight = 42;
+constexpr int EmptyHeight = 72;
+
+class ElidedLabel : public QLabel
+{
+public:
+    explicit ElidedLabel(const QString &text, QWidget *parent)
+        : QLabel(parent)
+        , m_full(text)
+    {
+        setTextFormat(Qt::PlainText);
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        setMinimumWidth(40);
+        fit();
+    }
+
+protected:
+    void resizeEvent(QResizeEvent *event) override
+    {
+        QLabel::resizeEvent(event);
+        fit();
+    }
+
+private:
+    void fit()
+    {
+        const QString shown = fontMetrics().elidedText(m_full, Qt::ElideRight, qMax(0, width()));
+        if (shown != text()) setText(shown);
+        setToolTip(shown == m_full ? QString() : m_full);
+    }
+
+    QString m_full;
+};
 
 QString kindLabel(const QString &kind)
 {
@@ -266,41 +301,40 @@ DownloadsPopup::DownloadsPopup(DownloadManager *manager, QWidget *parent)
     , m_listLayout(new QVBoxLayout(m_listWidget))
 {
     setObjectName("downloadsPopup");
-    setFrameShape(QFrame::StyledPanel);
+    setFrameShape(QFrame::NoFrame);
     setFixedWidth(PopupWidth);
     setMaximumHeight(PopupMaxHeight);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
-    root->setSpacing(8);
+    root->setContentsMargins(1, 1, 1, 1);
+    root->setSpacing(0);
 
-    auto *header = new QHBoxLayout;
+    auto *top = new QWidget(this);
+    top->setFixedHeight(HeaderHeight);
+    auto *header = new QHBoxLayout(top);
+    header->setContentsMargins(12, 0, 8, 0);
     header->setSpacing(6);
-    QFont bold = m_title->font();
-    bold.setBold(true);
-    m_title->setFont(bold);
-    m_clearButton->setFlat(true);
-    m_cancelAllButton->setFlat(true);
     m_clearButton->setObjectName("downloadsClearButton");
     m_cancelAllButton->setObjectName("downloadsCancelAllButton");
     header->addWidget(m_title);
     header->addStretch();
     header->addWidget(m_cancelAllButton);
     header->addWidget(m_clearButton);
-    root->addLayout(header);
+    root->addWidget(top);
 
     auto *line = new QFrame(this);
-    line->setFrameShape(QFrame::HLine);
-    line->setFrameShadow(QFrame::Sunken);
+    line->setObjectName("downloadsLine");
+    line->setFixedHeight(1);
     root->addWidget(line);
 
     m_empty->setAlignment(Qt::AlignCenter);
     m_empty->setObjectName("selectedItemDetail");
-    m_empty->setContentsMargins(0, 16, 0, 16);
+    m_empty->setFixedHeight(EmptyHeight);
     root->addWidget(m_empty);
 
+    m_listWidget->setObjectName("downloadsList");
     m_listLayout->setContentsMargins(0, 0, 0, 0);
-    m_listLayout->setSpacing(6);
+    m_listLayout->setSpacing(0);
     m_listLayout->addStretch();
 
     m_scroll->setFrameShape(QFrame::NoFrame);
@@ -328,7 +362,10 @@ void DownloadsPopup::showBelow(QWidget *anchor)
 {
     if (!anchor) return;
     adjustSize();
-    const int contentHeight = qMin(PopupMaxHeight, qMax(140, m_listWidget->sizeHint().height() + 72));
+    const int frame = HeaderHeight + 6;
+    const int contentHeight = m_manager->entries().isEmpty()
+        ? frame + EmptyHeight
+        : qMin(PopupMaxHeight, frame + m_listWidget->sizeHint().height());
     resize(PopupWidth, contentHeight);
 
     QPoint pos = anchor->mapToGlobal(QPoint(anchor->width() - width(), anchor->height() + 4));
@@ -358,45 +395,36 @@ void DownloadsPopup::addRow(const DownloadEntry &entry)
     auto *container = new QFrame(m_listWidget);
     container->setObjectName("downloadRow");
     auto *outer = new QHBoxLayout(container);
-    outer->setContentsMargins(8, 6, 8, 6);
-    outer->setSpacing(8);
+    outer->setContentsMargins(12, 8, 8, 8);
+    outer->setSpacing(10);
 
     auto *info = new QVBoxLayout;
     info->setContentsMargins(0, 0, 0, 0);
-    info->setSpacing(4);
+    info->setSpacing(2);
 
-    auto *top = new QHBoxLayout;
-    top->setContentsMargins(0, 0, 0, 0);
-    top->setSpacing(6);
-
-    auto *title = new QLabel(entryDisplayName(entry), container);
-    title->setTextFormat(Qt::PlainText);
-    title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    auto *title = new ElidedLabel(entryDisplayName(entry), container);
 
     auto *badge = new QLabel(kindLabel(entry.request.kind), container);
-    badge->setObjectName("selectedItemDetail");
-    badge->setTextFormat(Qt::PlainText);
-
-    top->addWidget(title, 1);
-    top->addWidget(badge);
-    info->addLayout(top);
-
-    auto *progress = new QProgressBar(container);
-    progress->setRange(0, 100);
-    progress->setTextVisible(false);
-    progress->setFixedHeight(6);
+    badge->hide();
 
     auto *status = new QLabel(container);
     status->setObjectName("selectedItemDetail");
     status->setTextFormat(Qt::PlainText);
     status->setWordWrap(true);
 
-    info->addWidget(progress);
+    auto *progress = new QProgressBar(container);
+    progress->setObjectName("downloadProgress");
+    progress->setRange(0, 100);
+    progress->setTextVisible(false);
+    progress->setFixedHeight(4);
+
+    info->addWidget(title);
     info->addWidget(status);
+    info->addSpacing(2);
+    info->addWidget(progress);
 
     auto *action = new QPushButton(container);
-    action->setFlat(true);
-    action->setMinimumWidth(64);
+    action->setFixedWidth(ActionWidth);
 
     outer->addLayout(info, 1);
     outer->addWidget(action, 0, Qt::AlignVCenter);
@@ -428,12 +456,13 @@ void DownloadsPopup::updateRow(int jobId)
     const DownloadEntry *entry = m_manager->entryById(jobId);
     if (!entry || !m_rows.contains(jobId)) return;
     const RowWidgets &row = m_rows[jobId];
+    const QString kind = row.badge->text() + QStringLiteral(" \u00b7 ");
 
     switch (entry->state) {
     case DownloadEntry::Queued:
         row.progress->hide();
         row.status->setObjectName("selectedItemDetail");
-        row.status->setText(tr("Queued"));
+        row.status->setText(kind + tr("Queued"));
         row.status->show();
         row.action->setText(tr("Cancel"));
         row.action->setEnabled(true);
@@ -442,7 +471,7 @@ void DownloadsPopup::updateRow(int jobId)
         row.progress->setValue(entry->percent);
         row.progress->show();
         row.status->setObjectName("selectedItemDetail");
-        row.status->setText(entry->percent > 0 ? tr("Downloading... %1%").arg(entry->percent) : tr("Downloading..."));
+        row.status->setText(kind + (entry->percent > 0 ? tr("Downloading... %1%").arg(entry->percent) : tr("Downloading...")));
         row.status->show();
         row.action->setText(tr("Cancel"));
         row.action->setEnabled(true);
@@ -450,7 +479,7 @@ void DownloadsPopup::updateRow(int jobId)
     case DownloadEntry::Completed:
         row.progress->hide();
         row.status->setObjectName("selectedItemDetail");
-        row.status->setText(tr("Added"));
+        row.status->setText(kind + tr("Added"));
         row.status->show();
         row.action->setText(tr("Show"));
         row.action->setEnabled(entry->importedId > 0);
@@ -458,7 +487,7 @@ void DownloadsPopup::updateRow(int jobId)
     case DownloadEntry::Failed:
         row.progress->hide();
         row.status->setObjectName("serverConfigError");
-        row.status->setText(entry->error.isEmpty() ? tr("Failed") : entry->error);
+        row.status->setText(kind + (entry->error.isEmpty() ? tr("Failed") : entry->error));
         row.status->show();
         row.action->setText(tr("Retry"));
         row.action->setEnabled(true);
@@ -466,7 +495,7 @@ void DownloadsPopup::updateRow(int jobId)
     case DownloadEntry::Cancelled:
         row.progress->hide();
         row.status->setObjectName("selectedItemDetail");
-        row.status->setText(tr("Cancelled"));
+        row.status->setText(kind + tr("Cancelled"));
         row.status->show();
         row.action->setText(tr("Retry"));
         row.action->setEnabled(true);
