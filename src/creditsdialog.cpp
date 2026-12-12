@@ -25,7 +25,7 @@ const Credit Thanks[] = {
     {"Limeen", QT_TRANSLATE_NOOP("CreditsDialog", "Translating the website and the launcher into French.")},
     {"lordscorpioni", QT_TRANSLATE_NOOP("CreditsDialog", "Translating the website and the launcher into Spanish.")},
     {"podleshik", QT_TRANSLATE_NOOP("CreditsDialog", "Translating the launcher into Russian.")},
-    {"reddevil", QT_TRANSLATE_NOOP("CreditsDialog", "Porting the launcher to Linux.")},
+    {"reddevil", QT_TRANSLATE_NOOP("CreditsDialog", "Porting the launcher to Linux, the archive browser with 3D avatar previews, translating the launcher into Turkish, resizable windows in older versions, and fixing joins through P2P.")},
 };
 
 QFont brandFont(int pointSize)

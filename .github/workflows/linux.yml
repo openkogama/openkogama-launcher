@@ -20,10 +20,24 @@ jobs:
           target: desktop
           arch: linux_gcc_64
           cache: true
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libxcb-cursor0
       - name: build
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_BINDIR=.
           cmake --build build
       - name: test
         run: ctest --test-dir build --output-on-failure
+      - name: install
+        run: |
+          cmake --install build --prefix "$PWD/dist"
+          cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 dist/lib/
+          if ! readelf -d dist/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
+          if [ ! -d dist/plugins ]; then echo "no Qt plugins deployed"; exit 1; fi
+          for f in dist/openkogama-launcher dist/plugins/*/*.so; do
+            [ -f "$f" ] || continue
+            if env -u LD_LIBRARY_PATH ldd "$f" | grep -E "not found|=> /usr/lib[^ ]*/libQt6"; then
+              echo "unresolved or host Qt library in $f"
+              exit 1
+            fi
+          done
+          if objdump -T dist/openkogama-launcher dist/lib/*.so* dist/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi

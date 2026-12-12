@@ -833,7 +833,7 @@
         <translation>Перевод лаунчера на русский.</translation>
     </message>
     <message>
-        <source>Porting the launcher to Linux.</source>
+        <source>Porting the launcher to Linux, the archive browser with 3D avatar previews, translating the launcher into Turkish, resizable windows in older versions, and fixing joins through P2P.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

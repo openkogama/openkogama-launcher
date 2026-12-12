@@ -43,4 +43,4 @@ Made by nightus.
 - **Limeen**: translating the website and the launcher into French
 - **lordscorpioni**: translating the website and the launcher into Spanish
 - **podleshik**: translating the launcher into Russian
-- **reddevil**: porting the launcher to Linux
+- **reddevil**: porting the launcher to Linux, the archive browser with 3D avatar previews, translating the launcher into Turkish, resizable windows in older versions, and fixing joins through P2P

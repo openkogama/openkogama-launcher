@@ -833,8 +833,8 @@
         <translation>Przetłumaczenie launchera na rosyjski.</translation>
     </message>
     <message>
-        <source>Porting the launcher to Linux.</source>
-        <translation>Przeniesienie launchera na Linuxa.</translation>
+        <source>Porting the launcher to Linux, the archive browser with 3D avatar previews, translating the launcher into Turkish, resizable windows in older versions, and fixing joins through P2P.</source>
+        <translation>Przeniesienie launchera na Linuxa, przeglądarka archiwum z podglądem awatarów 3D, przetłumaczenie launchera na turecki, zmiana rozmiaru okna w starszych wersjach i naprawa dołączania przez P2P.</translation>
     </message>
     <message>
         <source>Credits</source>

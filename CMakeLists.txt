@@ -161,7 +161,6 @@ elseif(UNIX AND NOT APPLE)
     file(RELATIVE_PATH _launcher_libdir "/${CMAKE_INSTALL_BINDIR}" "/${CMAKE_INSTALL_LIBDIR}")
     set_target_properties(openkogama-launcher PROPERTIES
         INSTALL_RPATH "$ORIGIN:$ORIGIN/${_launcher_libdir}"
-        BUILD_WITH_INSTALL_RPATH ON
     )
     target_link_options(openkogama-launcher PRIVATE "LINKER:--disable-new-dtags")
 endif()

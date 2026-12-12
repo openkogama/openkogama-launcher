@@ -27,7 +27,7 @@ public:
     {
         QWidget *editor = QStyledItemDelegate::createEditor(parent, option, index);
         if (auto *line = qobject_cast<QLineEdit *>(editor))
-            line->setAlignment(Qt::AlignCenter);
+            line->setAlignment(overlaid(option) ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter);
         return editor;
     }
 
@@ -103,11 +103,17 @@ public:
             QStyledItemDelegate::updateEditorGeometry(editor, option, index);
             return;
         }
-        const QRect tile = fitted(option).rect;
-        const int overlay = option.widget->property(OverlayProperty).toInt();
-        const QRect label = overlay ? tile.adjusted(4, tile.height() - captionHeight(option.font, option.widget), -4, 0)
-            : tile.adjusted(4, option.decorationSize.height(), -4, 0);
+        const QStyleOptionViewItem fit = fitted(option);
+        const QRect tile = fit.rect;
         const int height = editor->sizeHint().height();
+        if (overlaid(option)) {
+            QFont bold = fit.font;
+            bold.setBold(true);
+            const int center = imageBottom(fit, index) + 8 + QFontMetrics(bold).height() / 2;
+            editor->setGeometry(tile.left() + 4, center - height / 2, tile.width() - 8, height);
+            return;
+        }
+        const QRect label = tile.adjusted(4, option.decorationSize.height(), -4, 0);
         editor->setGeometry(label.left(), label.center().y() - height / 2, label.width(), height);
     }
 
@@ -155,35 +161,45 @@ private:
         return option.widget && option.widget->property(OverlayProperty).toInt() > 0;
     }
 
+    static int wideHeight(const QStyleOptionViewItem &fit, const QModelIndex &index)
+    {
+        const QList<QSize> sizes = index.data(Qt::DecorationRole).value<QIcon>().availableSizes();
+        const QSize full = sizes.isEmpty() ? QSize() : sizes.first();
+        const int width = fit.rect.width();
+        const int height = fit.rect.height() - captionHeight(fit.font, fit.widget);
+        if (fit.widget->property(OverlayProperty).toInt() == 2 || full.isEmpty() || full.width() * height <= full.height() * width) return 0;
+        return width * full.height() / full.width();
+    }
+
+    static int imageBottom(const QStyleOptionViewItem &fit, const QModelIndex &index)
+    {
+        const int wide = wideHeight(fit, index);
+        return fit.rect.top() + (wide ? wide : fit.rect.height() - captionHeight(fit.font, fit.widget));
+    }
+
     void paintOverlaid(QPainter *painter, const QStyleOptionViewItem &fit, const QModelIndex &index, bool selected, bool hovered) const
     {
         painter->save();
         painter->setClipRect(fit.rect);
         painter->setRenderHint(QPainter::SmoothPixmapTransform);
-        const bool shop = fit.widget->property(OverlayProperty).toInt() == 2;
         const QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
-        const QList<QSize> sizes = icon.availableSizes();
-        const QSize full = sizes.isEmpty() ? QSize() : sizes.first();
         const int caption = captionHeight(fit.font, fit.widget);
         const QRect area(fit.rect.left(), fit.rect.top(), fit.rect.width(), fit.rect.height() - caption);
-        int imageBottom = area.bottom() + 1;
-        if (!shop && !full.isEmpty() && full.width() * area.height() > full.height() * area.width()) {
-            const int height = area.width() * full.height() / full.width();
-            painter->drawPixmap(QRect(area.left(), area.top(), area.width(), height), icon.pixmap(full));
-            imageBottom = area.top() + height;
-        } else {
+        if (const int wide = wideHeight(fit, index))
+            painter->drawPixmap(QRect(area.left(), area.top(), area.width(), wide), icon.pixmap(icon.availableSizes().first()));
+        else
             painter->drawPixmap(area, cropped(icon, area.size()));
-        }
-        const QRect tile(fit.rect.left(), fit.rect.top(), fit.rect.width(), imageBottom - fit.rect.top() + caption);
+        const int bottom = imageBottom(fit, index);
+        const QRect tile(fit.rect.left(), fit.rect.top(), fit.rect.width(), bottom - fit.rect.top() + caption);
         if (hovered || selected)
-            painter->fillRect(QRect(tile.left(), imageBottom, tile.width(), caption), QColor(255, 255, 255, selected ? 18 : 10));
+            painter->fillRect(QRect(tile.left(), bottom, tile.width(), caption), QColor(255, 255, 255, selected ? 18 : 10));
 
         QFont bold = fit.font;
         bold.setBold(true);
         const QFontMetrics metrics(bold);
         const int line = metrics.height();
         painter->setFont(bold);
-        QRect text(tile.left() + 10, imageBottom + 8, tile.width() - 20, line);
+        QRect text(tile.left() + 10, bottom + 8, tile.width() - 20, line);
         painter->setPen(QColor(0xf8, 0xf8, 0xf8));
         painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter, metrics.elidedText(index.data().toString(), Qt::ElideRight, text.width()));
         const QString subtitle = index.data(SubtitleRole).toString();
