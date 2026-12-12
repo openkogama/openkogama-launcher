@@ -1,6 +1,7 @@
 #include "serverdialog.h"
 #include "admintabs.h"
 #include "paths.h"
+#include "pluginspage.h"
 #include "serverconfigdialog.h"
 #include <QBuffer>
 #include <QCheckBox>
@@ -86,6 +87,8 @@ ServerDialog::ServerDialog(QWidget *parent)
     adminStatus->hide();
     auto *admin = new AdminTabs(tabs, adminStatus);
     Q_UNUSED(admin);
+    auto *plugins = new PluginsPage(tabs);
+    tabs->addTab(plugins, tr("Plugins"));
     tabs->addTab(advancedPage(), tr("Advanced"));
     layout->addWidget(tabs, 1);
     auto *adminArea = new QWidget(this);
@@ -108,10 +111,10 @@ ServerDialog::ServerDialog(QWidget *parent)
     });
     layout->addWidget(buttons);
 
-    const auto showAdmin = [tabs, adminArea, confirm](int index) {
-        const bool admin = index > 0 && index < tabs->count() - 1;
-        adminArea->setVisible(admin);
-        confirm->setVisible(!admin);
+    const auto showAdmin = [tabs, adminArea, confirm, plugins](int index) {
+        const bool settings = index == 0 || index == tabs->count() - 1;
+        adminArea->setVisible(!settings && tabs->widget(index) != plugins);
+        confirm->setVisible(settings);
     };
     connect(tabs, &QTabWidget::currentChanged, this, showAdmin);
     showAdmin(tabs->currentIndex());

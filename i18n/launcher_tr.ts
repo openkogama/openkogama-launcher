@@ -1623,10 +1623,6 @@ En güncel GE-Proton şimdi indirilip kurulsun mu? (~600 MB)</translation>
         <translation>&amp;Sunucular</translation>
     </message>
     <message>
-        <source>&amp;Plugins</source>
-        <translation>&amp;Eklentiler</translation>
-    </message>
-    <message>
         <source>&amp;Archive</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1649,6 +1645,18 @@ En güncel GE-Proton şimdi indirilip kurulsun mu? (~600 MB)</translation>
     <message>
         <source>Privacy Policy</source>
         <translation>Gizlilik Politikası</translation>
+    </message>
+    <message>
+        <source>Server and plugins...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <source>Search %n version(s)...</source>
@@ -1875,10 +1883,6 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Server...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Restart the server now? Games on it get disconnected. Otherwise the settings apply the next time it starts.</source>
         <translation>Sunucu şimdi yeniden başlatılsın mı? Üzerindeki oyunların bağlantısı kesilir. Aksi halde ayarlar bir sonraki başlatmada uygulanır.</translation>
     </message>
@@ -2095,6 +2099,10 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>General</source>
         <translation type="unfinished">Genel</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation type="unfinished">Eklentiler</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -2650,6 +2658,41 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>OpenKogama %1 is ready. Restart now to update?</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VersionPrompt</name>
+    <message>
+        <source>Your avatars</source>
+        <translation type="unfinished">Avatarların</translation>
+    </message>
+    <message>
+        <source>Your inventory</source>
+        <translation type="unfinished">Envanterin</translation>
+    </message>
+    <message>
+        <source>They are saved in your game version. Open it to see them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your models and items are saved in your game version. Open it to see them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your avatars show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your models and items show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open game version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add my first version...</source>
+        <translation type="unfinished">İlk sürümümü ekle...</translation>
     </message>
 </context>
 <context>

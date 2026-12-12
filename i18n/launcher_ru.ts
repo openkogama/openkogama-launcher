@@ -1662,6 +1662,18 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
         <source>OpenKogama %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Server and plugins...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Search %n version(s)...</source>
         <translation>
@@ -1917,14 +1929,6 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Plugins</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Server...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Import</source>
         <translation type="unfinished">Импортировать</translation>
     </message>
@@ -2119,6 +2123,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>General</source>
         <translation type="unfinished">Основной</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -2678,6 +2686,41 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>OpenKogama %1 is ready. Restart now to update?</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VersionPrompt</name>
+    <message>
+        <source>Your avatars</source>
+        <translation type="unfinished">Ваши аватары</translation>
+    </message>
+    <message>
+        <source>Your inventory</source>
+        <translation type="unfinished">Ваш инвентарь</translation>
+    </message>
+    <message>
+        <source>They are saved in your game version. Open it to see them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your models and items are saved in your game version. Open it to see them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your avatars show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your models and items show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open game version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add my first version...</source>
+        <translation type="unfinished">Добавить мою первую версию...</translation>
     </message>
 </context>
 <context>

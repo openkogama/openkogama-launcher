@@ -1666,6 +1666,18 @@ Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
         <source>OpenKogama %1</source>
         <translation>OpenKogama %1</translation>
     </message>
+    <message>
+        <source>Server and plugins...</source>
+        <translation>Serwer i pluginy...</translation>
+    </message>
+    <message>
+        <source>Versions...</source>
+        <translation>Wersje...</translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation>Wersje</translation>
+    </message>
     <message numerus="yes">
         <source>Search %n version(s)...</source>
         <translation>
@@ -1925,14 +1937,6 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Polityka prywatności</translation>
     </message>
     <message>
-        <source>&amp;Plugins</source>
-        <translation>Plu&amp;giny</translation>
-    </message>
-    <message>
-        <source>Server...</source>
-        <translation>Serwer...</translation>
-    </message>
-    <message>
         <source>Import</source>
         <translation>Import</translation>
     </message>
@@ -2127,6 +2131,10 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>General</source>
         <translation>Ogólne</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation>Pluginy</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -2686,6 +2694,41 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>OpenKogama %1 is ready. Restart now to update?</source>
         <translation>OpenKogama %1 jest gotowa. Uruchomić ponownie, żeby zaktualizować?</translation>
+    </message>
+</context>
+<context>
+    <name>VersionPrompt</name>
+    <message>
+        <source>Your avatars</source>
+        <translation>Twoje awatary</translation>
+    </message>
+    <message>
+        <source>Your inventory</source>
+        <translation>Twój ekwipunek</translation>
+    </message>
+    <message>
+        <source>They are saved in your game version. Open it to see them.</source>
+        <translation>Są zapisane w wersji gry. Otwórz ją, żeby je zobaczyć.</translation>
+    </message>
+    <message>
+        <source>Your models and items are saved in your game version. Open it to see them.</source>
+        <translation>Twoje modele i przedmioty są zapisane w wersji gry. Otwórz ją, żeby je zobaczyć.</translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your avatars show up here.</source>
+        <translation>Najpierw dodaj wersję gry, a potem pojawią się tu twoje awatary.</translation>
+    </message>
+    <message>
+        <source>Add a game version first, then your models and items show up here.</source>
+        <translation>Najpierw dodaj wersję gry, a potem pojawią się tu twoje modele i przedmioty.</translation>
+    </message>
+    <message>
+        <source>Open game version</source>
+        <translation>Otwórz wersję gry</translation>
+    </message>
+    <message>
+        <source>Add my first version...</source>
+        <translation>Dodaj pierwszą wersję...</translation>
     </message>
 </context>
 <context>

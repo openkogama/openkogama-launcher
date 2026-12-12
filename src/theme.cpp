@@ -2,6 +2,7 @@
 #include "settings.h"
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QFile>
 #include <QHash>
 #include <QIcon>
@@ -13,6 +14,7 @@
 #include <QStandardPaths>
 #include <QStyleFactory>
 #include <QStyleHints>
+#include <QStyledItemDelegate>
 #include <QTabBar>
 #include <optional>
 
@@ -27,9 +29,18 @@ class FusionStyle : public QProxyStyle
 public:
     FusionStyle() : QProxyStyle("Fusion") {}
 
+    using QProxyStyle::polish;
+
     int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *data) const override
     {
-        return hint == SH_UnderlineShortcut ? 0 : QProxyStyle::styleHint(hint, option, widget, data);
+        return hint == SH_UnderlineShortcut || hint == SH_ComboBox_Popup ? 0 : QProxyStyle::styleHint(hint, option, widget, data);
+    }
+
+    void polish(QWidget *widget) override
+    {
+        QProxyStyle::polish(widget);
+        if (auto *combo = qobject_cast<QComboBox *>(widget); combo && !qobject_cast<QStyledItemDelegate *>(combo->itemDelegate()))
+            combo->setItemDelegate(new QStyledItemDelegate(combo));
     }
 };
 
@@ -289,6 +300,7 @@ void refresh() {
 }
 
 void Theme::apply(QApplication &app) {
+    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, false);
     platformStyle = app.style()->name();
     QObject::connect(app.styleHints(), &QStyleHints::colorSchemeChanged, &app, refresh);
     use(Settings::style(), Settings::theme());

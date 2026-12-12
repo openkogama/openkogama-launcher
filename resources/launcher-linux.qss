@@ -2,6 +2,6 @@ QMainWindow, QDialog {
     background: @window@;
     color: @text@;
 }
-QWidget#welcomePage, QWidget#noVersionsPage, QWidget#worldsPage {
+QWidget#welcomePage, QWidget#noVersionsPage, QWidget#worldsPage, QWidget#versionPrompt {
     background: @window@;
 }

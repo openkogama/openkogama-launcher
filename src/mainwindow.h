@@ -23,6 +23,8 @@ class QPushButton;
 class ServersPage;
 class ArchivePage;
 class EventPage;
+class VersionPrompt;
+class QDialog;
 class QProcess;
 struct ImportRequest;
 
@@ -65,6 +67,8 @@ private:
     void updateInstanceActions();
     void filterInstances();
     void updatePlayPage();
+    void showAvatarsOrInventory();
+    void openVersion(const QModelIndex &index);
     void onVersionChanged();
     void fetchVersions(std::function<void()> done = nullptr);
     bool launchInstance(const QString &path);
@@ -97,7 +101,10 @@ private:
     QAction *m_privacy = nullptr;
     QAction *m_about = nullptr;
     QAction *m_serverSettings = nullptr;
-    QWidget *m_plugins = nullptr;
+    QAction *m_versions = nullptr;
+    QDialog *m_versionsWindow = nullptr;
+    VersionPrompt *m_avatarsPrompt;
+    VersionPrompt *m_inventoryPrompt;
     QNetworkAccessManager *m_net = nullptr;
     ServersPage *m_servers;
     ArchivePage *m_archive;

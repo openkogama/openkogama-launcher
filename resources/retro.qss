@@ -1,6 +1,6 @@
 QMainWindow { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #283540, stop:1 #161b1f); }
 QDialog { background: @window@; }
-QWidget#welcomePage, QWidget#noVersionsPage, QWidget#worldsPage { background: transparent; }
+QWidget#welcomePage, QWidget#noVersionsPage, QWidget#worldsPage, QWidget#versionPrompt { background: transparent; }
 QListView { background: transparent; }
 
 QMenuBar { background: #050607; padding: 0; spacing: 0; }

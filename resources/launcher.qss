@@ -58,6 +58,8 @@ QComboBox QAbstractItemView {
     border: 1px solid @border@;
     outline: 0;
 }
+QComboBox QAbstractItemView::item { min-height: 24px; padding: 0 8px; }
+QComboBox QAbstractItemView::item:selected { background: #3a7a80; color: #ffffff; }
 
 QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }

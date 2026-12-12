@@ -50,6 +50,7 @@ qt_add_executable(openkogama-launcher
     src/contentimporter.h src/contentimporter.cpp
     src/archivebrowser.h src/archivebrowser.cpp
     src/archivepage.h src/archivepage.cpp
+    src/versionprompt.h src/versionprompt.cpp
     src/downloadmanager.h src/downloadmanager.cpp
 )
 

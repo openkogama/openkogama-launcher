@@ -12,8 +12,8 @@
 #include "downloadmanager.h"
 #include "settingsdialog.h"
 #include "worldsdialog.h"
-#include "pluginspage.h"
 #include "serverspage.h"
+#include "versionprompt.h"
 #include "gamelauncher.h"
 #include "discordpresence.h"
 #include "links.h"
@@ -186,10 +186,19 @@ MainWindow::MainWindow(QWidget *parent)
     ui->headerBar->installEventFilter(this);
     m_servers = new ServersPage(this);
     ui->mainTabs->insertTab(1, m_servers, QString());
-    m_plugins = new PluginsPage(this);
-    ui->mainTabs->insertTab(ui->mainTabs->indexOf(ui->versionsTab), m_plugins, QString());
     m_archive = new ArchivePage(this);
     ui->mainTabs->insertTab(ui->mainTabs->indexOf(ui->inventoryTab) + 1, m_archive, QString());
+    m_avatarsPrompt = new VersionPrompt(VersionPrompt::Avatars, ui->avatarsTab);
+    ui->avatarsLayout->addWidget(m_avatarsPrompt);
+    m_inventoryPrompt = new VersionPrompt(VersionPrompt::Inventory, ui->inventoryTab);
+    ui->inventoryLayout->addWidget(m_inventoryPrompt);
+    ui->mainTabs->removeTab(ui->mainTabs->indexOf(ui->versionsTab));
+    m_versionsWindow = new QDialog(this);
+    m_versionsWindow->resize(720, 480);
+    auto *versionsLayout = new QVBoxLayout(m_versionsWindow);
+    versionsLayout->setContentsMargins(12, 4, 12, 12);
+    versionsLayout->addWidget(ui->versionsTab);
+    ui->versionsTab->show();
     m_event = new EventPage(this);
     ui->mainTabs->insertTab(1, m_event, QString());
     ui->mainTabs->setTabVisible(1, false);
@@ -205,7 +214,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_servers, &ServersPage::joinRequested, this, &MainWindow::joinServer);
     m_share = new ShareBar(this);
     ui->verticalLayout->insertWidget(ui->verticalLayout->indexOf(ui->mainTabs), m_share);
-    Theme::decorate(ui->mainTabs->tabBar(), {"gamepad", "star", "globe", "user", "cubes", "floppy", "wrench", "tags"}, true);
+    Theme::decorate(ui->mainTabs->tabBar(), {"gamepad", "star", "globe", "user", "cubes", "floppy"}, true);
     m_tabStrip = new QFrame(ui->centralwidget);
     m_tabStrip->setObjectName("tabStrip");
     m_tabStrip->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -239,11 +248,19 @@ MainWindow::MainWindow(QWidget *parent)
     m_serverSettings = new QAction(this);
     connect(m_serverSettings, &QAction::triggered, this, &MainWindow::editServerSettings);
     ui->menuFile->addAction(m_serverSettings);
+    m_versions = new QAction(this);
+    connect(m_versions, &QAction::triggered, this, [this]() {
+        m_versionsWindow->show();
+        m_versionsWindow->raise();
+        m_versionsWindow->activateWindow();
+    });
+    ui->menuFile->insertAction(ui->actionLaunch, m_versions);
     retranslate();
     Theme::decorate(ui->actionLaunch, "play");
     Theme::decorate(ui->actionInstall, "plus");
     Theme::decorate(ui->actionSettings, "cog");
     Theme::decorate(m_serverSettings, "server");
+    Theme::decorate(m_versions, "tags");
     Theme::decorate(ui->actionDiscord, ":/discord.png");
     Theme::decorate(m_guide, "book");
     Theme::decorate(m_updates, "refresh");
@@ -252,8 +269,13 @@ MainWindow::MainWindow(QWidget *parent)
     Theme::decorate(ui->actionCredits, "heart");
     connect(m_share, &ShareBar::settingsRequested, this, &MainWindow::editServerSettings);
     m_net = new QNetworkAccessManager(this);
-    ui->mainTabs->setTabEnabled(ui->mainTabs->indexOf(ui->avatarsTab), false);
-    ui->mainTabs->setTabEnabled(ui->mainTabs->indexOf(ui->inventoryTab), false);
+    for (VersionPrompt *prompt : {m_avatarsPrompt, m_inventoryPrompt}) {
+        connect(prompt, &VersionPrompt::addRequested, this, &MainWindow::onInstallTriggered);
+        connect(prompt, &VersionPrompt::openRequested, this, [this]() {
+            const QString path = ui->versionCombo->currentData().toString();
+            if (!path.isEmpty()) launchInstance(path);
+        });
+    }
     connect(ui->actionInstall, &QAction::triggered, this, &MainWindow::onInstallTriggered);
     connect(ui->actionDiscord, &QAction::triggered, this, &MainWindow::onDiscordTriggered);
     connect(ui->actionCredits, &QAction::triggered, this, [this]() { CreditsDialog(this).exec(); });
@@ -270,7 +292,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->firstVersionButton, &QPushButton::clicked, this, &MainWindow::onInstallTriggered);
     connect(ui->noVersionsButton, &QPushButton::clicked, this, &MainWindow::onInstallTriggered);
     connect(ui->openWorldsButton, &QPushButton::clicked, this, &MainWindow::onLaunchTriggered);
-    connect(ui->useVersionButton, &QPushButton::clicked, this, &MainWindow::onLaunchTriggered);
+    connect(ui->useVersionButton, &QPushButton::clicked, this, [this]() { openVersion(ui->instancesView->currentIndex()); });
     connect(ui->actionRenameVersion, &QAction::triggered, this, &MainWindow::renameInstance);
     connect(ui->actionDuplicateVersion, &QAction::triggered, this, &MainWindow::duplicateInstance);
     connect(ui->actionShowVersionFolder, &QAction::triggered, this, &MainWindow::showInstanceFolder);
@@ -291,17 +313,11 @@ MainWindow::MainWindow(QWidget *parent)
     auto *deleteShortcut = new QShortcut(QKeySequence::Delete, ui->instancesView);
     deleteShortcut->setContext(Qt::WidgetShortcut);
     connect(deleteShortcut, &QShortcut::activated, this, &MainWindow::deleteInstance);
-    connect(ui->instancesView, &QListView::activated, this, [this](const QModelIndex &index) {
-        if (launchInstance(index.data(Qt::UserRole).toString()))
-            ui->mainTabs->setCurrentWidget(ui->playTab);
-    });
+    connect(ui->instancesView, &QListView::activated, this, &MainWindow::openVersion);
     connect(ui->versionSearchLineEdit, &QLineEdit::textChanged, this, [this]() { filterInstances(); });
     connect(ui->versionCombo, &QComboBox::currentIndexChanged, this, [this]() { onVersionChanged(); });
     connect(ui->mainTabs, &QTabWidget::currentChanged, this, [this]() {
-        if (m_worlds && ui->mainTabs->currentWidget() == ui->avatarsTab)
-            m_worlds->showAvatars();
-        if (m_worlds && ui->mainTabs->currentWidget() == ui->inventoryTab)
-            m_worlds->showInventory();
+        showAvatarsOrInventory();
         if (ui->mainTabs->currentWidget() == m_archive)
             m_archive->load();
         updateInstanceActions();
@@ -329,7 +345,6 @@ void MainWindow::retranslate() {
     m_downloadsButton->setAccessibleName(tr("Downloads"));
     m_downloadsButton->setToolTip(tr("Show ongoing and recent downloads"));
     ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_servers), tr("&Servers"));
-    ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_plugins), tr("&Plugins"));
     ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_archive), tr("&Archive"));
     ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_event), tr("&Event"));
     m_guide->setText(tr("Host a server that stays online..."));
@@ -338,7 +353,9 @@ void MainWindow::retranslate() {
     m_privacy->setText(tr("Privacy Policy"));
     const QString version = Updater::version();
     m_about->setText(tr("OpenKogama %1").arg(version.isEmpty() ? QStringLiteral("dev") : version));
-    m_serverSettings->setText(tr("Server..."));
+    m_serverSettings->setText(tr("Server and plugins..."));
+    m_versions->setText(tr("Versions..."));
+    m_versionsWindow->setWindowTitle(tr("Versions"));
 }
 
 void MainWindow::changeEvent(QEvent *event) {
@@ -465,7 +482,7 @@ void MainWindow::updateInstanceActions() {
     ui->instanceNameLabel->setText(selected ? index.data(NameRole).toString() : tr("No version selected"));
     const QString unity = index.data(UnityRole).toString();
     ui->instanceVersionLabel->setText(selected && !unity.isEmpty() ? tr("Unity %1").arg(unity) : QString());
-    ui->actionLaunch->setEnabled(ui->mainTabs->currentWidget() == ui->versionsTab ? selected : ui->versionCombo->currentIndex() >= 0);
+    ui->actionLaunch->setEnabled(ui->versionCombo->currentIndex() >= 0);
 }
 
 void MainWindow::updatePlayPage() {
@@ -474,7 +491,22 @@ void MainWindow::updatePlayPage() {
     ui->welcomeDescription->setText(installed ? tr("Open your worlds to play, build or create something new.") : tr("Add a game version, then choose a world to play or build."));
     ui->openWorldsButton->setVisible(installed);
     ui->firstVersionButton->setVisible(!installed);
+    m_avatarsPrompt->setInstalled(installed);
+    m_inventoryPrompt->setInstalled(installed);
     m_servers->setCanJoin(true);
+}
+
+void MainWindow::showAvatarsOrInventory() {
+    if (!m_worlds) return;
+    if (ui->mainTabs->currentWidget() == ui->avatarsTab) m_worlds->showAvatars();
+    else if (ui->mainTabs->currentWidget() == ui->inventoryTab) m_worlds->showInventory();
+}
+
+void MainWindow::openVersion(const QModelIndex &index) {
+    const QString path = index.data(Qt::UserRole).toString();
+    if (path.isEmpty() || !launchInstance(path)) return;
+    m_versionsWindow->hide();
+    ui->mainTabs->setCurrentWidget(ui->playTab);
 }
 
 void MainWindow::onVersionChanged() {
@@ -534,6 +566,7 @@ void MainWindow::onInstallTriggered() {
         }
         if (!installed.isEmpty()) {
             loadInstances(installed);
+            m_versionsWindow->hide();
             ui->mainTabs->setCurrentWidget(ui->playTab);
             onLaunchTriggered();
         }
@@ -550,9 +583,7 @@ void MainWindow::onDiscordTriggered() {
 }
 
 void MainWindow::onLaunchTriggered() {
-    const QString path = ui->mainTabs->currentWidget() == ui->versionsTab
-        ? ui->instancesView->currentIndex().data(Qt::UserRole).toString()
-        : ui->versionCombo->currentData().toString();
+    const QString path = ui->versionCombo->currentData().toString();
     if (path.isEmpty()) return;
     if (launchInstance(path)) {
         ui->mainTabs->setCurrentWidget(ui->playTab);
@@ -749,8 +780,9 @@ bool MainWindow::launchInstance(const QString &path) {
         m_worlds->worldsPage()->show();
         m_worlds->avatarsPage()->show();
         m_worlds->inventoryPage()->show();
-        ui->mainTabs->setTabEnabled(ui->mainTabs->indexOf(ui->avatarsTab), true);
-        ui->mainTabs->setTabEnabled(ui->mainTabs->indexOf(ui->inventoryTab), true);
+        m_avatarsPrompt->hide();
+        m_inventoryPrompt->hide();
+        showAvatarsOrInventory();
     } else {
         m_worlds->setInstance(path, exe, server);
     }
