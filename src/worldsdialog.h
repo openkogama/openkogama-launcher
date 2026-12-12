@@ -12,10 +12,9 @@
 #include <QUrl>
 #include <functional>
 
-class ArchiveBrowser;
-class QStackedWidget;
-class QTabBar;
 struct ImportRequest;
+class QAction;
+class QMenu;
 
 namespace Ui {
 class WorldsDialog;
@@ -43,14 +42,14 @@ public:
 
 signals:
     void hostRequested(int world, const QString &name, QProcess *client);
-    void importRequested(const ImportRequest &request, const QUrl &thumbnailUrl);
-    void clientForYearRequested(const QString &published, const QString &mapName);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
+    QAction *addMenuAction(QMenu *menu, const char *text, std::function<void()> slot);
     void loadWorlds(int select = 0, bool refreshPictures = false);
     void filterWorlds();
     void updateWorldActions();
@@ -64,6 +63,8 @@ private:
     void importWorlds(QStringList paths, QStringList failed, int lastId = 0);
     void findArchiveThumbnail(int world, const QByteArray &file);
     void downloadArchiveThumbnail(int world, const QUrl &url);
+    void uploadThumbnail(int world, const QImage &image);
+    void chooseThumbnail();
     void exportWorld();
     void renameWorld();
     void deleteWorld();
@@ -120,15 +121,6 @@ private:
     int m_hostedWorld = 0;
     bool m_hasAvatarEditor = true;
     QList<QPointer<QProcess>> m_clients;
-    QTabBar *m_worldsView = nullptr;
-    QStackedWidget *m_worldsStack = nullptr;
-    ArchiveBrowser *m_mapsArchive = nullptr;
-    QTabBar *m_avatarsView = nullptr;
-    QStackedWidget *m_avatarsStack = nullptr;
-    ArchiveBrowser *m_avatarsArchive = nullptr;
-    QTabBar *m_inventoryView = nullptr;
-    QStackedWidget *m_inventoryStack = nullptr;
-    ArchiveBrowser *m_modelsArchive = nullptr;
     QQueue<int> m_pendingModels;
     QSet<int> m_queuedModels;
     int m_activeModels = 0;
@@ -137,6 +129,7 @@ private:
     QSet<int> m_queuedAvatars;
     int m_activeAvatars = 0;
     int m_avatarGeneration = 0;
+    QList<QPair<QAction *, const char *>> m_actionTexts;
 };
 
 #endif // WORLDSDIALOG_H

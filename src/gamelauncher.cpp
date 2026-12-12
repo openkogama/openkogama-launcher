@@ -1,4 +1,5 @@
 #include "gamelauncher.h"
+#include "dialogs.h"
 #include "account.h"
 #include "clientpatches.h"
 #include "gameruntime.h"
@@ -107,6 +108,7 @@ void askAboutName(QWidget *parent, const QString &name, const std::function<void
             "The name \"%1\" belongs to an OpenKogama account on this server.\n\n"
             "If it is yours, sign in. Otherwise pick another nickname.").arg(name),
         QMessageBox::Cancel, parent);
+    box.setTextFormat(Qt::PlainText);
     QPushButton *signIn = primary(box, QCoreApplication::translate("GameLauncher", "Sign in"));
     QPushButton *rename = box.addButton(QCoreApplication::translate("GameLauncher", "Change nickname"), QMessageBox::ActionRole);
     box.exec();
@@ -263,7 +265,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
         if (info.value("unityVersion").toString().startsWith("3.4")) {
             if (mode == "avatar") {
                 client->deleteLater();
-                QMessageBox::information(parent, QCoreApplication::translate("GameLauncher", "Worlds"),
+                Dialogs::information(parent, QCoreApplication::translate("GameLauncher", "Worlds"),
                     QCoreApplication::translate("GameLauncher", "This version has no avatar editor"));
                 return nullptr;
             }
@@ -302,16 +304,16 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
     client->setWorkingDirectory(path);
     client->setProcessEnvironment(env);
 
-    auto *console = new ConsoleWindow(QCoreApplication::translate("GameLauncher", "Console - %1").arg(title));
+    auto *console = new ConsoleWindow(title);
     console->setAttribute(Qt::WA_DeleteOnClose);
     console->setAttribute(Qt::WA_QuitOnClose, false);
-    console->follow(QCoreApplication::translate("GameLauncher", "Game"), log);
+    console->follow(QT_TRANSLATE_NOOP("GameLauncher", "Game"), log);
     for (const QString &note : notes)
         console->note(note);
     if (WebPlayerRuntime::isWebPlayerFile(exe))
         console->followNewest("Unity", GameRuntime::gameTemp() + "/UnityWebPlayer/log");
     if (local)
-        console->followNewest(QCoreApplication::translate("GameLauncher", "Server"), Paths::serverData() + "/logs", true);
+        console->followNewest(QT_TRANSLATE_NOOP("GameLauncher", "Server"), Paths::serverData() + "/logs", true);
     QObject::connect(console, &ConsoleWindow::crashed, console, [console]() {
         if (!Settings::consoleOnCrash())
             return;
@@ -336,7 +338,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
         } else if (required || (features && nameClaimed(server, nickname))) {
             client->deleteLater();
             console->deleteLater();
-            QMessageBox::warning(parent, QCoreApplication::translate("GameLauncher", "Sign in"),
+            Dialogs::warning(parent, QCoreApplication::translate("GameLauncher", "Sign in"),
                 QCoreApplication::translate("GameLauncher", "Could not sign in to this server. %1").arg(ticket.error()));
             return nullptr;
         } else {
@@ -356,7 +358,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
     if (!client->waitForStarted()) {
         client->deleteLater();
         console->deleteLater();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameLauncher", "Worlds"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameLauncher", "Worlds"),
             QCoreApplication::translate("GameLauncher", "Could not start %1").arg(exe));
         return nullptr;
     }

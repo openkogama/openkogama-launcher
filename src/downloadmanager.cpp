@@ -48,7 +48,7 @@ private:
     {
         const QString shown = fontMetrics().elidedText(m_full, Qt::ElideRight, qMax(0, width()));
         if (shown != text()) setText(shown);
-        setToolTip(shown == m_full ? QString() : m_full);
+        setToolTip(shown == m_full ? QString() : "<p>" + m_full.toHtmlEscaped() + "</p>");
     }
 
     QString m_full;
@@ -292,10 +292,10 @@ void DownloadManager::flushSettled()
 DownloadsPopup::DownloadsPopup(DownloadManager *manager, QWidget *parent)
     : QFrame(parent, Qt::Popup | Qt::FramelessWindowHint)
     , m_manager(manager)
-    , m_title(new QLabel(tr("Downloads"), this))
-    , m_clearButton(new QPushButton(tr("Clear"), this))
-    , m_cancelAllButton(new QPushButton(tr("Cancel all"), this))
-    , m_empty(new QLabel(tr("No downloads yet."), this))
+    , m_title(new QLabel(this))
+    , m_clearButton(new QPushButton(this))
+    , m_cancelAllButton(new QPushButton(this))
+    , m_empty(new QLabel(this))
     , m_scroll(new QScrollArea(this))
     , m_listWidget(new QWidget(m_scroll))
     , m_listLayout(new QVBoxLayout(m_listWidget))
@@ -355,6 +355,23 @@ DownloadsPopup::DownloadsPopup(DownloadManager *manager, QWidget *parent)
     });
     connect(m_manager, &DownloadManager::listReset, this, &DownloadsPopup::rebuild);
 
+    retranslate();
+    rebuild();
+}
+
+void DownloadsPopup::retranslate()
+{
+    m_title->setText(tr("Downloads"));
+    m_clearButton->setText(tr("Clear"));
+    m_cancelAllButton->setText(tr("Cancel all"));
+    m_empty->setText(tr("No downloads yet."));
+}
+
+void DownloadsPopup::changeEvent(QEvent *event)
+{
+    QFrame::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    retranslate();
     rebuild();
 }
 

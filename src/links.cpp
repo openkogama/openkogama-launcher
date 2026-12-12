@@ -152,7 +152,7 @@ void registerScheme()
     const QString entry = QStringLiteral(
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=OpenKogama Launcher\n"
+        "Name=OpenKogama\n"
         "Comment=Play classic KoGaMa versions, join servers and manage your worlds\n"
         "Exec=%1 %u\n"
         "Icon=openkogama-launcher\n"

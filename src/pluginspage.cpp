@@ -1,4 +1,5 @@
 #include "pluginspage.h"
+#include "dialogs.h"
 #include "paths.h"
 #include <QDesktopServices>
 #include <QDir>
@@ -121,7 +122,8 @@ QStringList pluginFiles(const QMimeData *mime)
 
 PluginsPage::PluginsPage(QWidget *parent)
     : QWidget(parent), m_net(new QNetworkAccessManager(this)), m_list(new QTreeWidget(this)),
-      m_empty(new QLabel(this)), m_status(new QLabel(this))
+      m_empty(new QLabel(this)), m_status(new QLabel(this)), m_warning(new QLabel(this)),
+      m_reload(new QPushButton(this)), m_open(new QPushButton(this)), m_add(new QPushButton(this))
 {
     setObjectName("pluginsPage");
     setAcceptDrops(true);
@@ -130,27 +132,20 @@ PluginsPage::PluginsPage(QWidget *parent)
     layout->setSpacing(8);
 
     auto *toolbar = new QHBoxLayout;
-    auto *warning = new QLabel(tr("Only add plugins you trust: they run on this computer like any other program."), this);
-    warning->setWordWrap(true);
-    auto *reload = new QPushButton(tr("Reload"), this);
-    reload->setToolTip(tr("Load the plugins again on the server on this computer"));
-    auto *open = new QPushButton(tr("Open folder"), this);
-    auto *add = new QPushButton(tr("Add plugin..."), this);
-    add->setObjectName("addPluginButton");
-    toolbar->addWidget(warning, 1);
-    toolbar->addWidget(reload);
-    toolbar->addWidget(open);
-    toolbar->addWidget(add);
+    m_warning->setWordWrap(true);
+    m_add->setObjectName("addPluginButton");
+    toolbar->addWidget(m_warning, 1);
+    toolbar->addWidget(m_reload);
+    toolbar->addWidget(m_open);
+    toolbar->addWidget(m_add);
     layout->addLayout(toolbar);
 
     m_empty->setWordWrap(true);
     m_empty->setTextFormat(Qt::PlainText);
-    m_empty->setText(tr("No plugins yet. Drop a .dll or .zip file here or click Add plugin."));
     layout->addWidget(m_empty);
 
     m_list->setObjectName("pluginsList");
-    m_list->setAccessibleName(tr("Plugins"));
-    m_list->setHeaderLabels({tr("Plugin"), tr("Status")});
+    m_list->setColumnCount(2);
     m_list->setRootIsDecorated(false);
     m_list->setUniformRowHeights(true);
     m_list->setAlternatingRowColors(true);
@@ -163,21 +158,45 @@ PluginsPage::PluginsPage(QWidget *parent)
 
     m_status->setWordWrap(true);
     m_status->setTextFormat(Qt::PlainText);
-    m_status->setText(tr("The server on this computer is not running, so plugins load the next time it starts."));
     m_status->hide();
     layout->addWidget(m_status);
+    retranslate();
 
-    connect(reload, &QPushButton::clicked, this, [this]() { ask(true); });
-    connect(open, &QPushButton::clicked, this, []() {
+    connect(m_reload, &QPushButton::clicked, this, [this]() { ask(true); });
+    connect(m_open, &QPushButton::clicked, this, []() {
         QDir().mkpath(place(true));
         QDesktopServices::openUrl(QUrl::fromLocalFile(place(true)));
     });
-    connect(add, &QPushButton::clicked, this, &PluginsPage::addPlugins);
+    connect(m_add, &QPushButton::clicked, this, &PluginsPage::addPlugins);
     connect(m_list, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item) { toggle(item); });
     connect(m_list, &QTreeWidget::customContextMenuRequested, this, &PluginsPage::showMenu);
     auto *remove = new QShortcut(QKeySequence::Delete, m_list);
     remove->setContext(Qt::WidgetShortcut);
     connect(remove, &QShortcut::activated, this, &PluginsPage::removePlugin);
+}
+
+void PluginsPage::retranslate()
+{
+    m_warning->setText(tr("Only add plugins you trust: they run on this computer like any other program."));
+    m_reload->setText(tr("Reload"));
+    m_reload->setToolTip(tr("Load the plugins again on the server on this computer"));
+    m_open->setText(tr("Open folder"));
+    m_add->setText(tr("Add plugin..."));
+    m_empty->setText(tr("No plugins yet. Drop a .dll or .zip file here or click Add plugin."));
+    m_list->setAccessibleName(tr("Plugins"));
+    m_list->setHeaderLabels({tr("Plugin"), tr("Status")});
+    m_status->setText(tr("The server on this computer is not running, so plugins load the next time it starts."));
+}
+
+void PluginsPage::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    retranslate();
+    if (isVisible()) {
+        refresh();
+        ask(false);
+    }
 }
 
 void PluginsPage::showEvent(QShowEvent *event)
@@ -289,7 +308,7 @@ void PluginsPage::install(const QStringList &paths)
     refresh();
     ask(true);
     if (!failed.isEmpty())
-        QMessageBox::warning(this, tr("Add plugin"), tr("No plugin could be added from %1.").arg(failed.join(", ")));
+        Dialogs::warning(this, tr("Add plugin"), tr("No plugin could be added from %1.").arg(failed.join(", ")));
 }
 
 void PluginsPage::toggle(QTreeWidgetItem *item)
@@ -300,7 +319,7 @@ void PluginsPage::toggle(QTreeWidgetItem *item)
     QDir().mkpath(place(on));
     QFile::remove(location(file, on));
     if (!QFile::rename(location(file, !on), location(file, on)))
-        QMessageBox::warning(this, tr("Plugins"), tr("Could not move %1.").arg(file));
+        Dialogs::warning(this, tr("Plugins"), tr("Could not move %1.").arg(file));
     QTimer::singleShot(0, this, [this]() {
         refresh();
         ask(true);
@@ -311,7 +330,7 @@ void PluginsPage::removePlugin()
 {
     QTreeWidgetItem *item = m_list->currentItem();
     if (!item) return;
-    if (QMessageBox::question(this, tr("Remove plugin"), tr("Remove the plugin \"%1\"? Its saved data is kept.").arg(item->text(0))) != QMessageBox::Yes)
+    if (Dialogs::question(this, tr("Remove plugin"), tr("Remove the plugin \"%1\"? Its saved data is kept.").arg(item->text(0))) != QMessageBox::Yes)
         return;
     QFile::remove(location(item->data(0, FileRole).toString(), item->data(0, OnRole).toBool()));
     refresh();

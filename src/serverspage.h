@@ -40,6 +40,7 @@ signals:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void showEvent(QShowEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
     struct PublicServer
@@ -51,6 +52,7 @@ private:
         bool thumbnail = false;
     };
 
+    void retranslate();
     void showView(bool publicView, const QString &select = {});
     void load(const QString &select = {});
     void refresh();
@@ -83,10 +85,12 @@ private:
     QLabel *m_selected;
     QLabel *m_address;
     QToolButton *m_more;
+    QAction *m_copyAddress;
     QAction *m_save;
     QAction *m_remove;
     QPushButton *m_join;
     QPushButton *m_joinCode;
+    QPushButton *m_add;
     QSet<QString> m_pending;
     QList<PublicServer> m_public;
     QHash<QString, QByteArray> m_thumbnails;

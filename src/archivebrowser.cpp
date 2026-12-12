@@ -1,4 +1,5 @@
 #include "archivebrowser.h"
+#include "dialogs.h"
 #include "centereddelegate.h"
 #include "paths.h"
 #include "tilegrid.h"
@@ -49,6 +50,7 @@ const QUrl DefaultAvatarsArchive("https://cdn.openkogama.org/avatars/v1/");
 const QUrl DefaultAvatarsMeta("https://openkogama.org/avatars/meta.json");
 const QUrl DefaultModelsArchive("https://cdn.openkogama.org/models/v2/");
 const QUrl DefaultModelsMeta("https://openkogama.org/models/meta.json");
+const QUrl DefaultItemsArchive("https://cdn.openkogama.org/items/v1/");
 
 constexpr int IndexRole = Qt::UserRole;
 constexpr int ThumbnailRole = Qt::UserRole + 1;
@@ -84,7 +86,7 @@ QString formatSize(qint64 bytes)
 
 QNetworkRequest archiveRequest(const QUrl &url, int timeoutMs = NetworkTimeoutMs)
 {
-    QNetworkRequest request(url);
+    QNetworkRequest request(url.scheme() == "https" || url.scheme() == "http" ? url : QUrl());
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("OpenKogama Launcher"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setTransferTimeout(timeoutMs);
@@ -101,6 +103,44 @@ QString capitalize(const QString &text)
     return text.isEmpty() ? text : text.left(1).toUpper() + text.mid(1);
 }
 
+QString itemCategories(int category)
+{
+    switch (category) {
+    case 1: return ArchiveBrowser::tr("Custom guns");
+    case 2: return ArchiveBrowser::tr("Melee weapons");
+    case 3: return ArchiveBrowser::tr("Costumes");
+    case 4: return ArchiveBrowser::tr("Doors");
+    case 5: return ArchiveBrowser::tr("Hovercrafts");
+    case 6: return ArchiveBrowser::tr("Jetpacks");
+    case 7: return ArchiveBrowser::tr("Fuel");
+    default: return QString();
+    }
+}
+
+QString sortName(const QString &key)
+{
+    if (key == "plays") return ArchiveBrowser::tr("Most played");
+    if (key == "likes") return ArchiveBrowser::tr("Most liked");
+    if (key == "new") return ArchiveBrowser::tr("Newest");
+    if (key == "name") return ArchiveBrowser::tr("Name");
+    if (key == "cubes") return ArchiveBrowser::tr("Most cubes");
+    return ArchiveBrowser::tr("Most popular");
+}
+
+QString itemCategory(quint8 category)
+{
+    switch (category) {
+    case 1: return ArchiveBrowser::tr("Custom gun");
+    case 2: return ArchiveBrowser::tr("Melee weapon");
+    case 3: return ArchiveBrowser::tr("Costume");
+    case 4: return ArchiveBrowser::tr("Door");
+    case 5: return ArchiveBrowser::tr("Hovercraft");
+    case 6: return ArchiveBrowser::tr("Jetpack");
+    case 7: return ArchiveBrowser::tr("Fuel");
+    default: return QString();
+    }
+}
+
 float readLittleFloat(const uchar *src)
 {
     const quint32 bits = qFromLittleEndian<quint32>(src);
@@ -114,7 +154,7 @@ float readLittleFloat(const uchar *src)
 ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
     : QWidget(parent)
     , m_kind(kind)
-    , m_archiveUrl(kind == Maps ? DefaultMapsArchive : kind == Avatars ? DefaultAvatarsArchive : DefaultModelsArchive)
+    , m_archiveUrl(kind == Maps ? DefaultMapsArchive : kind == Avatars ? DefaultAvatarsArchive : kind == Items ? DefaultItemsArchive : DefaultModelsArchive)
     , m_metaUrl(kind == Avatars ? DefaultAvatarsMeta : kind == Models ? DefaultModelsMeta : QUrl())
     , m_net(new QNetworkAccessManager(this))
     , m_thumbNet(new QNetworkAccessManager(this))
@@ -128,60 +168,50 @@ ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
     , m_addButton(new QPushButton(this))
     , m_searchTimer(new QTimer(this))
 {
-    setObjectName(kind == Maps ? "mapsArchivePage" : kind == Avatars ? "avatarsArchivePage" : "modelsArchivePage");
+    setObjectName(kind == Maps ? "mapsArchivePage" : kind == Avatars ? "avatarsArchivePage" : kind == Items ? "itemsArchivePage" : "modelsArchivePage");
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
 
     auto *toolbar = new QHBoxLayout;
-    m_search->setObjectName(kind == Maps ? "archiveMapSearch" : kind == Avatars ? "archiveAvatarSearch" : "archiveModelSearch");
-    m_search->setPlaceholderText(kind == Maps ? tr("Search archived maps...")
-        : kind == Avatars ? tr("Search archived avatars...") : tr("Search archived models..."));
-    m_search->setAccessibleName(m_search->placeholderText());
+    m_search->setObjectName(kind == Maps ? "archiveMapSearch" : kind == Avatars ? "archiveAvatarSearch" : kind == Items ? "archiveItemSearch" : "archiveModelSearch");
     m_search->setClearButtonEnabled(true);
 
-    m_filter->setObjectName(kind == Maps ? "archiveMapRegionFilter" : kind == Avatars ? "archiveAvatarTypeFilter" : "archiveModelTypeFilter");
+    m_filter->setObjectName(kind == Maps ? "archiveMapRegionFilter" : kind == Avatars ? "archiveAvatarTypeFilter" : kind == Items ? "archiveItemCategoryFilter" : "archiveModelTypeFilter");
+    m_filter->addItem(QString(), QString());
     if (kind == Maps) {
-        m_filter->addItem(tr("All regions"), QString());
         m_filter->addItem(QStringLiteral("www"), QStringLiteral("www"));
         m_filter->addItem(QStringLiteral("br"), QStringLiteral("br"));
         m_filter->addItem(QStringLiteral("friends"), QStringLiteral("friends"));
-    } else {
-        m_filter->addItem(tr("All types"), QString());
+    } else if (kind == Items) {
+        for (int category = 1; category <= 7; ++category)
+            m_filter->addItem(QString(), QString::number(category));
     }
 
-    m_sort->setObjectName(kind == Maps ? "archiveMapSort" : kind == Avatars ? "archiveAvatarSort" : "archiveModelSort");
-    if (kind == Maps) {
-        m_sort->addItem(tr("Most played"), QStringLiteral("plays"));
-        m_sort->addItem(tr("Most liked"), QStringLiteral("likes"));
-        m_sort->addItem(tr("Newest"), QStringLiteral("new"));
-        m_sort->addItem(tr("Name"), QStringLiteral("name"));
-    } else {
-        m_sort->addItem(tr("Most popular"), QStringLiteral("popular"));
-        m_sort->addItem(tr("Name"), QStringLiteral("name"));
-        m_sort->addItem(tr("Most cubes"), QStringLiteral("cubes"));
-    }
+    m_sort->setObjectName(kind == Maps ? "archiveMapSort" : kind == Avatars ? "archiveAvatarSort" : kind == Items ? "archiveItemSort" : "archiveModelSort");
+    const QStringList sorts = kind == Maps ? QStringList{"plays", "likes", "new", "name"} : QStringList{"popular", "name", "cubes"};
+    for (const QString &sort : sorts)
+        m_sort->addItem(QString(), sort);
 
     toolbar->addWidget(m_search, 1);
     toolbar->addWidget(m_filter);
     if (kind == Maps) {
         m_yearFilter = new QComboBox(this);
         m_yearFilter->setObjectName("archiveMapYearFilter");
-        m_yearFilter->addItem(tr("All years"), QString());
+        m_yearFilter->addItem(QString(), QString());
         toolbar->addWidget(m_yearFilter);
     }
     toolbar->addWidget(m_sort);
     layout->addLayout(toolbar);
 
-    m_status->setObjectName(kind == Maps ? "archiveMapStatus" : kind == Avatars ? "archiveAvatarStatus" : "archiveModelStatus");
+    m_status->setObjectName(kind == Maps ? "archiveMapStatus" : kind == Avatars ? "archiveAvatarStatus" : kind == Items ? "archiveItemStatus" : "archiveModelStatus");
     m_status->setWordWrap(true);
     m_status->setTextFormat(Qt::PlainText);
     m_status->hide();
     layout->addWidget(m_status);
 
-    m_list->setObjectName(kind == Maps ? "archiveMapsList" : kind == Avatars ? "archiveAvatarsList" : "archiveModelsList");
-    m_list->setAccessibleName(kind == Maps ? tr("Archived maps") : kind == Avatars ? tr("Archived avatars") : tr("Archived models"));
+    m_list->setObjectName(kind == Maps ? "archiveMapsList" : kind == Avatars ? "archiveAvatarsList" : kind == Items ? "archiveItemsList" : "archiveModelsList");
     TileGrid::setup(m_list, this);
     m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
     layout->addWidget(m_list, 1);
@@ -192,11 +222,11 @@ ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
     layout->addWidget(line);
 
     auto *actions = new QHBoxLayout;
-    m_selected->setObjectName(kind == Maps ? "archiveSelectedMapLabel" : kind == Avatars ? "archiveSelectedAvatarLabel" : "archiveSelectedModelLabel");
+    m_selected->setObjectName(kind == Maps ? "archiveSelectedMapLabel" : kind == Avatars ? "archiveSelectedAvatarLabel" : kind == Items ? "archiveSelectedItemLabel" : "archiveSelectedModelLabel");
     m_selected->setTextFormat(Qt::PlainText);
     m_detail->setObjectName("selectedItemDetail");
     m_detail->setTextFormat(Qt::PlainText);
-    m_addButton->setObjectName(kind == Maps ? "archiveAddMapButton" : kind == Avatars ? "archiveAddAvatarButton" : "archiveAddModelButton");
+    m_addButton->setObjectName(kind == Maps ? "archiveAddMapButton" : kind == Avatars ? "archiveAddAvatarButton" : kind == Items ? "archiveAddItemButton" : "archiveAddModelButton");
     m_addButton->setProperty("primary", true);
     m_addButton->setMinimumWidth(140);
 
@@ -250,7 +280,72 @@ ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
         if (m_loaded) applyFilter();
     });
 
+    retranslate();
+}
+
+void ArchiveBrowser::retranslate()
+{
+    m_search->setPlaceholderText(m_kind == Maps ? tr("Search archived maps...")
+        : m_kind == Avatars ? tr("Search archived avatars...") : m_kind == Items ? tr("Search archived items...") : tr("Search archived models..."));
+    m_search->setAccessibleName(m_search->placeholderText());
+    m_list->setAccessibleName(m_kind == Maps ? tr("Archived maps") : m_kind == Avatars ? tr("Archived avatars")
+        : m_kind == Items ? tr("Archived items") : tr("Archived models"));
+    m_filter->setItemText(0, m_kind == Maps ? tr("All regions") : m_kind == Items ? tr("All categories") : tr("All types"));
+    if (m_kind == Items)
+        for (int i = 1; i < m_filter->count(); ++i)
+            m_filter->setItemText(i, itemCategories(m_filter->itemData(i).toInt()));
+    if (m_yearFilter) m_yearFilter->setItemText(0, tr("All years"));
+    for (int i = 0; i < m_sort->count(); ++i)
+        m_sort->setItemText(i, sortName(m_sort->itemData(i).toString()));
+    for (QComboBox *combo : {m_filter, m_sort, m_yearFilter}) {
+        if (!combo) continue;
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToContentsOnFirstShow);
+    }
+
+    if (m_loaded) {
+        reparse();
+        return;
+    }
+    if (m_loading) m_status->setText(loadingText());
+    else if (!m_status->isHidden()) m_status->setText(tr("Could not load the archive. Press F5 to try again."));
     updateActions();
+}
+
+void ArchiveBrowser::reparse()
+{
+    if (m_kind == Maps) {
+        const QByteArray index = readCache("maps-" + m_build + "-index.json");
+        if (index.isEmpty()) applyFilter();
+        else parseMapIndex(index);
+        return;
+    }
+    QList<QByteArray> chunks;
+    for (int chunk = 0; chunk < m_loadedCardChunks; ++chunk) {
+        chunks.append(readCache(cachePrefix() + m_build + "-cards-" + hexChunk(chunk) + ".bin"));
+        if (chunks.constLast().isEmpty()) {
+            applyFilter();
+            return;
+        }
+    }
+    m_entries.clear();
+    m_types.clear();
+    for (int chunk = 0; chunk < chunks.size(); ++chunk)
+        parseCardChunk(chunk, chunks.at(chunk));
+    refreshTypeFilter();
+    applyFilter();
+}
+
+QString ArchiveBrowser::loadingText() const
+{
+    return m_kind == Maps ? tr("Loading maps archive...") : m_kind == Avatars ? tr("Loading avatars archive...")
+        : m_kind == Items ? tr("Loading items archive...") : tr("Loading models archive...");
+}
+
+void ArchiveBrowser::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) retranslate();
 }
 
 void ArchiveBrowser::setEndpoints(const QUrl &archiveUrl, const QUrl &metaUrl)
@@ -282,21 +377,20 @@ void ArchiveBrowser::reload()
 bool ArchiveBrowser::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_list && event->type() == QEvent::Resize)
-        TileGrid::fit(m_list, m_kind == Maps ? TileGrid::WideTile : TileGrid::SquareTile);
+        TileGrid::fit(m_list, m_kind == Maps ? TileGrid::WideTile : TileGrid::SquareTile, m_kind == Avatars);
     return QWidget::eventFilter(watched, event);
 }
 
 QString ArchiveBrowser::cachePrefix() const
 {
-    return m_kind == Maps ? QStringLiteral("maps-") : m_kind == Avatars ? QStringLiteral("avatars-") : QStringLiteral("models-");
+    return m_kind == Maps ? QStringLiteral("maps-") : m_kind == Avatars ? QStringLiteral("avatars-") : m_kind == Items ? QStringLiteral("items-") : QStringLiteral("models-");
 }
 
 void ArchiveBrowser::fetchLatest()
 {
     if (m_loading) return;
     m_loading = true;
-    m_status->setText(m_kind == Maps ? tr("Loading maps archive...")
-        : m_kind == Avatars ? tr("Loading avatars archive...") : tr("Loading models archive..."));
+    m_status->setText(loadingText());
     m_status->show();
 
     QNetworkReply *reply = m_net->get(archiveRequest(m_archiveUrl.resolved(QUrl("latest.json"))));
@@ -325,15 +419,15 @@ void ArchiveBrowser::fetchLatest()
             m_imagesUrl = m_buildUrl.resolved(QUrl(imagesPath));
             const QJsonObject details = latest.value("details").toObject();
             m_detailsPath = details.value("path").toString("details/");
-            m_detailsPerFile = qMax(1, details.value("perFile").toInt(1024));
+            m_detailsPerFile = qBound(1, details.value("perFile").toInt(1024), 1 << 20);
             loadMapArchive();
         } else {
             const QJsonObject cards = latest.value("cards").toObject();
             m_cardsPath = cards.value("path").toString("cards/");
-            m_cardRecordSize = qMax(m_kind == Models ? 57 : 54, cards.value("record").toInt(m_kind == Models ? 57 : 54));
-            m_cardsPerFile = qMax(1, cards.value("perFile").toInt(16384));
-            m_totalCards = latest.value(m_kind == Models ? "models" : "avatars").toInt();
-            m_totalCardChunks = qMax(1, (m_totalCards + m_cardsPerFile - 1) / m_cardsPerFile);
+            m_cardRecordSize = qBound(m_kind == Models ? 57 : 54, cards.value("record").toInt(m_kind == Models ? 57 : 54), 4096);
+            m_cardsPerFile = qBound(1, cards.value("perFile").toInt(16384), 1 << 20);
+            m_totalCards = qBound(0, latest.value(m_kind == Models ? "models" : m_kind == Items ? "items" : "avatars").toInt(), 1 << 24);
+            m_totalCardChunks = qBound(1, (m_totalCards + m_cardsPerFile - 1) / m_cardsPerFile, 1024);
             m_titlesPath = latest.value("titles").toString("maps.json");
             m_imagePath = latest.value("imagePath").toString("images/");
             loadCardArchive();
@@ -372,13 +466,14 @@ void ArchiveBrowser::loadMapArchive()
 void ArchiveBrowser::loadCardArchive()
 {
     struct State {
-        QByteArray cards0;
+        QList<QByteArray> cards;
         QByteArray titles;
         QByteArray meta;
         int remaining = 0;
         bool cardsFailed = false;
     };
     auto state = std::make_shared<State>();
+    state->cards.resize(m_kind == Items ? m_totalCardChunks : 1);
 
     const QString basePrefix = cachePrefix();
     const QString prefix = basePrefix + m_build + "-";
@@ -411,25 +506,26 @@ void ArchiveBrowser::loadCardArchive()
 
         m_entries.clear();
         m_types.clear();
-        m_loadedCardChunks = 0;
-        parseCardChunk(0, state->cards0);
-        m_loadedCardChunks = 1;
+        for (int chunk = 0; chunk < state->cards.size(); ++chunk)
+            parseCardChunk(chunk, state->cards.at(chunk));
+        m_loadedCardChunks = int(state->cards.size());
         m_loaded = true;
         refreshTypeFilter();
         applyFilter();
     };
 
-    const QString cardsFile = prefix + "cards-000.bin";
-    state->cards0 = readCache(cardsFile);
-    if (state->cards0.isEmpty()) {
+    for (int chunk = 0; chunk < state->cards.size(); ++chunk) {
+        const QString cardsFile = prefix + "cards-" + hexChunk(chunk) + ".bin";
+        state->cards[chunk] = readCache(cardsFile);
+        if (!state->cards.at(chunk).isEmpty()) continue;
         state->remaining++;
-        const QUrl url = m_buildUrl.resolved(QUrl(m_cardsPath + "000.bin"));
+        const QUrl url = m_buildUrl.resolved(QUrl(m_cardsPath + hexChunk(chunk) + ".bin"));
         QNetworkReply *reply = m_net->get(archiveRequest(url));
-        connect(reply, &QNetworkReply::finished, this, [this, reply, state, cardsFile, checkDone]() {
+        connect(reply, &QNetworkReply::finished, this, [this, reply, state, chunk, cardsFile, checkDone]() {
             reply->deleteLater();
             if (reply->error() == QNetworkReply::NoError) {
-                state->cards0 = reply->readAll();
-                writeCache(cardsFile, state->cards0);
+                state->cards[chunk] = reply->readAll();
+                writeCache(cardsFile, state->cards.at(chunk));
             } else {
                 state->cardsFailed = true;
             }
@@ -594,7 +690,7 @@ void ArchiveBrowser::parseMapIndex(const QByteArray &data)
 
 void ArchiveBrowser::parseCardChunk(int chunkIndex, const QByteArray &cards)
 {
-    const int count = cards.size() / m_cardRecordSize;
+    const int count = int(qMin<qsizetype>(cards.size() / m_cardRecordSize, m_cardsPerFile));
     if (count <= 0) return;
 
     m_entries.reserve(m_entries.size() + count);
@@ -603,7 +699,7 @@ void ArchiveBrowser::parseCardChunk(int chunkIndex, const QByteArray &cards)
 
     for (int i = 0; i < count; ++i) {
         const int id = baseId + i + 1;
-        const uchar *rec = raw + i * m_cardRecordSize;
+        const uchar *rec = raw + qsizetype(i) * m_cardRecordSize;
 
         QString name;
         QString type;
@@ -643,16 +739,17 @@ void ArchiveBrowser::parseCardChunk(int chunkIndex, const QByteArray &cards)
             e.length = qFromLittleEndian<quint32>(rec + 48);
             mapIdx = qFromLittleEndian<quint16>(rec + 52);
         }
+        if (m_kind == Items) type = itemCategory(e.sources);
 
         const QString mapTitle = mapIdx < m_mapTitles.size() ? m_mapTitles.at(mapIdx) : QString();
         if (name.isEmpty()) {
             name = !mapTitle.isEmpty() ? mapTitle
-                : (m_kind == Models ? tr("Model %1").arg(id) : tr("Avatar %1").arg(id));
+                : (m_kind == Models ? tr("Model %1").arg(id) : m_kind == Items ? tr("Item %1").arg(id) : tr("Avatar %1").arg(id));
         }
         e.name = name;
         e.type = type;
         e.author = mapTitle;
-        if (!type.isEmpty()) m_types.insert(type);
+        if (!type.isEmpty() && m_kind != Items) m_types.insert(type);
 
         e.searchText = (name + " " + type + " " + desc + " " + tags + " " + mapTitle + " " + QString::number(id)).toLower();
         m_entries.append(std::move(e));
@@ -661,7 +758,7 @@ void ArchiveBrowser::parseCardChunk(int chunkIndex, const QByteArray &cards)
 
 void ArchiveBrowser::refreshTypeFilter()
 {
-    if (m_kind == Maps) return;
+    if (m_kind == Maps || m_kind == Items) return;
     const QString previous = m_filter->currentData().toString();
     QSignalBlocker blocker(m_filter);
     m_filter->clear();
@@ -689,7 +786,8 @@ void ArchiveBrowser::applyFilter()
         const Entry &e = m_entries[i];
         if (!filterVal.isEmpty()) {
             if (m_kind == Maps && e.site != filterVal) continue;
-            if (m_kind != Maps && e.type != filterVal) continue;
+            if (m_kind == Items && QString::number(e.sources) != filterVal) continue;
+            if (m_kind != Maps && m_kind != Items && e.type != filterVal) continue;
         }
         if (!yearVal.isEmpty() && e.published.left(4) != yearVal)
             continue;
@@ -738,6 +836,7 @@ void ArchiveBrowser::applyFilter()
             ? tr("Could not load the archive. Press F5 to try again.")
             : (m_kind == Maps ? tr("No archived maps match your search.")
                 : m_kind == Avatars ? tr("No archived avatars match your search.")
+                : m_kind == Items ? tr("No archived items match your search.")
                 : tr("No archived models match your search.")));
         m_status->show();
     } else {
@@ -747,7 +846,7 @@ void ArchiveBrowser::applyFilter()
             m_list->setCurrentRow(0);
     }
 
-    TileGrid::fit(m_list, m_kind == Maps ? TileGrid::WideTile : TileGrid::SquareTile);
+    TileGrid::fit(m_list, m_kind == Maps ? TileGrid::WideTile : TileGrid::SquareTile, m_kind == Avatars);
     updateActions();
 }
 
@@ -875,7 +974,7 @@ void ArchiveBrowser::updateActions()
     const int count = int(selected.size());
     if (count == 0) {
         m_selected->setText(m_kind == Maps ? tr("No map selected")
-            : m_kind == Avatars ? tr("No avatar selected") : tr("No model selected"));
+            : m_kind == Avatars ? tr("No avatar selected") : m_kind == Items ? tr("No item selected") : tr("No model selected"));
         m_detail->clear();
         m_addButton->setText(m_kind == Maps ? tr("Add to my worlds")
             : m_kind == Avatars ? tr("Add to my avatars") : tr("Add to my inventory"));
@@ -902,6 +1001,7 @@ void ArchiveBrowser::updateActions()
     m_detail->clear();
     m_addButton->setText(m_kind == Maps ? tr("Add %n map(s)", nullptr, count)
         : m_kind == Avatars ? tr("Add %n avatar(s)", nullptr, count)
+        : m_kind == Items ? tr("Add %n item(s)", nullptr, count)
         : tr("Add %n model(s)", nullptr, count));
     m_addButton->setEnabled(!m_importing);
 }
@@ -932,6 +1032,7 @@ void ArchiveBrowser::showContextMenu(const QPoint &pos)
         ? (m_kind == Maps ? tr("Add to my worlds") : m_kind == Avatars ? tr("Add to my avatars") : tr("Add to my inventory"))
         : (m_kind == Maps ? tr("Add %n map(s)", nullptr, count)
             : m_kind == Avatars ? tr("Add %n avatar(s)", nullptr, count)
+            : m_kind == Items ? tr("Add %n item(s)", nullptr, count)
             : tr("Add %n model(s)", nullptr, count));
     QAction *add = menu.addAction(addText);
     add->setEnabled(!m_importing);
@@ -969,6 +1070,8 @@ void ArchiveBrowser::showContextMenu(const QPoint &pos)
             url = QStringLiteral("https://openkogama.org/maps/?q=") + QString::fromLatin1(QUrl::toPercentEncoding(e.id > 0 ? QString::number(e.id) : e.name));
         else if (m_kind == Avatars)
             url = QStringLiteral("https://openkogama.org/avatars/?q=") + QString::fromLatin1(QUrl::toPercentEncoding(e.name));
+        else if (m_kind == Items)
+            url = QStringLiteral("https://openkogama.org/items/?q=") + QString::fromLatin1(QUrl::toPercentEncoding(e.name));
         else
             url = QStringLiteral("https://openkogama.org/models/?q=") + QString::fromLatin1(QUrl::toPercentEncoding(e.name));
         QDesktopServices::openUrl(QUrl(url));
@@ -1012,7 +1115,7 @@ void ArchiveBrowser::requestImportEntries(const QVector<int> &entryIndices)
     for (int idx : entryIndices) {
         const Entry &e = m_entries[idx];
         ImportRequest req;
-        req.kind = m_kind == Models ? QStringLiteral("model") : QStringLiteral("avatar");
+        req.kind = m_kind == Models ? QStringLiteral("model") : m_kind == Items ? QStringLiteral("item") : QStringLiteral("avatar");
         req.name = e.name;
         req.sha256 = e.sha256;
         req.offset = e.offset;
@@ -1071,7 +1174,7 @@ void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries)
             emit importRequested(req, thumbnailUrlFor(e));
         }
         if (missingLinks > 0 && entries.size() == 1)
-            QMessageBox::warning(this, tr("Import"), tr("No download links are available for this map."));
+            Dialogs::warning(this, tr("Import"), tr("No download links are available for this map."));
     };
 
     if (missingChunks.isEmpty()) {
@@ -1105,7 +1208,7 @@ void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries)
                 m_importing = false;
                 updateActions();
                 if (!state->lastError.isEmpty() && m_mapDetails.isEmpty()) {
-                    QMessageBox::warning(this, tr("Import"), tr("Could not fetch map details: %1").arg(state->lastError));
+                    Dialogs::warning(this, tr("Import"), tr("Could not fetch map details: %1").arg(state->lastError));
                     return;
                 }
                 emitAll();

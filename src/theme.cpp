@@ -1,5 +1,6 @@
 #include "theme.h"
 #include "settings.h"
+#include <QAction>
 #include <QApplication>
 #include <QFile>
 #include <QHash>
@@ -7,20 +8,24 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
+#include <QPointer>
 #include <QProxyStyle>
 #include <QStandardPaths>
 #include <QStyleFactory>
 #include <QStyleHints>
+#include <QTabBar>
 #include <optional>
 
 namespace {
 
 QString chosenTheme;
+QString chosenStyle;
+QString platformStyle;
 
-class PlainStyle : public QProxyStyle
+class FusionStyle : public QProxyStyle
 {
 public:
-    PlainStyle() : QProxyStyle("Fusion") {}
+    FusionStyle() : QProxyStyle("Fusion") {}
 
     int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *data) const override
     {
@@ -47,6 +52,7 @@ const QHash<QString, QString> DarkColors = {
     {"scroll-hover", "#5a5a5a"},
     {"check-border", "#5a5a5a"},
     {"plus", ":/plus.svg"},
+    {"download", ":/download.svg"},
     {"arrow", ":/arrow-down.svg"},
 };
 
@@ -69,8 +75,52 @@ const QHash<QString, QString> LightColors = {
     {"scroll-hover", "#a6a6a6"},
     {"check-border", "#a6a6a6"},
     {"plus", ":/plus-light.svg"},
+    {"download", ":/download-light.svg"},
     {"arrow", ":/arrow-down-light.svg"},
 };
+
+const QHash<QString, QString> RetroColors = {
+    {"window", "#1d252c"},
+    {"text", "#e8e8e8"},
+    {"muted", "#8a959e"},
+    {"button", "#323d47"},
+    {"border", "#323d47"},
+    {"hover", "#3f4b56"},
+    {"hover-border", "#3f4b56"},
+    {"pressed", "#27313a"},
+    {"disabled", "#20282f"},
+    {"disabled-text", "#626d76"},
+    {"disabled-border", "#20282f"},
+    {"field", "#11161a"},
+    {"alternate", "#192026"},
+    {"separator", "#2e3942"},
+    {"scroll", "#3f4b56"},
+    {"scroll-hover", "#50606c"},
+    {"check-border", "#50606c"},
+    {"plus", ":/plus.svg"},
+    {"download", ":/download.svg"},
+    {"arrow", ":/arrow-down.svg"},
+};
+
+struct Style {
+    QString id;
+    QStringList sheets;
+    const QHash<QString, QString> *darkColors;
+    const QHash<QString, QString> *lightColors;
+    bool offered;
+};
+
+const QList<Style> Styles = {
+    {"retro", {":/launcher.qss", ":/retro.qss"}, &RetroColors, nullptr, true},
+    {"classic", {":/launcher.qss"}, &DarkColors, &LightColors, true},
+    {"plain", {}, nullptr, nullptr, false},
+};
+
+const Style &current() {
+    for (const Style &style : Styles)
+        if (style.offered && style.id == chosenStyle) return style;
+    return Styles.first();
+}
 
 QString resourceText(const QString &path) {
     QFile file(path);
@@ -78,14 +128,46 @@ QString resourceText(const QString &path) {
 }
 
 QString styleSheet() {
-    QString style = resourceText(":/launcher.qss");
+    const Style &look = current();
+    if (look.sheets.isEmpty()) return QString();
+    QString style;
+    for (const QString &sheet : look.sheets)
+        style += resourceText(sheet);
 #ifndef Q_OS_WIN
     style += resourceText(":/launcher-linux.qss");
 #endif
-    const QHash<QString, QString> &colors = Theme::dark() ? DarkColors : LightColors;
+    const QHash<QString, QString> &colors = Theme::dark() ? *look.darkColors : *look.lightColors;
     for (auto it = colors.begin(); it != colors.end(); ++it)
         style.replace("@" + it.key() + "@", it.value());
     return style;
+}
+
+QPalette retroPalette() {
+    QPalette palette;
+    palette.setColor(QPalette::Window, QColor("#1d252c"));
+    palette.setColor(QPalette::WindowText, QColor("#e8e8e8"));
+    palette.setColor(QPalette::Base, QColor("#11161a"));
+    palette.setColor(QPalette::AlternateBase, QColor("#192026"));
+    palette.setColor(QPalette::ToolTipBase, QColor("#121318"));
+    palette.setColor(QPalette::ToolTipText, QColor("#e6e9ed"));
+    palette.setColor(QPalette::Text, QColor("#e8e8e8"));
+    palette.setColor(QPalette::Button, QColor("#323d47"));
+    palette.setColor(QPalette::ButtonText, QColor("#e8e8e8"));
+    palette.setColor(QPalette::BrightText, Qt::red);
+    palette.setColor(QPalette::Light, QColor("#3f4b56"));
+    palette.setColor(QPalette::Midlight, QColor("#36424c"));
+    palette.setColor(QPalette::Mid, QColor("#50606c"));
+    palette.setColor(QPalette::Dark, QColor("#2e3942"));
+    palette.setColor(QPalette::Shadow, QColor("#0c0f12"));
+    palette.setColor(QPalette::Link, QColor("#5fb3ba"));
+    palette.setColor(QPalette::Highlight, QColor("#3a7a80"));
+    palette.setColor(QPalette::HighlightedText, QColor("#ffffff"));
+    palette.setColor(QPalette::PlaceholderText, QColor("#8a959e"));
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor("#626d76"));
+    palette.setColor(QPalette::Disabled, QPalette::Text, QColor("#626d76"));
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor("#626d76"));
+    palette.setColor(QPalette::Disabled, QPalette::Button, QColor("#20282f"));
+    return palette;
 }
 
 #ifndef Q_OS_WIN
@@ -144,30 +226,104 @@ QPalette lightPalette() {
 }
 #endif
 
+QList<QPair<QPointer<QAction>, QString>> menuIcons;
+
+QPixmap tinted(const QString &name, const QColor &color) {
+    QPixmap pixmap = QIcon(name.startsWith(':') ? name : ":/icons/" + name + ".svg").pixmap(QSize(32, 32));
+    QPainter painter(&pixmap);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(pixmap.rect(), color);
+    return pixmap;
+}
+
+void setTabIcons(QTabBar *tabs, const QStringList &icons, bool main) {
+    const bool shown = chosenStyle == "retro";
+    tabs->setIconSize(QSize(16, 16));
+    for (int i = 0; i < tabs->count() && i < icons.size(); ++i) {
+        QIcon icon;
+        if (shown) {
+            icon.addPixmap(tinted(icons.at(i), QColor(main ? "#e8e8e8" : "#8a959e")), QIcon::Normal, QIcon::Off);
+            icon.addPixmap(tinted(icons.at(i), QColor(main ? "#f8f8f8" : "#e8e8e8")), QIcon::Normal, QIcon::On);
+            icon.addPixmap(tinted(icons.at(i), QColor("#5d6266")), QIcon::Disabled, QIcon::Off);
+        }
+        tabs->setTabIcon(i, icon);
+    }
+}
+
+class TabIcons : public QObject
+{
+public:
+    TabIcons(QTabBar *tabs, const QStringList &icons, bool main) : QObject(tabs), m_icons(icons), m_main(main) {}
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::StyleChange && m_style != chosenStyle) {
+            m_style = chosenStyle;
+            setTabIcons(static_cast<QTabBar *>(watched), m_icons, m_main);
+        }
+        return false;
+    }
+
+private:
+    QStringList m_icons;
+    QString m_style = chosenStyle;
+    bool m_main;
+};
+
+void setMenuIcon(QAction *action, const QString &icon) {
+    action->setIcon(chosenStyle == "retro" ? QIcon(tinted(icon, QColor("#e8e8e8"))) : QIcon());
+}
+
 void refresh() {
 #ifndef Q_OS_WIN
     desktopDark.reset();
-    qApp->setPalette(Theme::dark() ? darkPalette() : lightPalette());
+    qApp->setPalette(chosenStyle == "retro" ? retroPalette() : Theme::dark() ? darkPalette() : lightPalette());
+#else
+    qApp->setPalette(chosenStyle == "retro" ? retroPalette() : QPalette());
 #endif
     qApp->setStyleSheet(styleSheet());
+    for (const auto &[action, icon] : menuIcons)
+        if (action) setMenuIcon(action, icon);
 }
 
 }
 
 void Theme::apply(QApplication &app) {
+    platformStyle = app.style()->name();
     QObject::connect(app.styleHints(), &QStyleHints::colorSchemeChanged, &app, refresh);
-    use(Settings::theme());
+    use(Settings::style(), Settings::theme());
 }
 
-void Theme::use(const QString &theme) {
-    chosenTheme = theme;
-    QGuiApplication::styleHints()->setColorScheme(theme == "dark" ? Qt::ColorScheme::Dark
-        : theme == "light" ? Qt::ColorScheme::Light : Qt::ColorScheme::Unknown);
+void Theme::use(const QString &style, const QString &theme) {
+    const QString before = chosenStyle;
+    chosenStyle = style;
+    chosenStyle = current().id;
+    chosenTheme = alwaysDark(chosenStyle) ? QStringLiteral("dark") : theme;
+    if (chosenStyle != before) {
+        qApp->setStyleSheet(QString());
+        if (chosenStyle == "plain") qApp->setStyle(QStyleFactory::create(platformStyle));
+        else qApp->setStyle(new FusionStyle);
+    }
+    QGuiApplication::styleHints()->setColorScheme(chosenTheme == "dark" ? Qt::ColorScheme::Dark
+        : chosenTheme == "light" ? Qt::ColorScheme::Light : Qt::ColorScheme::Unknown);
     refresh();
 }
 
-QStyle *Theme::style() {
-    return new PlainStyle;
+QStringList Theme::styles() {
+    QStringList ids;
+    for (const Style &style : Styles)
+        if (style.offered) ids << style.id;
+    return ids;
+}
+
+QString Theme::style() {
+    return chosenStyle;
+}
+
+bool Theme::alwaysDark(const QString &style) {
+    for (const Style &look : Styles)
+        if (look.id == style) return look.darkColors && !look.lightColors;
+    return false;
 }
 
 QIcon Theme::icon(const QString &path) {
@@ -191,4 +347,14 @@ bool Theme::dark() {
     }
 #endif
     return scheme == Qt::ColorScheme::Dark;
+}
+
+void Theme::decorate(QTabBar *tabs, const QStringList &icons, bool main) {
+    setTabIcons(tabs, icons, main);
+    tabs->installEventFilter(new TabIcons(tabs, icons, main));
+}
+
+void Theme::decorate(QAction *action, const QString &icon) {
+    menuIcons.append({action, icon});
+    setMenuIcon(action, icon);
 }

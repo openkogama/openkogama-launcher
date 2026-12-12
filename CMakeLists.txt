@@ -23,12 +23,16 @@ qt_add_executable(openkogama-launcher
     src/playerprofile.h src/playerprofile.cpp
     src/discordpresence.h src/discordpresence.cpp
     src/links.h src/links.cpp
+    src/dialogs.h src/dialogs.cpp
+    src/eventpage.h src/eventpage.cpp
+    src/evententrydialog.h src/evententrydialog.cpp
     src/serverspage.h src/serverspage.cpp
     src/pluginspage.h src/pluginspage.cpp
     src/tunnel.h src/tunnel.cpp
     src/sharebar.h src/sharebar.cpp
     src/serverconfigdialog.h src/serverconfigdialog.cpp
-    src/admindialog.h src/admindialog.cpp
+    src/admintabs.h src/admintabs.cpp
+    src/serverdialog.h src/serverdialog.cpp
     src/tilegrid.h src/tilegrid.cpp
     src/modelpreview.h src/modelpreview.cpp
     src/webplayerruntime.h src/webplayerruntime.cpp
@@ -45,6 +49,7 @@ qt_add_executable(openkogama-launcher
     src/creditsdialog.h src/creditsdialog.cpp
     src/contentimporter.h src/contentimporter.cpp
     src/archivebrowser.h src/archivebrowser.cpp
+    src/archivepage.h src/archivepage.cpp
     src/downloadmanager.h src/downloadmanager.cpp
 )
 
@@ -66,10 +71,39 @@ qt_add_resources(openkogama-launcher "resources"
         resources/openkogama-font.ttf
         resources/launcher.qss
         resources/launcher-linux.qss
+        resources/retro.qss
+        resources/icons/book.svg
+        resources/icons/cog.svg
+        resources/icons/file.svg
+        resources/icons/heart.svg
+        resources/icons/lock.svg
+        resources/icons/play.svg
+        resources/icons/plus.svg
+        resources/icons/refresh.svg
+        resources/icons/server.svg
+        resources/icons/shield.svg
+        resources/icons/sword.svg
+        resources/icons/cube.svg
+        resources/icons/cubes.svg
+        resources/icons/floppy.svg
+        resources/icons/gamepad.svg
+        resources/icons/globe.svg
+        resources/icons/star.svg
+        resources/icons/tags.svg
+        resources/icons/user.svg
+        resources/icons/wrench.svg
         resources/arrow-down.svg
         resources/check.svg
         resources/plus.svg
         resources/plus-light.svg
+        resources/download.svg
+        resources/download-light.svg
+        resources/copy.svg
+        resources/copied.svg
+        resources/new-code.svg
+        resources/settings.svg
+        resources/stop.svg
+        resources/close.svg
         resources/arrow-down-light.svg
 )
 
@@ -98,8 +132,17 @@ else()
 endif()
 set_target_properties(velopack PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${velopack_SOURCE_DIR}/include)
 
+find_package(Qt6 OPTIONAL_COMPONENTS ZlibPrivate)
+if(TARGET Qt6::ZlibPrivate)
+    set(LAUNCHER_ZLIB Qt6::ZlibPrivate)
+else()
+    find_package(ZLIB REQUIRED)
+    set(LAUNCHER_ZLIB ZLIB::ZLIB)
+endif()
+
 target_link_libraries(openkogama-launcher
     PRIVATE
+        ${LAUNCHER_ZLIB}
         Qt::Core
         Qt::Widgets
         Qt::Network
@@ -151,7 +194,7 @@ option(BUILD_TESTING "Build launcher tests" OFF)
 include(CTest)
 if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    qt_add_executable(launcher-tests tests/serverspage_test.cpp src/serverspage.cpp src/serverspage.h src/tilegrid.cpp src/tilegrid.h src/settings.cpp src/settings.h src/tunnel.cpp src/tunnel.h src/sharebar.cpp src/sharebar.h src/serverconfigdialog.cpp src/serverconfigdialog.h
+    qt_add_executable(launcher-tests tests/serverspage_test.cpp src/serverspage.cpp src/serverspage.h src/dialogs.cpp src/dialogs.h src/tilegrid.cpp src/tilegrid.h src/settings.cpp src/settings.h src/tunnel.cpp src/tunnel.h src/sharebar.cpp src/sharebar.h src/serverconfigdialog.cpp src/serverconfigdialog.h
         src/gamelauncher.cpp src/gamelauncher.h src/singleinstance.cpp src/singleinstance.h src/clientpatches.cpp src/clientpatches.h src/serverfeatures.cpp src/serverfeatures.h src/account.cpp src/account.h src/playerprofile.cpp src/playerprofile.h src/discordpresence.cpp src/discordpresence.h src/consolewindow.cpp src/consolewindow.h src/webplayerruntime.cpp src/webplayerruntime.h src/paths.cpp src/paths.h src/theme.cpp src/theme.h
         src/launchdialog.cpp src/launchdialog.h src/launchdialog.ui src/assetinstaller.cpp src/assetinstaller.h
         src/installdialog.cpp src/installdialog.h src/installdialog.ui
@@ -164,7 +207,7 @@ if(BUILD_TESTING)
     target_include_directories(launcher-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_definitions(launcher-tests PRIVATE LAUNCHER_TRANSLATIONS="${CMAKE_CURRENT_BINARY_DIR}")
     add_dependencies(launcher-tests openkogama-launcher_lrelease)
-    target_link_libraries(launcher-tests PRIVATE Qt::Widgets Qt::Network Qt::Test Qt::CorePrivate)
+    target_link_libraries(launcher-tests PRIVATE Qt::Widgets Qt::Network Qt::Test Qt::CorePrivate ${LAUNCHER_ZLIB})
     if(WIN32)
         target_link_libraries(launcher-tests PRIVATE crypt32)
     endif()

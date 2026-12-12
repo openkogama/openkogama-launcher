@@ -10,9 +10,9 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QMessageBox>
 #include <QPushButton>
 
 SettingsDialog::SettingsDialog(QWidget *parent)
@@ -37,12 +37,21 @@ SettingsDialog::SettingsDialog(QWidget *parent)
         m_language->addItem(Languages::nameOf(code), code);
     m_language->setCurrentIndex(qMax(0, m_language->findData(Settings::language())));
     ui->generalLayout->addRow(tr("Language:"), m_language);
+    m_style = new QComboBox(ui->generalPage);
+    const QHash<QString, QString> styleNames = {{"retro", tr("Retro")}, {"classic", tr("Classic")}, {"plain", tr("Plain")}};
+    for (const QString &style : Theme::styles())
+        m_style->addItem(styleNames.value(style, style), style);
+    m_style->setCurrentIndex(qMax(0, m_style->findData(Theme::style())));
+    ui->generalLayout->addRow(tr("Style:"), m_style);
     m_theme = new QComboBox(ui->generalPage);
     m_theme->addItem(tr("System"), QString());
     m_theme->addItem(tr("Light"), "light");
     m_theme->addItem(tr("Dark"), "dark");
     m_theme->setCurrentIndex(qMax(0, m_theme->findData(Settings::theme())));
     ui->generalLayout->addRow(tr("Theme:"), m_theme);
+    const auto lockTheme = [this]() { m_theme->setEnabled(!Theme::alwaysDark(m_style->currentData().toString())); };
+    connect(m_style, &QComboBox::currentIndexChanged, this, lockTheme);
+    lockTheme();
 #ifndef Q_OS_WIN
     auto *protonRowWidget = new QWidget(ui->generalPage);
     auto *protonRow = new QHBoxLayout(protonRowWidget);
@@ -129,12 +138,14 @@ void SettingsDialog::accept()
     const QString language = m_language->currentData().toString();
     if (language != Settings::language()) {
         Settings::setLanguage(language);
-        QMessageBox::information(this, tr("Language"), tr("The new language shows after the launcher restarts."));
+        Languages::reload();
     }
+    const QString style = m_style->currentData().toString();
     const QString theme = m_theme->currentData().toString();
-    if (theme != Settings::theme()) {
+    if (style != Theme::style() || theme != Settings::theme()) {
+        Settings::setStyle(style);
         Settings::setTheme(theme);
-        Theme::use(theme);
+        Theme::use(style, theme);
     }
     DiscordPresence::refresh();
     QDialog::accept();

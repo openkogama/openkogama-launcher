@@ -1,4 +1,5 @@
 #include "updater.h"
+#include "dialogs.h"
 #include "gameruntime.h"
 #include "launchdialog.h"
 #include <QAction>
@@ -138,20 +139,20 @@ void Updater::check(QWidget *window, QAction *action, bool asked) {
         if (!update.info) {
             if (!asked) return;
             if (update.error.isEmpty())
-                QMessageBox::information(window, title, QCoreApplication::translate("Updater", "You have the newest version (%1).").arg(version()));
+                Dialogs::information(window, title, QCoreApplication::translate("Updater", "You have the newest version (%1).").arg(version()));
             else
-                QMessageBox::warning(window, title, QCoreApplication::translate("Updater", "Could not check for updates: %1").arg(update.error));
+                Dialogs::warning(window, title, QCoreApplication::translate("Updater", "Could not check for updates: %1").arg(update.error));
             return;
         }
         QString target = QString::fromStdString(update.info->TargetFullRelease.Version);
-        if (QMessageBox::question(window, title, QCoreApplication::translate("Updater", "OpenKogama Launcher %1 is ready. Restart now to update?").arg(target)) != QMessageBox::Yes)
+        if (Dialogs::question(window, title, QCoreApplication::translate("Updater", "OpenKogama %1 is ready. Restart now to update?").arg(target)) != QMessageBox::Yes)
             return;
         try {
             stopChildren(window);
             update.manager->WaitExitThenApplyUpdates(*update.info);
             QApplication::quit();
         } catch (const std::exception &error) {
-            QMessageBox::warning(window, title, QString::fromUtf8(error.what()));
+            Dialogs::warning(window, title, QString::fromUtf8(error.what()));
         }
     });
     watcher->setFuture(QtConcurrent::run(download, guard));

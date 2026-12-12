@@ -17,9 +17,12 @@ class ShareBar;
 class DownloadManager;
 class DownloadsPopup;
 class QAction;
+class QFrame;
 class QNetworkAccessManager;
 class QPushButton;
 class ServersPage;
+class ArchivePage;
+class EventPage;
 class QProcess;
 struct ImportRequest;
 
@@ -39,7 +42,9 @@ public:
     void skipStartupLaunch();
 
 protected:
+    void changeEvent(QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private slots:
     void onInstallTriggered();
@@ -53,6 +58,9 @@ private slots:
     void deleteInstance();
 
 private:
+    void retranslate();
+    void placeTabStrip();
+    void fitStyle();
     void loadInstances(const QString &selectPath = {});
     void updateInstanceActions();
     void filterInstances();
@@ -84,8 +92,17 @@ private:
     DownloadsPopup *m_downloadsPopup = nullptr;
     QPushButton *m_downloadsButton = nullptr;
     QAction *m_updates = nullptr;
+    QAction *m_guide = nullptr;
+    QAction *m_terms = nullptr;
+    QAction *m_privacy = nullptr;
+    QAction *m_about = nullptr;
+    QAction *m_serverSettings = nullptr;
+    QWidget *m_plugins = nullptr;
     QNetworkAccessManager *m_net = nullptr;
     ServersPage *m_servers;
+    ArchivePage *m_archive;
+    EventPage *m_event;
+    QFrame *m_tabStrip;
     QList<QPointer<QProcess>> m_remoteClients;
     QPointer<QProcess> m_hostClient;
     QString m_activePath;

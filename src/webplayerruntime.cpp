@@ -1,4 +1,5 @@
 #include "webplayerruntime.h"
+#include "dialogs.h"
 #include "gameruntime.h"
 #include <QBuffer>
 #include <QCoreApplication>
@@ -86,13 +87,13 @@ bool install(const Piece &piece, QWidget *parent) {
 
     if (reply->error() != QNetworkReply::NoError) {
         if (reply->error() != QNetworkReply::OperationCanceledError)
-            QMessageBox::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "Download failed: %1").arg(reply->errorString()));
+            Dialogs::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "Download failed: %1").arg(reply->errorString()));
         return false;
     }
 
     QByteArray data = reply->readAll();
     if (QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() != piece.sha256) {
-        QMessageBox::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "The downloaded file is damaged, try again."));
+        Dialogs::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "The downloaded file is damaged, try again."));
         return false;
     }
 
@@ -144,7 +145,7 @@ bool install(const Piece &piece, QWidget *parent) {
 #else
         const QString removed = QCoreApplication::translate("WebPlayerRuntime", "Files were removed after installing.");
 #endif
-        QMessageBox::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "Could not install to %1\n%2").arg(runtimeRoot(), failed.isEmpty() ? removed : failed));
+        Dialogs::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime", "Could not install to %1\n%2").arg(runtimeRoot(), failed.isEmpty() ? removed : failed));
         return false;
     }
     return true;

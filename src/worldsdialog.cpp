@@ -1,6 +1,7 @@
 #include "worldsdialog.h"
+#include "dialogs.h"
+#include "links.h"
 #include "ui_worldsdialog.h"
-#include "archivebrowser.h"
 #include "launchdialog.h"
 #include "gamelauncher.h"
 #include "playerprofile.h"
@@ -22,8 +23,6 @@
 #include <optional>
 #include <QKeyEvent>
 #include <QStyle>
-#include <QStackedWidget>
-#include <QTabBar>
 #include <QPixmap>
 #include <QPainter>
 #include <QTimer>
@@ -46,6 +45,10 @@ static constexpr int PluginsTimeout = 120000;
 static constexpr int MaxConcurrentModels = 4;
 static const QUrl MapsArchive("https://cdn.openkogama.org/maps/v1/");
 static const QString GameModelName("CubeModel");
+
+static QString noPictureTip() {
+    return WorldsDialog::tr("No picture yet, take one with the camera in the avatar editor");
+}
 
 static void syncList(QListWidget *list, const QList<int> &ids, const QIcon &placeholder, const QString &defaultTip = {}) {
     QHash<int, QListWidgetItem *> existing;
@@ -258,20 +261,22 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     connect(ui->newButton, &QPushButton::clicked, this, &WorldsDialog::createWorld);
     connect(ui->importButton, &QPushButton::clicked, this, &WorldsDialog::importWorld);
     auto *worldMenu = new QMenu(this);
-    worldMenu->addAction(tr("Export..."), this, &WorldsDialog::exportWorld);
-    QAction *renameWorldAction = worldMenu->addAction(tr("Rename"), this, &WorldsDialog::renameWorld);
-    QAction *platformer = worldMenu->addAction(tr("Switch to 2D"), this, [this]() {
+    addMenuAction(worldMenu, QT_TR_NOOP("Export..."), [this]() { exportWorld(); });
+    QAction *renameWorldAction = addMenuAction(worldMenu, QT_TR_NOOP("Rename"), [this]() { renameWorld(); });
+    QAction *pictureAction = addMenuAction(worldMenu, QT_TR_NOOP("Set picture..."), [this]() { chooseThumbnail(); });
+    QAction *platformer = addMenuAction(worldMenu, QT_TR_NOOP("Switch to 2D"), [this]() {
         if (QListWidgetItem *item = chosenItem(ui->worldsList)) setPlatformer(!item->data(PlatformerRole).toBool());
     });
-    connect(worldMenu, &QMenu::aboutToShow, this, [this, renameWorldAction, platformer]() {
+    connect(worldMenu, &QMenu::aboutToShow, this, [this, renameWorldAction, pictureAction, platformer]() {
         const QList<QListWidgetItem *> sel = visibleSelected(ui->worldsList);
         const bool single = sel.size() == 1;
         renameWorldAction->setEnabled(single);
+        pictureAction->setEnabled(single);
         platformer->setEnabled(single);
         platformer->setText(single && sel.first()->data(PlatformerRole).toBool() ? tr("Switch to 3D") : tr("Switch to 2D"));
     });
     worldMenu->addSeparator();
-    worldMenu->addAction(tr("Delete..."), this, &WorldsDialog::deleteWorld);
+    addMenuAction(worldMenu, QT_TR_NOOP("Delete..."), [this]() { deleteWorld(); });
     ui->moreWorldButton->setMenu(worldMenu);
     auto *renameShortcut = new QShortcut(QKeySequence(Qt::Key_F2), ui->worldsList);
     renameShortcut->setContext(Qt::WidgetShortcut);
@@ -281,68 +286,10 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     deleteShortcut->setContext(Qt::WidgetShortcut);
     connect(deleteShortcut, &QShortcut::activated, this, &WorldsDialog::deleteWorld);
     connect(ui->worldsList, &QListWidget::customContextMenuRequested, this, &WorldsDialog::showWorldMenu);
-    auto wrapWithArchive = [this](QWidget *tab, const QString &barName, const QString &localLabel, const QString &localTip,
-                                  const QString &archiveTip, ArchiveBrowser::Kind kind,
-                                  QTabBar **outBar, QStackedWidget **outStack, ArchiveBrowser **outBrowser) -> QWidget * {
-        auto *outer = qobject_cast<QVBoxLayout *>(tab->layout());
-        auto *local = new QWidget(tab);
-        auto *inner = new QVBoxLayout(local);
-        inner->setContentsMargins(0, 0, 0, 0);
-        inner->setSpacing(8);
-        while (QLayoutItem *child = outer->takeAt(0)) {
-            if (QWidget *w = child->widget()) {
-                inner->addWidget(w, w == ui->worldsList || w == ui->avatarsList || w == ui->inventoryList ? 1 : 0);
-                delete child;
-            } else if (QLayout *sub = child->layout()) {
-                inner->addLayout(sub);
-            } else {
-                inner->addItem(child);
-            }
-        }
-        auto *bar = new QTabBar(tab);
-        bar->setObjectName(barName);
-        bar->setDrawBase(false);
-        bar->setExpanding(false);
-        bar->addTab(localLabel);
-        bar->addTab(tr("Archive"));
-        bar->setTabToolTip(0, localTip);
-        bar->setTabToolTip(1, archiveTip);
-
-        auto *stack = new QStackedWidget(tab);
-        auto *browser = new ArchiveBrowser(kind, stack);
-        stack->addWidget(local);
-        stack->addWidget(browser);
-
-        outer->addWidget(bar);
-        outer->addWidget(stack, 1);
-
-        connect(bar, &QTabBar::currentChanged, this, [stack, browser](int index) {
-            stack->setCurrentIndex(index);
-            if (index == 1) browser->ensureLoaded();
-        });
-        connect(browser, &ArchiveBrowser::importRequested, this, &WorldsDialog::importRequested);
-        connect(browser, &ArchiveBrowser::clientForYearRequested, this, &WorldsDialog::clientForYearRequested);
-
-        *outBar = bar;
-        *outStack = stack;
-        *outBrowser = browser;
-        return local;
-    };
-
-    QWidget *localWorlds = wrapWithArchive(ui->worldsTab, "worldsViewTabs", tr("My worlds"),
-        tr("Worlds saved on your computer"), tr("Browse and download archived KoGaMa maps"),
-        ArchiveBrowser::Maps, &m_worldsView, &m_worldsStack, &m_mapsArchive);
-    QWidget *localAvatars = wrapWithArchive(ui->avatarsTab, "avatarsViewTabs", tr("My avatars"),
-        tr("Avatars saved on your computer"), tr("Browse and download archived KoGaMa avatars"),
-        ArchiveBrowser::Avatars, &m_avatarsView, &m_avatarsStack, &m_avatarsArchive);
-    QWidget *localInventory = wrapWithArchive(ui->inventoryTab, "inventoryViewTabs", tr("My inventory"),
-        tr("Models saved on your computer"), tr("Browse and download archived KoGaMa models"),
-        ArchiveBrowser::Models, &m_inventoryView, &m_inventoryStack, &m_modelsArchive);
-
-    auto *refreshWorlds = new QShortcut(QKeySequence::Refresh, localWorlds);
+    auto *refreshWorlds = new QShortcut(QKeySequence::Refresh, ui->worldsTab);
     refreshWorlds->setContext(Qt::WidgetWithChildrenShortcut);
     connect(refreshWorlds, &QShortcut::activated, this, [this]() { loadWorlds(selectedWorld(), true); });
-    auto *refreshAvatars = new QShortcut(QKeySequence::Refresh, localAvatars);
+    auto *refreshAvatars = new QShortcut(QKeySequence::Refresh, ui->avatarsTab);
     refreshAvatars->setContext(Qt::WidgetWithChildrenShortcut);
     connect(refreshAvatars, &QShortcut::activated, this, [this]() { loadAvatars(selectedAvatar(), true); });
     connect(ui->worldSearchLineEdit, &QLineEdit::textChanged, this, [this]() { filterWorlds(); });
@@ -356,13 +303,13 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     connect(ui->useAvatarButton, &QPushButton::clicked, this, &WorldsDialog::useAvatar);
     connect(ui->importAvatarButton, &QPushButton::clicked, this, &WorldsDialog::importAvatar);
     auto *avatarMenu = new QMenu(this);
-    avatarMenu->addAction(tr("Export..."), this, &WorldsDialog::exportAvatar);
-    QAction *renameAvatarAction = avatarMenu->addAction(tr("Rename"), this, &WorldsDialog::renameAvatar);
+    addMenuAction(avatarMenu, QT_TR_NOOP("Export..."), [this]() { exportAvatar(); });
+    QAction *renameAvatarAction = addMenuAction(avatarMenu, QT_TR_NOOP("Rename"), [this]() { renameAvatar(); });
     connect(avatarMenu, &QMenu::aboutToShow, this, [this, renameAvatarAction]() {
         renameAvatarAction->setEnabled(visibleSelected(ui->avatarsList).size() == 1);
     });
     avatarMenu->addSeparator();
-    avatarMenu->addAction(tr("Delete..."), this, &WorldsDialog::deleteAvatar);
+    addMenuAction(avatarMenu, QT_TR_NOOP("Delete..."), [this]() { deleteAvatar(); });
     ui->moreAvatarButton->setMenu(avatarMenu);
     connect(ui->avatarsList, &QListWidget::itemChanged, this, &WorldsDialog::onAvatarRenamed);
     auto *renameAvatarShortcut = new QShortcut(QKeySequence(Qt::Key_F2), ui->avatarsList);
@@ -379,16 +326,16 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     connect(ui->inventoryList, &QListWidget::currentItemChanged, this, [this]() { updateInventoryActions(); });
     connect(ui->inventoryList, &QListWidget::itemSelectionChanged, this, [this]() { updateInventoryActions(); });
     auto *itemMenu = new QMenu(this);
-    itemMenu->addAction(tr("Export..."), this, &WorldsDialog::exportItem);
-    QAction *renameItemAction = itemMenu->addAction(tr("Rename"), this, &WorldsDialog::renameItem);
-    QAction *scaleItemAction = itemMenu->addAction(tr("Scale..."), this, &WorldsDialog::scaleItem);
+    addMenuAction(itemMenu, QT_TR_NOOP("Export..."), [this]() { exportItem(); });
+    QAction *renameItemAction = addMenuAction(itemMenu, QT_TR_NOOP("Rename"), [this]() { renameItem(); });
+    QAction *scaleItemAction = addMenuAction(itemMenu, QT_TR_NOOP("Scale..."), [this]() { scaleItem(); });
     connect(itemMenu, &QMenu::aboutToShow, this, [this, renameItemAction, scaleItemAction]() {
         const bool single = visibleSelected(ui->inventoryList).size() == 1;
         renameItemAction->setEnabled(single);
         scaleItemAction->setEnabled(single);
     });
     itemMenu->addSeparator();
-    itemMenu->addAction(tr("Delete..."), this, &WorldsDialog::deleteItem);
+    addMenuAction(itemMenu, QT_TR_NOOP("Delete..."), [this]() { deleteItem(); });
     ui->moreItemButton->setMenu(itemMenu);
     connect(ui->inventoryList, &QListWidget::itemChanged, this, &WorldsDialog::onItemRenamed);
     auto *renameItemShortcut = new QShortcut(QKeySequence(Qt::Key_F2), ui->inventoryList);
@@ -397,7 +344,7 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     auto *deleteItemShortcut = new QShortcut(QKeySequence::Delete, ui->inventoryList);
     deleteItemShortcut->setContext(Qt::WidgetShortcut);
     connect(deleteItemShortcut, &QShortcut::activated, this, &WorldsDialog::deleteItem);
-    auto *refreshInventory = new QShortcut(QKeySequence::Refresh, localInventory);
+    auto *refreshInventory = new QShortcut(QKeySequence::Refresh, ui->inventoryTab);
     refreshInventory->setContext(Qt::WidgetWithChildrenShortcut);
     connect(refreshInventory, &QShortcut::activated, this, [this]() { loadInventory(selectedItem(), true); });
     connect(ui->inventoryList, &QListWidget::customContextMenuRequested, this, &WorldsDialog::showItemMenu);
@@ -448,6 +395,31 @@ WorldsDialog::~WorldsDialog()
     delete ui;
 }
 
+QAction *WorldsDialog::addMenuAction(QMenu *menu, const char *text, std::function<void()> slot) {
+    QAction *action = menu->addAction(tr(text), this, std::move(slot));
+    m_actionTexts.append({action, text});
+    return action;
+}
+
+void WorldsDialog::changeEvent(QEvent *event) {
+    QDialog::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    ui->retranslateUi(this);
+    setWindowTitle(m_title);
+    for (const auto &[action, text] : std::as_const(m_actionTexts))
+        action->setText(tr(text));
+    ui->editAvatarButton->setToolTip(m_hasAvatarEditor ? QString() : tr("This game version has no avatar editor"));
+    for (int i = 0; i < ui->avatarsList->count(); ++i)
+        if (!ui->avatarsList->item(i)->toolTip().isEmpty())
+            ui->avatarsList->item(i)->setToolTip(noPictureTip());
+    filterWorlds();
+    filterAvatars();
+    filterInventory();
+    loadWorlds(selectedWorld());
+    loadAvatars(selectedAvatar());
+    loadInventory(selectedItem());
+}
+
 void WorldsDialog::setInstance(const QString &path, const QString &exe, QProcess *server) {
     if (server) m_server = server;
     m_path = path;
@@ -476,17 +448,14 @@ QWidget *WorldsDialog::inventoryPage() const {
 }
 
 void WorldsDialog::showWorlds(int select) {
-    if (select > 0 && m_worldsView) m_worldsView->setCurrentIndex(0);
     loadWorlds(select < 0 ? selectedWorld() : select, select < 0);
 }
 
 void WorldsDialog::showAvatars(int select) {
-    if (select > 0 && m_avatarsView) m_avatarsView->setCurrentIndex(0);
     loadAvatars(select < 0 ? selectedAvatar() : select, false);
 }
 
 void WorldsDialog::showInventory(int select) {
-    if (select > 0 && m_inventoryView) m_inventoryView->setCurrentIndex(0);
     loadInventory(select < 0 ? selectedItem() : select, false);
 }
 
@@ -684,7 +653,7 @@ void WorldsDialog::loadThumbnail(QListWidgetItem *item, int world) {
             if (list->item(i) != item || item->data(Qt::UserRole).toInt() != world || item->data(ImageRole).toByteArray() == data) continue;
             if (!image.loadFromData(data)) return;
             item->setData(ImageRole, data);
-            item->setIcon(TileGrid::icon(TileGrid::cover(image, TileGrid::WideImage)));
+            item->setIcon(TileGrid::icon(TileGrid::wide(image)));
         }
     });
 }
@@ -692,7 +661,8 @@ void WorldsDialog::loadThumbnail(QListWidgetItem *item, int world) {
 bool WorldsDialog::eventFilter(QObject *watched, QEvent *event) {
     if (event->type() == QEvent::Resize && (watched == ui->worldsList || watched == ui->avatarsList || watched == ui->inventoryList)) {
         auto *list = static_cast<QListWidget *>(watched);
-        TileGrid::fit(list, list == ui->worldsList ? TileGrid::WideTile : TileGrid::SquareTile);
+        list->setProperty(CenteredDelegate::LinesProperty, 1);
+        TileGrid::fit(list, list == ui->worldsList ? TileGrid::WideTile : TileGrid::SquareTile, list == ui->avatarsList);
     }
     return QDialog::eventFilter(watched, event);
 }
@@ -776,7 +746,7 @@ void WorldsDialog::importWorlds(QStringList paths, QStringList failed, int lastI
     if (paths.isEmpty()) {
         if (lastId > 0) loadWorlds(lastId);
         if (!failed.isEmpty())
-            QMessageBox::warning(this, tr("Import"), tr("These map(s) could not be imported: %1", nullptr, failed.size()).arg(failed.join(", ")));
+            Dialogs::warning(this, tr("Import"), tr("These map(s) could not be imported: %1", nullptr, failed.size()).arg(failed.join(", ")));
         return;
     }
     const QString path = paths.takeFirst();
@@ -832,26 +802,45 @@ void WorldsDialog::findArchiveThumbnail(int world, const QByteArray &file) {
 }
 
 void WorldsDialog::downloadArchiveThumbnail(int world, const QUrl &url) {
+    if (!Links::fromArchive(url)) return;
     QNetworkReply *reply = m_mediaNet->get(QNetworkRequest(url));
     connect(reply, &QNetworkReply::finished, this, [this, reply, world]() {
         reply->deleteLater();
         QImage image;
-        QByteArray png;
-        QBuffer buffer(&png);
-        if (reply->error() != QNetworkReply::NoError || !image.loadFromData(reply->readAll())
-            || !buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) return;
-        QNetworkRequest request(QUrl(LocalServerUrl + "/api/worlds/thumbnail?id=" + QString::number(world)));
-        request.setHeader(QNetworkRequest::ContentTypeHeader, "image/png");
-        QNetworkReply *upload = m_mediaNet->post(request, png);
-        connect(upload, &QNetworkReply::finished, this, [this, upload, world]() {
-            upload->deleteLater();
-            if (upload->error() != QNetworkReply::NoError) return;
-            if (QListWidgetItem *item = findItemById(ui->worldsList, world)) {
-                item->setData(ImageRole, QByteArray());
-                loadThumbnail(item, world);
-            }
-        });
+        if (reply->error() == QNetworkReply::NoError && image.loadFromData(reply->readAll()))
+            uploadThumbnail(world, image);
     });
+}
+
+void WorldsDialog::uploadThumbnail(int world, const QImage &image) {
+    QByteArray png;
+    QBuffer buffer(&png);
+    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) return;
+    QNetworkRequest request(QUrl(LocalServerUrl + "/api/worlds/thumbnail?id=" + QString::number(world)));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "image/png");
+    QNetworkReply *upload = m_mediaNet->post(request, png);
+    connect(upload, &QNetworkReply::finished, this, [this, upload, world]() {
+        upload->deleteLater();
+        if (upload->error() != QNetworkReply::NoError) return;
+        if (QListWidgetItem *item = findItemById(ui->worldsList, world)) {
+            item->setData(ImageRole, QByteArray());
+            loadThumbnail(item, world);
+        }
+    });
+}
+
+void WorldsDialog::chooseThumbnail() {
+    const int world = selectedWorld();
+    if (world == 0) return;
+    const QString path = QFileDialog::getOpenFileName(this, tr("Set picture"), QString(), tr("Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"));
+    if (path.isEmpty()) return;
+    QImage image(path);
+    if (image.isNull()) {
+        Dialogs::warning(this, tr("Set picture"), tr("Could not open this picture."));
+        return;
+    }
+    if (image.width() > 800) image = image.scaledToWidth(800, Qt::SmoothTransformation);
+    uploadThumbnail(world, image);
 }
 
 void WorldsDialog::exportWorld() {
@@ -884,7 +873,7 @@ void WorldsDialog::exportWorld() {
         reply->deleteLater();
         QFile file(path);
         if (reply->error() != QNetworkReply::NoError || !file.open(QIODevice::WriteOnly) || file.write(reply->readAll()) < 0)
-            QMessageBox::warning(this, tr("Export"), tr("Could not export this world"));
+            Dialogs::warning(this, tr("Export"), tr("Could not export this world"));
     });
 }
 
@@ -918,7 +907,7 @@ void WorldsDialog::onWorldRenamed(QListWidgetItem *item) {
     connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
-            QMessageBox::warning(this, tr("Rename"), tr("Could not rename this world"));
+            Dialogs::warning(this, tr("Rename"), tr("Could not rename this world"));
             loadWorlds(id);
         }
     });
@@ -934,7 +923,7 @@ void WorldsDialog::deleteWorld() {
     QList<int> ids;
     for (QListWidgetItem *item : sel)
         ids.append(item->data(Qt::UserRole).toInt());
-    auto answer = QMessageBox::question(this, tr("Delete world"), question,
+    auto answer = Dialogs::question(this, tr("Delete world"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes) return;
 
@@ -977,6 +966,7 @@ void WorldsDialog::showWorldMenu(const QPoint &pos) {
     QAction *play = nullptr;
     QAction *build = nullptr;
     QAction *rename = nullptr;
+    QAction *picture = nullptr;
     QAction *platformer = nullptr;
     bool platformerWorld = false;
     if (single) {
@@ -989,6 +979,7 @@ void WorldsDialog::showWorldMenu(const QPoint &pos) {
     QAction *exported = menu.addAction(single ? tr("Export...") : tr("Export %n world(s)...", nullptr, int(sel.size())));
     if (single) {
         rename = menu.addAction(tr("Rename"));
+        picture = menu.addAction(tr("Set picture..."));
         platformerWorld = item->data(PlatformerRole).toBool();
         platformer = menu.addAction(platformerWorld ? tr("Switch to 3D") : tr("Switch to 2D"));
     }
@@ -1000,6 +991,7 @@ void WorldsDialog::showWorldMenu(const QPoint &pos) {
     else if (chosen == build) launch("edit", selectedWorld());
     else if (chosen == exported) exportWorld();
     else if (chosen == rename) renameWorld();
+    else if (chosen == picture) chooseThumbnail();
     else if (chosen == platformer) setPlatformer(!platformerWorld);
     else if (chosen == remove) deleteWorld();
 }
@@ -1035,7 +1027,7 @@ void WorldsDialog::loadAvatars(int select, bool refreshPictures) {
         }
         if (ids != shown) {
             const QIcon empty = TileGrid::icon(TileGrid::placeholder(TileGrid::SquareImage, palette().color(QPalette::Button)));
-            syncList(ui->avatarsList, ids, empty, tr("No picture yet, take one with the camera in the avatar editor"));
+            syncList(ui->avatarsList, ids, empty, noPictureTip());
         }
 
         for (int i = 0; i < avatars.size(); ++i) {
@@ -1176,7 +1168,7 @@ void WorldsDialog::activateAvatar(int avatar, std::function<void()> done) {
         reply->deleteLater();
         bool ok = reply->error() == QNetworkReply::NoError;
         if (!ok)
-            QMessageBox::warning(this, tr("Avatars"), tr("Could not switch to this avatar"));
+            Dialogs::warning(this, tr("Avatars"), tr("Could not switch to this avatar"));
         else
             PlayerProfile::refresh(this);
         loadAvatars(avatar);
@@ -1193,7 +1185,7 @@ void WorldsDialog::importAvatars(QStringList paths, QStringList failed, int last
     if (paths.isEmpty()) {
         if (lastId > 0) loadAvatars(lastId);
         if (!failed.isEmpty())
-            QMessageBox::warning(this, tr("Import"), tr("These file(s) are not avatar(s): %1", nullptr, failed.size()).arg(failed.join(", ")));
+            Dialogs::warning(this, tr("Import"), tr("These file(s) are not avatar(s): %1", nullptr, failed.size()).arg(failed.join(", ")));
         return;
     }
     const QString path = paths.takeFirst();
@@ -1244,7 +1236,7 @@ void WorldsDialog::exportAvatar() {
         reply->deleteLater();
         QFile file(path);
         if (reply->error() != QNetworkReply::NoError || !file.open(QIODevice::WriteOnly) || file.write(reply->readAll()) < 0)
-            QMessageBox::warning(this, tr("Export"), tr("Could not export this avatar"));
+            Dialogs::warning(this, tr("Export"), tr("Could not export this avatar"));
     });
 }
 
@@ -1278,7 +1270,7 @@ void WorldsDialog::onAvatarRenamed(QListWidgetItem *item) {
     connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
-            QMessageBox::warning(this, tr("Rename"), tr("Could not rename this avatar"));
+            Dialogs::warning(this, tr("Rename"), tr("Could not rename this avatar"));
             loadAvatars(id);
         }
     });
@@ -1295,7 +1287,7 @@ void WorldsDialog::deleteAvatar() {
         else ids.append(item->data(Qt::UserRole).toInt());
     }
     if (ids.isEmpty()) {
-        QMessageBox::information(this, tr("Delete avatar"), tr("You are using this avatar. Use another one first, then delete this one."));
+        Dialogs::information(this, tr("Delete avatar"), tr("You are using this avatar. Use another one first, then delete this one."));
         return;
     }
 
@@ -1304,7 +1296,7 @@ void WorldsDialog::deleteAvatar() {
         : tr("Delete %n avatar(s)? This can't be undone.", nullptr, int(ids.size()));
     if (skippedActive)
         question += "\n\n" + tr("Your currently active avatar will be kept.");
-    auto answer = QMessageBox::question(this, tr("Delete avatar"), question,
+    auto answer = Dialogs::question(this, tr("Delete avatar"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes) return;
 
@@ -1523,7 +1515,7 @@ void WorldsDialog::importModels(QStringList paths, const QString &scale, QString
             }
         }
         if (!failed.isEmpty())
-            QMessageBox::warning(this, tr("Import"), tr("These file(s) are not model(s): %1", nullptr, failed.size()).arg(failed.join(", ")));
+            Dialogs::warning(this, tr("Import"), tr("These file(s) are not model(s): %1", nullptr, failed.size()).arg(failed.join(", ")));
         return;
     }
     const QString path = paths.takeFirst();
@@ -1557,7 +1549,7 @@ void WorldsDialog::scaleItem() {
     if (!item) return;
     const QByteArray model = item->data(ImageRole).toByteArray();
     if (model.isEmpty()) {
-        QMessageBox::information(this, tr("Scale"), tr("Only models have a scale."));
+        Dialogs::information(this, tr("Scale"), tr("Only models have a scale."));
         return;
     }
     const int id = item->data(Qt::UserRole).toInt();
@@ -1576,7 +1568,7 @@ void WorldsDialog::scaleItem() {
     connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError)
-            QMessageBox::warning(this, tr("Scale"), tr("Could not change the scale of this model"));
+            Dialogs::warning(this, tr("Scale"), tr("Could not change the scale of this model"));
         else if (QListWidgetItem *scaled = findItemById(ui->inventoryList, id))
             scaled->setData(ImageRole, QByteArray());
         loadInventory(id);
@@ -1614,7 +1606,7 @@ void WorldsDialog::exportItem() {
         reply->deleteLater();
         QFile file(path);
         if (reply->error() != QNetworkReply::NoError || !file.open(QIODevice::WriteOnly) || file.write(reply->readAll()) < 0)
-            QMessageBox::warning(this, tr("Export"), tr("Could not export this item"));
+            Dialogs::warning(this, tr("Export"), tr("Could not export this item"));
     });
 }
 
@@ -1648,7 +1640,7 @@ void WorldsDialog::onItemRenamed(QListWidgetItem *item) {
     connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
-            QMessageBox::warning(this, tr("Rename"), tr("Could not rename this item"));
+            Dialogs::warning(this, tr("Rename"), tr("Could not rename this item"));
             loadInventory(id);
         }
     });
@@ -1664,7 +1656,7 @@ void WorldsDialog::deleteItem() {
     QList<int> ids;
     for (QListWidgetItem *item : sel)
         ids.append(item->data(Qt::UserRole).toInt());
-    auto answer = QMessageBox::question(this, tr("Delete item"), question,
+    auto answer = Dialogs::question(this, tr("Delete item"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes) return;
 
@@ -1675,7 +1667,7 @@ void WorldsDialog::deleteItem() {
 void WorldsDialog::deleteBatch(const QString &endpoint, QList<int> ids, const QString &errorTitle, const QString &errorMessage, std::function<void()> onDone, int failed) {
     if (ids.isEmpty()) {
         if (failed > 0)
-            QMessageBox::warning(this, errorTitle, errorMessage);
+            Dialogs::warning(this, errorTitle, errorMessage);
         if (onDone) onDone();
         return;
     }
@@ -1698,7 +1690,7 @@ void WorldsDialog::deleteBatch(const QString &endpoint, QList<int> ids, const QS
 void WorldsDialog::exportBatch(const QString &endpoint, QList<QPair<int, QString>> items, const QString &dir, const QString &ext, int failed) {
     if (items.isEmpty()) {
         if (failed > 0)
-            QMessageBox::warning(this, tr("Export"), tr("Could not export %n item(s).", nullptr, failed));
+            Dialogs::warning(this, tr("Export"), tr("Could not export %n item(s).", nullptr, failed));
         return;
     }
     const auto [id, baseName] = items.takeFirst();
@@ -1768,7 +1760,7 @@ void WorldsDialog::setHostedWorld(int world) {
 
 QProcess *WorldsDialog::launch(const QString &mode, int world) {
     if (mode != "avatar" && world == 0) {
-        QMessageBox::information(this, tr("Worlds"), tr("Select a world first"));
+        Dialogs::information(this, tr("Worlds"), tr("Select a world first"));
         return nullptr;
     }
     QProcess *client = GameLauncher::start(m_path, m_exe, LocalServerUrl, mode, world, m_owner, this);

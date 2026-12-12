@@ -37,6 +37,7 @@ void setNickname(const QString &name);
 
 QString accountsUrl();
 QString accountsSite();
+QString eventUrl();
 QString accountVerifier();
 void setAccountVerifier(const QString &verifier);
 QString accountName();
@@ -66,6 +67,8 @@ void setLanguage(const QString &code);
 
 QString theme();
 void setTheme(const QString &theme);
+QString style();
+void setStyle(const QString &style);
 
 QString protonPath();
 void setProtonPath(const QString &path);

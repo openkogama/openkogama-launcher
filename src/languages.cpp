@@ -27,6 +27,18 @@ QLocale chosenLocale()
     const QString chosen = Settings::language();
     return chosen.isEmpty() ? QLocale::system() : QLocale(chosen);
 }
+
+QTranslator *launcherTranslator = nullptr;
+QTranslator *qtTranslator = nullptr;
+
+void apply(QCoreApplication &app)
+{
+    const QLocale locale = chosenLocale();
+    app.removeTranslator(launcherTranslator);
+    app.removeTranslator(qtTranslator);
+    if (launcherTranslator->load(locale, "launcher", "_", ":/i18n")) app.installTranslator(launcherTranslator);
+    if (qtTranslator->load(locale, "qt", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath))) app.installTranslator(qtTranslator);
+}
 }
 
 namespace Languages {
@@ -53,11 +65,14 @@ QString current()
 
 void install(QCoreApplication &app)
 {
-    const QLocale locale = chosenLocale();
-    auto *launcher = new QTranslator(&app);
-    if (launcher->load(locale, "launcher", "_", ":/i18n")) app.installTranslator(launcher);
-    auto *qt = new QTranslator(&app);
-    if (qt->load(locale, "qt", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath))) app.installTranslator(qt);
+    launcherTranslator = new QTranslator(&app);
+    qtTranslator = new QTranslator(&app);
+    apply(app);
+}
+
+void reload()
+{
+    if (QCoreApplication *app = QCoreApplication::instance(); app && launcherTranslator) apply(*app);
 }
 
 }

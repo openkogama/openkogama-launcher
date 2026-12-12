@@ -1,4 +1,6 @@
 #include "serverspage.h"
+#include "dialogs.h"
+#include "theme.h"
 #include "centereddelegate.h"
 #include "tilegrid.h"
 #include "settings.h"
@@ -104,7 +106,7 @@ QIcon imageTile(const QByteArray &bytes, const QColor &background)
 {
     QPixmap image;
     if (!bytes.isEmpty() && image.loadFromData(bytes, "PNG"))
-        return TileGrid::icon(TileGrid::cover(image, TileGrid::WideImage));
+        return TileGrid::icon(TileGrid::wide(image));
     return TileGrid::icon(TileGrid::placeholder(TileGrid::WideImage, background));
 }
 
@@ -122,7 +124,7 @@ QByteArray normalizedThumbnail(QByteArray bytes)
         reader.setScaledSize(size.scaled(QSize(1024, 1024), Qt::KeepAspectRatio));
     const QImage image = reader.read();
     if (image.isNull()) return {};
-    QImage tile(TileGrid::WideImage, QImage::Format_ARGB32_Premultiplied);
+    QImage tile(TileGrid::ShareImage, QImage::Format_ARGB32_Premultiplied);
     tile.fill(Qt::transparent);
     const double scale = std::max(double(tile.width()) / image.width(), double(tile.height()) / image.height());
     const QSizeF crop(tile.width() / scale, tile.height() / scale);
@@ -142,8 +144,8 @@ QByteArray normalizedThumbnail(QByteArray bytes)
 ServersPage::ServersPage(QWidget *parent)
     : QWidget(parent), m_net(new QNetworkAccessManager(this)), m_view(new QTabBar(this)), m_list(new QListWidget(this)),
       m_search(new QLineEdit(this)), m_empty(new QLabel(this)), m_selected(new QLabel(this)),
-      m_address(new QLabel(this)), m_more(new QToolButton(this)), m_join(new QPushButton(tr("&Join"), this)),
-      m_joinCode(new QPushButton(tr("Join with code"), this))
+      m_address(new QLabel(this)), m_more(new QToolButton(this)), m_join(new QPushButton(this)),
+      m_joinCode(new QPushButton(this)), m_add(new QPushButton(this))
 {
     setObjectName("serversPage");
     auto *layout = new QVBoxLayout(this);
@@ -154,22 +156,17 @@ ServersPage::ServersPage(QWidget *parent)
     m_view->setObjectName("serversViewTabs");
     m_view->setDrawBase(false);
     m_view->setExpanding(false);
-    m_view->addTab(tr("Public"));
-    m_view->addTab(tr("Saved"));
-    m_view->setTabToolTip(0, tr("Servers that anyone can join"));
-    m_view->setTabToolTip(1, tr("Servers you added or joined with a code"));
+    m_view->addTab(QString());
+    m_view->addTab(QString());
+    Theme::decorate(m_view, {"globe", "star"}, false);
     m_showPublic = Settings::publicView();
     m_view->setCurrentIndex(m_showPublic ? 0 : 1);
-    m_search->setPlaceholderText(tr("Search servers..."));
-    m_search->setAccessibleName(tr("Search servers"));
     m_search->setClearButtonEnabled(true);
-    auto *add = new QPushButton(tr("Add server..."), this);
-    add->setObjectName("addServerButton");
+    m_add->setObjectName("addServerButton");
     m_joinCode->setObjectName("joinCodeButton");
-    m_joinCode->setToolTip(tr("Join a hosted world with its code"));
     toolbar->addWidget(m_search, 1);
     toolbar->addWidget(m_joinCode);
-    toolbar->addWidget(add);
+    toolbar->addWidget(m_add);
     layout->addWidget(m_view);
     layout->addLayout(toolbar);
 
@@ -178,7 +175,7 @@ ServersPage::ServersPage(QWidget *parent)
     layout->addWidget(m_empty);
 
     m_list->setObjectName("serversList");
-    m_list->setAccessibleName(tr("Your servers"));
+    m_list->setProperty(CenteredDelegate::DetailsProperty, true);
     TileGrid::setup(m_list, this);
     layout->addWidget(m_list, 1);
 
@@ -196,14 +193,13 @@ ServersPage::ServersPage(QWidget *parent)
     m_address->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_more->setObjectName("moreServerButton");
     m_more->setText(QString::fromUtf8("\u2022\u2022\u2022"));
-    m_more->setToolTip(tr("More"));
     m_more->setAutoRaise(true);
     m_more->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(this);
-    menu->addAction(tr("Copy address"), this, &ServersPage::copyAddress);
-    m_save = menu->addAction(tr("Save to my servers"), this, &ServersPage::saveServer);
+    m_copyAddress = menu->addAction(QString(), this, &ServersPage::copyAddress);
+    m_save = menu->addAction(QString(), this, &ServersPage::saveServer);
     menu->addSeparator();
-    m_remove = menu->addAction(tr("Remove..."), this, &ServersPage::removeServer);
+    m_remove = menu->addAction(QString(), this, &ServersPage::removeServer);
     m_more->setMenu(menu);
     m_join->setObjectName("joinServerButton");
     m_join->setProperty("primary", true);
@@ -214,9 +210,10 @@ ServersPage::ServersPage(QWidget *parent)
     actions->addWidget(m_more);
     actions->addWidget(m_join);
     layout->addLayout(actions);
+    retranslate();
 
     connect(m_view, &QTabBar::currentChanged, this, [this](int index) { showView(index == 0); });
-    connect(add, &QPushButton::clicked, this, &ServersPage::addServer);
+    connect(m_add, &QPushButton::clicked, this, &ServersPage::addServer);
     connect(m_joinCode, &QPushButton::clicked, this, &ServersPage::joinWithCode);
     connect(m_join, &QPushButton::clicked, this, &ServersPage::join);
     connect(m_list, &QListWidget::itemActivated, this, [this]() { join(); });
@@ -240,6 +237,34 @@ ServersPage::ServersPage(QWidget *parent)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
         QTimer::singleShot(0, this, [this]() { load(selectedAddress()); });
     });
+}
+
+void ServersPage::retranslate()
+{
+    m_view->setTabText(0, tr("Public"));
+    m_view->setTabText(1, tr("Saved"));
+    m_view->setTabToolTip(0, tr("Servers that anyone can join"));
+    m_view->setTabToolTip(1, tr("Servers you added or joined with a code"));
+    m_search->setPlaceholderText(tr("Search servers..."));
+    m_search->setAccessibleName(tr("Search servers"));
+    m_add->setText(tr("Add server..."));
+    m_joinCode->setText(tr("Join with code"));
+    m_joinCode->setToolTip(tr("Join a hosted world with its code"));
+    m_list->setAccessibleName(tr("Your servers"));
+    m_more->setToolTip(tr("More"));
+    m_copyAddress->setText(tr("Copy address"));
+    m_save->setText(tr("Save to my servers"));
+    m_remove->setText(tr("Remove..."));
+    m_join->setText(tr("&Join"));
+}
+
+void ServersPage::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    retranslate();
+    load(selectedAddress());
+    if (isVisible()) refresh();
 }
 
 void ServersPage::showEvent(QShowEvent *event)
@@ -648,7 +673,7 @@ void ServersPage::addServer()
         if (!url.isValid() || url.host().isEmpty() || (url.scheme() != "http" && url.scheme() != "https")
             || !url.userInfo().isEmpty() || url.hasQuery() || url.hasFragment()
             || (!url.path().isEmpty() && url.path() != "/") || url.port() == 0) {
-            QMessageBox::warning(&dialog, tr("Add server"), tr("Enter a server host with an optional port, or an HTTP/HTTPS address."));
+            Dialogs::warning(&dialog, tr("Add server"), tr("Enter a server host with an optional port, or an HTTP/HTTPS address."));
             return;
         }
         if (url.path() == "/") url.setPath(QString());
@@ -752,7 +777,7 @@ void ServersPage::removeServer()
     const QString address = selectedAddress();
     if (address.isEmpty() || m_showPublic) return;
     const QString title = find(address)->data(TitleRole).toString();
-    if (QMessageBox::question(this, tr("Remove server"), tr("Remove \"%1\" from your servers?").arg(title)) != QMessageBox::Yes) return;
+    if (Dialogs::question(this, tr("Remove server"), tr("Remove \"%1\" from your servers?").arg(title)) != QMessageBox::Yes) return;
     auto servers = Settings::servers();
     servers.removeIf([&](const GameServer &server) { return server.address == address; });
     Settings::setServers(servers);

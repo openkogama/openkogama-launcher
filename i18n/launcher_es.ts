@@ -17,7 +17,7 @@
     </message>
 </context>
 <context>
-    <name>AdminDialog</name>
+    <name>AdminTabs</name>
     <message>
         <source>1 hour</source>
         <translation>1 hora</translation>
@@ -111,14 +111,6 @@
         <translation>Desbanear</translation>
     </message>
     <message>
-        <source>IP address</source>
-        <translation>Dirección IP</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>Añadir</translation>
-    </message>
-    <message>
         <source>Players with these OpenKogama account names or IP addresses are admins. A name only counts for a player signed in with that account. Players on this computer always are.</source>
         <translation>Los jugadores con estos nombres de cuenta de OpenKogama o direcciones IP son administradores. Un nombre solo cuenta para un jugador que haya iniciado sesión con esa cuenta. Los jugadores de este ordenador siempre lo son.</translation>
     </message>
@@ -131,6 +123,10 @@
         <translation>Nombre de cuenta o dirección IP</translation>
     </message>
     <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
@@ -141,6 +137,10 @@
     <message>
         <source>Nickname and IP</source>
         <translation>Nombre de jugador e IP</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>Dirección IP</translation>
     </message>
     <message>
         <source>Could not kick this player.</source>
@@ -171,12 +171,40 @@
         <translation>No se ha podido levantar este baneo.</translation>
     </message>
     <message>
-        <source>Could not save the admins into server.json. Check it in File, Server settings.</source>
-        <translation>No se ha podido guardar la lista de administradores en server.json. Compruébalo en Archivo &gt; Ajustes del servidor.</translation>
+        <source>Could not save the admins into server.json. Check it under Advanced.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ArchiveBrowser</name>
+    <message>
+        <source>Custom gun</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Melee weapon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Costume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Door</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hovercraft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jetpack</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuel</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Search archived maps...</source>
         <translation type="unfinished"></translation>
@@ -190,7 +218,39 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Search archived items...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>All regions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom guns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Melee weapons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Costumes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Doors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hovercrafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jetpacks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -238,6 +298,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Archived items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Loading maps archive...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -247,6 +311,10 @@
     </message>
     <message>
         <source>Loading models archive...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading items archive...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -266,11 +334,19 @@
         <translation type="unfinished">Avatar %1</translation>
     </message>
     <message>
+        <source>Item %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No archived maps match your search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No archived avatars match your search.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No archived items match your search.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -313,6 +389,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No item selected</source>
+        <translation type="unfinished">No hay ningún objeto seleccionado</translation>
+    </message>
+    <message>
         <source>Add to my worlds</source>
         <translation type="unfinished"></translation>
     </message>
@@ -340,6 +420,13 @@
     </message>
     <message numerus="yes">
         <source>Add %n avatar(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n item(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -382,6 +469,41 @@
     </message>
     <message>
         <source>Could not fetch map details: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePage</name>
+    <message>
+        <source>Maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avatars</source>
+        <translation type="unfinished">Avatares</translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa avatars</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa items</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -622,6 +744,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The download is bigger than expected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The download was redirected outside the archive.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -784,6 +910,217 @@
     </message>
     <message>
         <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EventEntryDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send your map to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A few words about the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenKogama names of your teammates, if any</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For example OpenKogama 2018, Regama or KoGaMap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For example 1-8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The zip goes as it is, so put all the worlds, plugins, scripts and pictures in it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Map:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Nombre:</translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Team:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built on:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Players:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plugins and scripts:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sending again replaces your entry until the contest ends. Send only your own work, following the rules and the terms of use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Map file...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zip with several worlds or plugins...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose your zip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose your map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The world&apos;s picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose plugins and scripts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zip archives (*.zip)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maps (*.kgmap *.kgm);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The contest no longer takes entries.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in to your OpenKogama account first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give your map a name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose one of your worlds or a map file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read this map, or it is bigger than 50 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read this zip, or it is bigger than 100 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This file is not a zip archive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not export this world.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This world is bigger than 50 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plugins and scripts go in one zip file of up to 50 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your map is in. You can send it again until %1 to replace it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your map is in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your sign-in has expired. Sign in again and send the map once more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EventPage</name>
+    <message>
+        <source>Entries closed %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) left, entries close %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Less than a day left, entries close %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in to send a map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sending a map needs an OpenKogama account, so we know whose map it is.
+
+Sign in or create a free account in your browser, then press Send your map again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation type="unfinished">Iniciar sesión</translation>
+    </message>
+    <message>
+        <source>Send your map...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the thread</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1145,8 +1482,8 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <source>OpenKogama Launcher</source>
-        <translation>Lanzador de OpenKogama</translation>
+        <source>OpenKogama</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Game version</source>
@@ -1297,16 +1634,20 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
         <translation>&amp;Servidores</translation>
     </message>
     <message>
+        <source>&amp;Archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Host a server that stays online...</source>
         <translation>Alojar un servidor que permanezca en línea...</translation>
     </message>
     <message>
-        <source>Server settings...</source>
-        <translation>Ajustes del servidor...</translation>
-    </message>
-    <message>
-        <source>Admin...</source>
-        <translation>Administración...</translation>
+        <source>OpenKogama %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <source>Search %n version(s)...</source>
@@ -1446,10 +1787,6 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
         <translation>¿Unirse a %1?</translation>
     </message>
     <message>
-        <source>Downloads (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Download matching client</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1566,11 +1903,11 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>OpenKogama Launcher %1</source>
+        <source>&amp;Plugins</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Plugins</source>
+        <source>Server...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1756,6 +2093,173 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>Could not save %1</source>
         <translation>No se ha podido guardar %1</translation>
+    </message>
+</context>
+<context>
+    <name>ServerDialog</name>
+    <message>
+        <source>Server</source>
+        <translation type="unfinished">Servidor</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation type="unfinished">General</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenKogama</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished">Nombre:</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Eliminar</translation>
+    </message>
+    <message>
+        <source>Picture:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show it to everyone under Public on the Servers tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Public list:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone, accounts keep their name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only players with an OpenKogama account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone, without accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who can join:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build mode, everyone builds together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Players start in:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep what players change in play mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let all game versions play in one world</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>World:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One rule per line, for example: No griefing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rules:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving restarts the server on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove text that crashes the game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limit chat, building and vehicle spam</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop players from writing as someone else</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow editor actions only in build mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouse and graphics settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The avatar they use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Models from their inventory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protection:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From each player&apos;s launcher:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit server.json...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation type="unfinished">Abrir carpeta</translation>
+    </message>
+    <message>
+        <source>File:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save %1</source>
+        <translation type="unfinished">No se ha podido guardar %1</translation>
     </message>
 </context>
 <context>
@@ -1975,6 +2479,22 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation>Idioma:</translation>
     </message>
     <message>
+        <source>Retro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Light</source>
         <translation>Claro</translation>
     </message>
@@ -2021,14 +2541,6 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>System Wine</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Language</source>
-        <translation>Idioma</translation>
-    </message>
-    <message>
-        <source>The new language shows after the launcher restarts.</source>
-        <translation>El nuevo idioma se aplicará después de reiniciar el lanzador.</translation>
     </message>
 </context>
 <context>
@@ -2131,10 +2643,6 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation>Actualizar</translation>
     </message>
     <message>
-        <source>OpenKogama Launcher %1 is ready. Restart now to update?</source>
-        <translation>La versión %1 del lanzador de OpenKogama está lista. ¿Quieres reiniciar ahora para actualizar?</translation>
-    </message>
-    <message>
         <source>Downloading %1... %2%</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2148,6 +2656,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Could not check for updates: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenKogama %1 is ready. Restart now to update?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2359,51 +2871,15 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation>Eliminar...</translation>
     </message>
     <message>
+        <source>Set picture...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Switch to 2D</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Switch to 3D</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Archive</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>My worlds</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Worlds saved on your computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa maps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>My avatars</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Avatars saved on your computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa avatars</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>My inventory</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Models saved on your computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa models</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2529,6 +3005,18 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
             <numerusform>No se ha podido importar este mapa: %1</numerusform>
             <numerusform>No se han podido importar estos mapas: %1</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Set picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Export worlds</source>

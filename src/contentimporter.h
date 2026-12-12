@@ -26,6 +26,7 @@ signals:
 
 private:
     void fetch();
+    void received();
     void downloaded();
     void tryNext(const QString &error);
     void upload();
@@ -37,11 +38,15 @@ private:
     QPointer<QNetworkReply> m_reply;
     ImportRequest m_request;
     QByteArray m_payload;
+    QByteArray m_data;
+    qint64 m_limit = 0;
     QString m_clientVersion;
     QString m_lastError;
     int m_urlIndex = 0;
     bool m_cancelled = false;
     bool m_finished = false;
+    bool m_enough = false;
+    bool m_tooBig = false;
 };
 
 #endif // CONTENTIMPORTER_H

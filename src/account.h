@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QJsonObject>
+#include <QNetworkRequest>
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -29,6 +30,8 @@ QString name();
 QUrl signInPage();
 Reply finishSignIn(const QString &code);
 Reply ticket(const QString &server);
+QNetworkRequest request(const QString &path);
+void expired();
 void signOut();
 
 }

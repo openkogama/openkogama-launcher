@@ -1,0 +1,65 @@
+QMainWindow { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #283540, stop:1 #161b1f); }
+QDialog { background: @window@; }
+QWidget#welcomePage, QWidget#noVersionsPage, QWidget#worldsPage { background: transparent; }
+QListView { background: transparent; }
+
+QMenuBar { background: #050607; padding: 0; spacing: 0; }
+QMenuBar::item { color: #e8e8e8; border-radius: 0; padding: 6px 12px; margin: 0; }
+QMenuBar::item:selected, QMenuBar::item:pressed { background: #2f3031; }
+QFrame#tabStrip { background: #050607; border: none; border-bottom: 1px solid #000000; }
+QWidget#headerBar QComboBox, QWidget#headerBar QPushButton, QWidget#headerBar QToolButton { background: #313233; border: 1px solid #313233; color: #e8e8e8; }
+QWidget#headerBar QComboBox:hover, QWidget#headerBar QComboBox:on, QWidget#headerBar QPushButton:hover, QWidget#headerBar QToolButton:hover { background: #3b3c3d; border-color: #3b3c3d; }
+QWidget#headerBar QPushButton:pressed, QWidget#headerBar QToolButton:pressed { background: #2a2b2c; border-color: #2a2b2c; }
+QWidget#headerBar QComboBox:disabled, QWidget#headerBar QPushButton:disabled, QWidget#headerBar QToolButton:disabled { background: #1b1c1d; border-color: #1b1c1d; color: #5d6266; }
+QWidget#headerBar QComboBox, QWidget#headerBar QPushButton { min-height: 20px; max-height: 20px; }
+QWidget#headerBar QToolButton { min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; }
+QPushButton#downloadsButton { padding: 0 2px; }
+
+QTabWidget#mainTabs > QTabBar::tab {
+    color: #e8e8e8;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 0 12px;
+    margin-right: 0;
+    min-height: 36px;
+    border-bottom: 4px solid transparent;
+}
+QTabWidget#mainTabs > QTabBar::tab:hover { color: #ffffff; border-bottom: 4px solid #252627; }
+QTabWidget#mainTabs > QTabBar::tab:selected { color: #f8f8f8; background: #313233; border-bottom: 4px solid #252526; }
+QTabWidget#mainTabs > QTabBar::tab:disabled { color: #5d6266; }
+
+QTabBar::tab { font-weight: bold; border-bottom: none; }
+QTabBar::tab:selected { border-bottom: none; }
+
+QPushButton, QComboBox, QToolButton, QProgressBar, QProgressBar::chunk { border-radius: 1px; }
+QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QAbstractSpinBox, QComboBox QAbstractItemView { border-radius: 1px; }
+QCheckBox::indicator, QTreeView::indicator { border-radius: 1px; }
+
+QScrollBar:vertical { background: rgba(0, 0, 0, 77); width: 10px; }
+QScrollBar:horizontal { background: rgba(0, 0, 0, 77); height: 10px; }
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal { border-radius: 0; margin: 0; }
+
+QFrame[frameShape="4"] { border: none; background: @separator@; min-height: 1px; max-height: 1px; }
+QPushButton { font-weight: bold; }
+QMenu, QToolTip { border-radius: 0; }
+QMenu::item { border-radius: 1px; padding: 5px 20px 5px 30px; }
+QMenu::icon { left: 8px; }
+
+QTreeView { background: transparent; border: none; alternate-background-color: transparent; outline: 0; }
+QTreeView::item { padding: 7px 0; border-bottom: 1px solid @separator@; }
+QTreeView::item:hover { background: rgba(255, 255, 255, 10); }
+QTreeView::item:selected { background: rgba(58, 122, 128, 110); color: #ffffff; }
+QHeaderView { background: transparent; }
+QHeaderView::section { background: transparent; color: @muted@; font-weight: bold; border-bottom: 2px solid @separator@; padding: 6px; }
+
+QFrame#shareBar { border-radius: 0; margin: 0; padding: 0 8px 0 2px; }
+QFrame#shareBar QPushButton { min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; }
+QLabel#shareCode { font-weight: bold; }
+
+QLineEdit, QAbstractSpinBox, QPlainTextEdit[readOnly="false"], QTextEdit[readOnly="false"] { background: @field@; border: 1px solid @border@; }
+QLineEdit:focus, QAbstractSpinBox:focus, QPlainTextEdit[readOnly="false"]:focus, QTextEdit[readOnly="false"]:focus { border-color: #3a7a80; }
+QComboBox { background: @field@; }
+QComboBox:hover, QComboBox:on { background: @field@; border-color: @hover-border@; }
+QWidget#headerBar QComboBox QAbstractItemView { background: #1b1c1d; border: 1px solid #313233; }
+QLabel#serverPicture { background: #11161a; color: @muted@; }
+QLabel#serverHint { color: @muted@; }

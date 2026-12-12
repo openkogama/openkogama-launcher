@@ -87,6 +87,9 @@ public:
 signals:
     void showRequested(const QString &kind, int importedId);
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
     struct RowWidgets {
         QWidget *container = nullptr;
@@ -97,6 +100,7 @@ private:
         QPushButton *action = nullptr;
     };
 
+    void retranslate();
     void rebuild();
     void addRow(const DownloadEntry &entry);
     void updateRow(int jobId);

@@ -5,37 +5,44 @@
     <name>ArchiveBrowser</name>
     <message numerus="yes">
         <source>%n map(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n map</numerusform>
+            <numerusform>%n maps</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n selected</numerusform>
+            <numerusform>%n selected</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n map(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Add %n map</numerusform>
+            <numerusform>Add %n maps</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n avatar(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Add %n avatar</numerusform>
+            <numerusform>Add %n avatars</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n item(s)</source>
+        <translation>
+            <numerusform>Add %n item</numerusform>
+            <numerusform>Add %n items</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Add %n model(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Add %n model</numerusform>
+            <numerusform>Add %n models</numerusform>
         </translation>
     </message>
 </context>
@@ -64,9 +71,19 @@
     </message>
     <message numerus="yes">
         <source>the game loads okmod.dll with %n mod(s) from the launcher&apos;s mods folder</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>the game loads okmod.dll with %n mod from the launcher&apos;s mods folder</numerusform>
+            <numerusform>the game loads okmod.dll with %n mods from the launcher&apos;s mods folder</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>EventPage</name>
+    <message numerus="yes">
+        <source>%n day(s) left, entries close %1</source>
+        <translation>
+            <numerusform>%n day left, entries close %1</numerusform>
+            <numerusform>%n days left, entries close %1</numerusform>
         </translation>
     </message>
 </context>
@@ -131,9 +148,9 @@
     <name>WorldsDialog</name>
     <message numerus="yes">
         <source>%n selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n selected</numerusform>
+            <numerusform>%n selected</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -159,23 +176,23 @@
     </message>
     <message numerus="yes">
         <source>Delete %n world(s)? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n world? This can&apos;t be undone.</numerusform>
+            <numerusform>Delete %n worlds? This can&apos;t be undone.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Export %n world(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Export %n world...</numerusform>
+            <numerusform>Export %n worlds...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Delete %n world(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n world</numerusform>
+            <numerusform>Delete %n worlds</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -187,23 +204,23 @@
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n avatar? This can&apos;t be undone.</numerusform>
+            <numerusform>Delete %n avatars? This can&apos;t be undone.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Export %n avatar(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Export %n avatar...</numerusform>
+            <numerusform>Export %n avatars...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n avatar</numerusform>
+            <numerusform>Delete %n avatars</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -236,30 +253,30 @@
     </message>
     <message numerus="yes">
         <source>Delete %n item(s) from your inventory? This can&apos;t be undone.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n item from your inventory? This can&apos;t be undone.</numerusform>
+            <numerusform>Delete %n items from your inventory? This can&apos;t be undone.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Could not export %n item(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Could not export %n item.</numerusform>
+            <numerusform>Could not export %n items.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Export %n item(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Export %n item...</numerusform>
+            <numerusform>Export %n items...</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Delete %n item(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete %n item</numerusform>
+            <numerusform>Delete %n items</numerusform>
         </translation>
     </message>
 </context>

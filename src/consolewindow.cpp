@@ -6,6 +6,7 @@
 #include <QClipboard>
 #include <QColor>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -48,25 +49,26 @@ QColor colorFor(const QString &line)
 
 }
 
-ConsoleWindow::ConsoleWindow(const QString &title, QWidget *parent)
+ConsoleWindow::ConsoleWindow(const QString &game, QWidget *parent)
     : QWidget(parent, Qt::Window)
+    , m_game(game)
     , m_tabs(new QTabWidget(this))
+    , m_copy(new QPushButton(this))
+    , m_close(new QPushButton(this))
 {
-    setWindowTitle(title);
     resize(560, 760);
+    retranslate();
 
-    auto *copy = new QPushButton(tr("Copy"), this);
-    auto *close = new QPushButton(tr("Close"), this);
-    connect(copy, &QPushButton::clicked, this, [this]() {
+    connect(m_copy, &QPushButton::clicked, this, [this]() {
         if (auto *view = qobject_cast<QPlainTextEdit *>(m_tabs->currentWidget()))
             QApplication::clipboard()->setText(view->toPlainText());
     });
-    connect(close, &QPushButton::clicked, this, &QWidget::close);
+    connect(m_close, &QPushButton::clicked, this, &QWidget::close);
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    buttons->addWidget(copy);
-    buttons->addWidget(close);
+    buttons->addWidget(m_copy);
+    buttons->addWidget(m_close);
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(m_tabs);
@@ -76,12 +78,27 @@ ConsoleWindow::ConsoleWindow(const QString &title, QWidget *parent)
     m_timer.start(250);
 }
 
-void ConsoleWindow::follow(const QString &label, const QString &path)
+void ConsoleWindow::retranslate()
+{
+    setWindowTitle(QCoreApplication::translate("GameLauncher", "Console - %1").arg(m_game));
+    m_copy->setText(tr("Copy"));
+    m_close->setText(tr("Close"));
+    for (int i = 0; i < m_sources.size(); ++i)
+        m_tabs->setTabText(i, QCoreApplication::translate("GameLauncher", m_sources.at(i).label));
+}
+
+void ConsoleWindow::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) retranslate();
+}
+
+void ConsoleWindow::follow(const char *label, const QString &path)
 {
     addSource(label, path, {});
 }
 
-void ConsoleWindow::followNewest(const QString &label, const QString &directory, bool onlyNewLines)
+void ConsoleWindow::followNewest(const char *label, const QString &directory, bool onlyNewLines)
 {
     QFileInfoList logs = QDir(directory).entryInfoList(QDir::Files, QDir::Time);
     if (onlyNewLines && !logs.isEmpty())
@@ -90,14 +107,14 @@ void ConsoleWindow::followNewest(const QString &label, const QString &directory,
         addSource(label, {}, directory);
 }
 
-void ConsoleWindow::addSource(const QString &label, const QString &path, const QString &directory, qint64 offset)
+void ConsoleWindow::addSource(const char *label, const QString &path, const QString &directory, qint64 offset)
 {
     auto *view = new QPlainTextEdit(m_tabs);
     view->setReadOnly(true);
     view->setMaximumBlockCount(20000);
     view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    m_tabs->addTab(view, label);
-    m_sources.append({view, path, directory, offset});
+    m_tabs->addTab(view, QCoreApplication::translate("GameLauncher", label));
+    m_sources.append({label, view, path, directory, offset});
 }
 
 void ConsoleWindow::gameFinished(int exitCode, QProcess::ExitStatus status)

@@ -133,6 +133,11 @@ QString accountsSite()
     return store().value("account/site", "https://openkogama.org/account/").toString().trimmed();
 }
 
+QString eventUrl()
+{
+    return store().value("event/url", accountsUrl() + "/event").toString().trimmed();
+}
+
 QString accountVerifier()
 {
     return store().value("account/verifier").toString();
@@ -254,6 +259,16 @@ QString theme()
 void setTheme(const QString &theme)
 {
     store().setValue("General/theme", theme);
+}
+
+QString style()
+{
+    return store().value("General/style").toString();
+}
+
+void setStyle(const QString &style)
+{
+    store().setValue("General/style", style);
 }
 
 QString protonPath()

@@ -1,4 +1,5 @@
 #include "gameruntime.h"
+#include "dialogs.h"
 #include "paths.h"
 #include "settings.h"
 #include <QCoreApplication>
@@ -347,7 +348,7 @@ bool installProton(QWidget *parent, QString *installedPath)
     if (cancelled) return false;
     if (metaErr != QNetworkReply::NoError) {
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not check for GE-Proton releases: %1").arg(metaErrStr));
         return false;
     }
@@ -364,7 +365,7 @@ bool installProton(QWidget *parent, QString *installedPath)
         if (sameOrNewer) {
             progress.close();
             if (installedPath) *installedPath = existing.path;
-            QMessageBox::information(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+            Dialogs::information(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
                 QCoreApplication::translate("GameRuntime", "The latest GE-Proton (%1) is already installed.").arg(existing.name));
             return false;
         }
@@ -401,7 +402,7 @@ bool installProton(QWidget *parent, QString *installedPath)
 
     if (tarballUrl.isEmpty() || shaUrl.isEmpty()) {
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not find a compatible GE-Proton package for this architecture."));
         return false;
     }
@@ -423,7 +424,7 @@ bool installProton(QWidget *parent, QString *installedPath)
     static const QRegularExpression sha512(QStringLiteral("^[0-9a-f]{128}$"));
     if (!sha512.match(expectedSha512).hasMatch()) {
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not get the checksum of %1. Please try again.").arg(tag));
         return false;
     }
@@ -435,7 +436,7 @@ bool installProton(QWidget *parent, QString *installedPath)
     QFile outFile(archivePath);
     if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not write to %1").arg(archivePath));
         return false;
     }
@@ -489,14 +490,14 @@ bool installProton(QWidget *parent, QString *installedPath)
     if (dlErr != QNetworkReply::NoError || receivedBytes == 0) {
         QFile::remove(archivePath);
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not download %1: %2").arg(displayName, dlErrStr));
         return false;
     }
     if (QString::fromLatin1(hasher.result().toHex()) != expectedSha512) {
         QFile::remove(archivePath);
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Downloaded %1 failed checksum verification. Please try again.").arg(displayName));
         return false;
     }
@@ -524,7 +525,7 @@ bool installProton(QWidget *parent, QString *installedPath)
         QDir(stagingDir).removeRecursively();
         progress.close();
         if (!cancelled) {
-            QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+            Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
                 QCoreApplication::translate("GameRuntime", "Could not extract %1.").arg(displayName));
         }
         return false;
@@ -541,7 +542,7 @@ bool installProton(QWidget *parent, QString *installedPath)
     if (extractedName.isEmpty()) {
         QDir(stagingDir).removeRecursively();
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "The downloaded archive did not contain a valid GE-Proton runtime."));
         return false;
     }
@@ -552,7 +553,7 @@ bool installProton(QWidget *parent, QString *installedPath)
     if (!QDir().rename(QDir(stagingDir).filePath(extractedName), finalDir)) {
         QDir(stagingDir).removeRecursively();
         progress.close();
-        QMessageBox::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
+        Dialogs::warning(parent, QCoreApplication::translate("GameRuntime", "Install GE-Proton"),
             QCoreApplication::translate("GameRuntime", "Could not move %1 into place.").arg(extractedName));
         return false;
     }

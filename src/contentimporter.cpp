@@ -12,10 +12,17 @@
 #include <QtEndian>
 #include <cmath>
 #include <cstring>
+#include <limits>
+#include <utility>
+#include <zlib.h>
 
 namespace {
 
 constexpr int RequestTimeoutMs = 60000;
+constexpr qint64 MaxMapDownload = 256LL * 1024 * 1024;
+constexpr qsizetype MaxUnpacked = 64 * 1024 * 1024;
+constexpr int InflateChunk = 64 * 1024;
+constexpr int HttpOk = 200;
 const char *BoneNames[] = {"Head", "Torso", "LArm", "RArm", "LUpLeg", "LLowLeg", "RUpLeg", "RLowLeg"};
 
 bool readBig32(const QByteArray &data, int at, quint32 *value)
@@ -59,12 +66,23 @@ QByteArray inflateZlib(const QByteArray &data)
     const auto *bytes = reinterpret_cast<const uchar *>(data.constData());
     if ((bytes[0] & 0x0f) != 0x08 || ((bytes[0] << 8) | bytes[1]) % 31 != 0) return data;
 
-    QByteArray wrapped;
-    wrapped.resize(4);
-    const quint32 hint = quint32(qMin<qsizetype>(data.size(), 0x7fffffff));
-    qToBigEndian<quint32>(hint, reinterpret_cast<uchar *>(wrapped.data()));
-    wrapped.append(data);
-    return qUncompress(wrapped);
+    if (data.size() > qsizetype(std::numeric_limits<uInt>::max())) return {};
+
+    z_stream stream{};
+    if (inflateInit(&stream) != Z_OK) return {};
+    stream.next_in = reinterpret_cast<Bytef *>(const_cast<char *>(data.constData()));
+    stream.avail_in = uInt(data.size());
+    QByteArray unpacked;
+    char chunk[InflateChunk];
+    int result = Z_OK;
+    while (result == Z_OK && unpacked.size() <= MaxUnpacked) {
+        stream.next_out = reinterpret_cast<Bytef *>(chunk);
+        stream.avail_out = InflateChunk;
+        result = inflate(&stream, Z_NO_FLUSH);
+        unpacked.append(chunk, InflateChunk - qsizetype(stream.avail_out));
+    }
+    inflateEnd(&stream);
+    return result == Z_STREAM_END && unpacked.size() <= MaxUnpacked ? unpacked : QByteArray();
 }
 
 QString displayName(const ImportRequest &request)
@@ -126,21 +144,44 @@ void ContentImporter::fetch()
         request.setRawHeader("Range", "bytes=" + QByteArray::number(m_request.offset) + "-" + QByteArray::number(end));
     }
 
+    m_data.clear();
+    m_enough = false;
+    m_tooBig = false;
+    m_limit = m_request.offset >= 0 && m_request.length > 0 ? m_request.offset + m_request.length : MaxMapDownload;
     m_reply = m_net->get(request);
     connect(m_reply, &QNetworkReply::downloadProgress, this, &ContentImporter::progress);
+    connect(m_reply, &QNetworkReply::readyRead, this, &ContentImporter::received);
     connect(m_reply, &QNetworkReply::finished, this, &ContentImporter::downloaded);
+}
+
+void ContentImporter::received()
+{
+    QNetworkReply *reply = m_reply;
+    if (!reply || m_enough || m_tooBig) return;
+    m_data += reply->read(m_limit + 1 - m_data.size());
+    if (m_data.size() <= m_limit) return;
+    m_data.truncate(m_limit);
+    const bool ranged = m_request.offset >= 0 && m_request.length > 0;
+    m_enough = ranged && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == HttpOk;
+    m_tooBig = !m_enough;
+    reply->abort();
 }
 
 void ContentImporter::downloaded()
 {
     if (m_finished || m_cancelled) return;
     QNetworkReply *reply = m_reply;
-    m_reply = nullptr;
     if (!reply) return;
+    received();
+    m_reply = nullptr;
     reply->deleteLater();
 
-    QByteArray data = reply->readAll();
-    if (reply->error() != QNetworkReply::NoError) {
+    QByteArray data = std::exchange(m_data, {});
+    if (m_tooBig) {
+        tryNext(tr("The download is bigger than expected."));
+        return;
+    }
+    if (!m_enough && reply->error() != QNetworkReply::NoError) {
         tryNext(reply->errorString());
         return;
     }

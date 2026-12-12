@@ -36,6 +36,7 @@ private:
     QLabel *m_account = nullptr;
     QPushButton *m_accountButton = nullptr;
     QComboBox *m_language = nullptr;
+    QComboBox *m_style = nullptr;
     QComboBox *m_theme = nullptr;
 #ifndef Q_OS_WIN
     QComboBox *m_proton = nullptr;

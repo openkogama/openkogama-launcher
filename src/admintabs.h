@@ -1,7 +1,7 @@
-#ifndef ADMINDIALOG_H
-#define ADMINDIALOG_H
+#ifndef ADMINTABS_H
+#define ADMINTABS_H
 
-#include <QDialog>
+#include <QObject>
 #include <QUrlQuery>
 #include <functional>
 
@@ -9,19 +9,21 @@ class QLabel;
 class QLineEdit;
 class QNetworkAccessManager;
 class QPushButton;
+class QTabWidget;
 class QTreeWidget;
+class QWidget;
 
-class AdminDialog : public QDialog
+class AdminTabs : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit AdminDialog(QWidget *parent = nullptr);
+    AdminTabs(QTabWidget *tabs, QLabel *status);
 
 private:
-    QWidget *playersPage();
-    QWidget *bansPage();
-    QWidget *adminsPage();
+    QWidget *playersPage(QWidget *parent);
+    QWidget *bansPage(QWidget *parent);
+    QWidget *adminsPage(QWidget *parent);
     void loadPlayers();
     void loadBans();
     void kick();
@@ -48,4 +50,4 @@ private:
     QLabel *m_status;
 };
 
-#endif // ADMINDIALOG_H
+#endif // ADMINTABS_H

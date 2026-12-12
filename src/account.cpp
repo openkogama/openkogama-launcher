@@ -168,6 +168,18 @@ Reply ticket(const QString &server)
     return reply;
 }
 
+QNetworkRequest request(const QString &path)
+{
+    QNetworkRequest authorized(QUrl(Settings::accountsUrl() + path));
+    authorized.setRawHeader("Authorization", "Bearer " + loadToken());
+    return authorized;
+}
+
+void expired()
+{
+    forget();
+}
+
 void signOut()
 {
     const QString session = token();

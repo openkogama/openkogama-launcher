@@ -17,7 +17,7 @@
     </message>
 </context>
 <context>
-    <name>AdminDialog</name>
+    <name>AdminTabs</name>
     <message>
         <source>1 hour</source>
         <translation>1 godzina</translation>
@@ -111,14 +111,6 @@
         <translation>Odbanuj</translation>
     </message>
     <message>
-        <source>IP address</source>
-        <translation>Adres IP</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>Dodaj</translation>
-    </message>
-    <message>
         <source>Players with these OpenKogama account names or IP addresses are admins. A name only counts for a player signed in with that account. Players on this computer always are.</source>
         <translation>Gracze z tymi nazwami kont OpenKogama albo adresami IP są adminami. Nazwa liczy się tylko u gracza zalogowanego na to konto. Gracze na tym komputerze są nimi zawsze.</translation>
     </message>
@@ -131,6 +123,10 @@
         <translation>Nazwa konta albo adres IP</translation>
     </message>
     <message>
+        <source>Add</source>
+        <translation>Dodaj</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
@@ -141,6 +137,10 @@
     <message>
         <source>Nickname and IP</source>
         <translation>Nick i IP</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>Adres IP</translation>
     </message>
     <message>
         <source>Could not kick this player.</source>
@@ -171,12 +171,40 @@
         <translation>Nie udało się zdjąć tego bana.</translation>
     </message>
     <message>
-        <source>Could not save the admins into server.json. Check it in File, Server settings.</source>
-        <translation>Nie udało się zapisać adminów w server.json. Sprawdź go w menu Plik, Ustawienia serwera.</translation>
+        <source>Could not save the admins into server.json. Check it under Advanced.</source>
+        <translation>Nie udało się zapisać adminów w server.json. Sprawdź go w zakładce Zaawansowane.</translation>
     </message>
 </context>
 <context>
     <name>ArchiveBrowser</name>
+    <message>
+        <source>Custom gun</source>
+        <translation>Custom gun</translation>
+    </message>
+    <message>
+        <source>Melee weapon</source>
+        <translation>Broń biała</translation>
+    </message>
+    <message>
+        <source>Costume</source>
+        <translation>Kostium</translation>
+    </message>
+    <message>
+        <source>Door</source>
+        <translation>Drzwi</translation>
+    </message>
+    <message>
+        <source>Hovercraft</source>
+        <translation>Poduszkowiec</translation>
+    </message>
+    <message>
+        <source>Jetpack</source>
+        <translation>Jetpack</translation>
+    </message>
+    <message>
+        <source>Fuel</source>
+        <translation>Paliwo</translation>
+    </message>
     <message>
         <source>Search archived maps...</source>
         <translation>Szukaj w archiwum map...</translation>
@@ -190,8 +218,40 @@
         <translation>Szukaj w archiwum modeli...</translation>
     </message>
     <message>
+        <source>Search archived items...</source>
+        <translation>Szukaj w archiwum przedmiotów...</translation>
+    </message>
+    <message>
         <source>All regions</source>
         <translation>Wszystkie regiony</translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation>Wszystkie kategorie</translation>
+    </message>
+    <message>
+        <source>Custom guns</source>
+        <translation>Custom guny</translation>
+    </message>
+    <message>
+        <source>Melee weapons</source>
+        <translation>Bronie białe</translation>
+    </message>
+    <message>
+        <source>Costumes</source>
+        <translation>Kostiumy</translation>
+    </message>
+    <message>
+        <source>Doors</source>
+        <translation>Drzwi</translation>
+    </message>
+    <message>
+        <source>Hovercrafts</source>
+        <translation>Poduszkowce</translation>
+    </message>
+    <message>
+        <source>Jetpacks</source>
+        <translation>Jetpacki</translation>
     </message>
     <message>
         <source>All types</source>
@@ -238,6 +298,10 @@
         <translation>Modele z archiwum</translation>
     </message>
     <message>
+        <source>Archived items</source>
+        <translation>Przedmioty z archiwum</translation>
+    </message>
+    <message>
         <source>Loading maps archive...</source>
         <translation>Wczytywanie archiwum map...</translation>
     </message>
@@ -248,6 +312,10 @@
     <message>
         <source>Loading models archive...</source>
         <translation>Wczytywanie archiwum modeli...</translation>
+    </message>
+    <message>
+        <source>Loading items archive...</source>
+        <translation>Wczytywanie archiwum przedmiotów...</translation>
     </message>
     <message>
         <source>Could not load the archive. Press F5 to try again.</source>
@@ -266,12 +334,20 @@
         <translation>Awatar %1</translation>
     </message>
     <message>
+        <source>Item %1</source>
+        <translation>Przedmiot %1</translation>
+    </message>
+    <message>
         <source>No archived maps match your search.</source>
         <translation>Żadna mapa z archiwum nie pasuje do wyszukiwania.</translation>
     </message>
     <message>
         <source>No archived avatars match your search.</source>
         <translation>Żaden awatar z archiwum nie pasuje do wyszukiwania.</translation>
+    </message>
+    <message>
+        <source>No archived items match your search.</source>
+        <translation>Żaden przedmiot z archiwum nie pasuje do wyszukiwania.</translation>
     </message>
     <message>
         <source>No archived models match your search.</source>
@@ -314,6 +390,10 @@
         <translation>Nie wybrano modelu</translation>
     </message>
     <message>
+        <source>No item selected</source>
+        <translation>Nie wybrano przedmiotu</translation>
+    </message>
+    <message>
         <source>Add to my worlds</source>
         <translation>Dodaj do moich światów</translation>
     </message>
@@ -347,6 +427,14 @@
             <numerusform>Dodaj %n awatar</numerusform>
             <numerusform>Dodaj %n awatary</numerusform>
             <numerusform>Dodaj %n awatarów</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Add %n item(s)</source>
+        <translation>
+            <numerusform>Dodaj %n przedmiot</numerusform>
+            <numerusform>Dodaj %n przedmioty</numerusform>
+            <numerusform>Dodaj %n przedmiotów</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -388,6 +476,41 @@
     <message>
         <source>Could not fetch map details: %1</source>
         <translation>Nie udało się pobrać szczegółów mapy: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePage</name>
+    <message>
+        <source>Maps</source>
+        <translation>Mapy</translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa maps</source>
+        <translation>Przeglądaj i pobieraj mapy KoGaMy z archiwum</translation>
+    </message>
+    <message>
+        <source>Avatars</source>
+        <translation>Awatary</translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa avatars</source>
+        <translation>Przeglądaj i pobieraj awatary KoGaMy z archiwum</translation>
+    </message>
+    <message>
+        <source>Models</source>
+        <translation>Modele</translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa models</source>
+        <translation>Przeglądaj i pobieraj modele KoGaMy z archiwum</translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation>Przedmioty</translation>
+    </message>
+    <message>
+        <source>Browse and download archived KoGaMa items</source>
+        <translation>Przeglądaj i pobieraj przedmioty KoGaMy z archiwum</translation>
     </message>
 </context>
 <context>
@@ -631,6 +754,10 @@
         <translation>Nie udało się pobrać %1. %2</translation>
     </message>
     <message>
+        <source>The download is bigger than expected.</source>
+        <translation>Pobierany plik jest większy, niż powinien.</translation>
+    </message>
+    <message>
         <source>The download was redirected outside the archive.</source>
         <translation>Pobieranie zostało przekierowane poza archiwum.</translation>
     </message>
@@ -794,6 +921,220 @@
     <message>
         <source>Cancelled</source>
         <translation>Anulowano</translation>
+    </message>
+</context>
+<context>
+    <name>EventEntryDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation>Wybierz...</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Wyślij</translation>
+    </message>
+    <message>
+        <source>Send your map to %1</source>
+        <translation>Wyślij mapę na %1</translation>
+    </message>
+    <message>
+        <source>A few words about the map</source>
+        <translation>Kilka słów o mapie</translation>
+    </message>
+    <message>
+        <source>OpenKogama names of your teammates, if any</source>
+        <translation>Nazwy kont OpenKogama osób z drużyny, jeśli są</translation>
+    </message>
+    <message>
+        <source>For example OpenKogama 2018, Regama or KoGaMap</source>
+        <translation>Na przykład OpenKogama 2018, Regama albo KoGaMap</translation>
+    </message>
+    <message>
+        <source>For example 1-8</source>
+        <translation>Na przykład 1-8</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Brak</translation>
+    </message>
+    <message>
+        <source>The zip goes as it is, so put all the worlds, plugins, scripts and pictures in it.</source>
+        <translation>Zip zostanie wysłany tak, jak jest, więc umieść w nim wszystkie światy, pluginy, skrypty i obrazki.</translation>
+    </message>
+    <message>
+        <source>Map:</source>
+        <translation>Mapa:</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nazwa:</translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation>Opis:</translation>
+    </message>
+    <message>
+        <source>Team:</source>
+        <translation>Drużyna:</translation>
+    </message>
+    <message>
+        <source>Built on:</source>
+        <translation>Zbudowana na:</translation>
+    </message>
+    <message>
+        <source>Players:</source>
+        <translation>Liczba graczy:</translation>
+    </message>
+    <message>
+        <source>Picture:</source>
+        <translation>Obrazek:</translation>
+    </message>
+    <message>
+        <source>Plugins and scripts:</source>
+        <translation>Pluginy i skrypty:</translation>
+    </message>
+    <message>
+        <source>Sending again replaces your entry until the contest ends. Send only your own work, following the rules and the terms of use.</source>
+        <translation>Do końca konkursu możesz wysłać mapę jeszcze raz, nowa zastąpi poprzednią. Wysyłaj tylko własną pracę, zgodną z zasadami i warunkami korzystania.</translation>
+    </message>
+    <message>
+        <source>Map file...</source>
+        <translation>Plik mapy...</translation>
+    </message>
+    <message>
+        <source>Zip with several worlds or plugins...</source>
+        <translation>Zip z kilkoma światami lub pluginami...</translation>
+    </message>
+    <message>
+        <source>Choose your zip</source>
+        <translation>Wybierz zip</translation>
+    </message>
+    <message>
+        <source>Choose your map</source>
+        <translation>Wybierz mapę</translation>
+    </message>
+    <message>
+        <source>The world&apos;s picture</source>
+        <translation>Obrazek świata</translation>
+    </message>
+    <message>
+        <source>Choose a picture</source>
+        <translation>Wybierz obrazek</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)</source>
+        <translation>Obrazki (*.png *.jpg *.jpeg *.bmp *.webp);;Wszystkie pliki (*)</translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation>Nie udało się otworzyć tego obrazka.</translation>
+    </message>
+    <message>
+        <source>Choose plugins and scripts</source>
+        <translation>Wybierz pluginy i skrypty</translation>
+    </message>
+    <message>
+        <source>Zip archives (*.zip)</source>
+        <translation>Archiwa zip (*.zip)</translation>
+    </message>
+    <message>
+        <source>Maps (*.kgmap *.kgm);;All files (*)</source>
+        <translation>Mapy (*.kgmap *.kgm);;Wszystkie pliki (*)</translation>
+    </message>
+    <message>
+        <source>The contest no longer takes entries.</source>
+        <translation>Konkurs nie przyjmuje już zgłoszeń.</translation>
+    </message>
+    <message>
+        <source>Sign in to your OpenKogama account first.</source>
+        <translation>Najpierw zaloguj się na konto OpenKogama.</translation>
+    </message>
+    <message>
+        <source>Give your map a name.</source>
+        <translation>Nadaj mapie nazwę.</translation>
+    </message>
+    <message>
+        <source>Choose one of your worlds or a map file.</source>
+        <translation>Wybierz jeden ze swoich światów albo plik mapy.</translation>
+    </message>
+    <message>
+        <source>Could not read this map, or it is bigger than 50 MB.</source>
+        <translation>Nie udało się odczytać tej mapy albo ma więcej niż 50 MB.</translation>
+    </message>
+    <message>
+        <source>Could not read this zip, or it is bigger than 100 MB.</source>
+        <translation>Nie udało się odczytać tego zipa albo ma więcej niż 100 MB.</translation>
+    </message>
+    <message>
+        <source>This file is not a zip archive.</source>
+        <translation>Ten plik nie jest archiwum zip.</translation>
+    </message>
+    <message>
+        <source>Could not export this world.</source>
+        <translation>Nie udało się wyeksportować tego świata.</translation>
+    </message>
+    <message>
+        <source>This world is bigger than 50 MB.</source>
+        <translation>Ten świat ma więcej niż 50 MB.</translation>
+    </message>
+    <message>
+        <source>Plugins and scripts go in one zip file of up to 50 MB.</source>
+        <translation>Pluginy i skrypty muszą być w jednym pliku zip, do 50 MB.</translation>
+    </message>
+    <message>
+        <source>Your map is in. You can send it again until %1 to replace it.</source>
+        <translation>Mapa wysłana. Do %1 możesz wysłać ją jeszcze raz, nowa zastąpi poprzednią.</translation>
+    </message>
+    <message>
+        <source>Your map is in.</source>
+        <translation>Mapa wysłana.</translation>
+    </message>
+    <message>
+        <source>Your sign-in has expired. Sign in again and send the map once more.</source>
+        <translation>Logowanie wygasło. Zaloguj się ponownie i wyślij mapę jeszcze raz.</translation>
+    </message>
+</context>
+<context>
+    <name>EventPage</name>
+    <message>
+        <source>Entries closed %1</source>
+        <translation>Zgłoszenia zamknięte %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) left, entries close %1</source>
+        <translation>
+            <numerusform>Został %n dzień, zgłoszenia do %1</numerusform>
+            <numerusform>Zostały %n dni, zgłoszenia do %1</numerusform>
+            <numerusform>Zostało %n dni, zgłoszenia do %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Less than a day left, entries close %1</source>
+        <translation>Został niecały dzień, zgłoszenia do %1</translation>
+    </message>
+    <message>
+        <source>Sign in to send a map</source>
+        <translation>Zaloguj się, żeby wysłać mapę</translation>
+    </message>
+    <message>
+        <source>Sending a map needs an OpenKogama account, so we know whose map it is.
+
+Sign in or create a free account in your browser, then press Send your map again.</source>
+        <translation>Do wysłania mapy potrzebne jest konto OpenKogama, żebyśmy wiedzieli, czyja to mapa.
+
+Zaloguj się albo załóż darmowe konto w przeglądarce, a potem znowu naciśnij Wyślij mapę.</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Zaloguj się</translation>
+    </message>
+    <message>
+        <source>Send your map...</source>
+        <translation>Wyślij mapę...</translation>
+    </message>
+    <message>
+        <source>Open the thread</source>
+        <translation>Otwórz wątek</translation>
     </message>
 </context>
 <context>
@@ -1158,8 +1499,8 @@ Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <source>OpenKogama Launcher</source>
-        <translation>OpenKogama Launcher</translation>
+        <source>OpenKogama</source>
+        <translation>OpenKogama</translation>
     </message>
     <message>
         <source>Game version</source>
@@ -1310,16 +1651,20 @@ Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
         <translation>Se&amp;rwery</translation>
     </message>
     <message>
+        <source>&amp;Archive</source>
+        <translation>&amp;Archiwum</translation>
+    </message>
+    <message>
+        <source>&amp;Event</source>
+        <translation>Wy&amp;darzenie</translation>
+    </message>
+    <message>
         <source>Host a server that stays online...</source>
         <translation>Uruchom serwer, który działa cały czas...</translation>
     </message>
     <message>
-        <source>Server settings...</source>
-        <translation>Ustawienia serwera...</translation>
-    </message>
-    <message>
-        <source>Admin...</source>
-        <translation>Administracja...</translation>
+        <source>OpenKogama %1</source>
+        <translation>OpenKogama %1</translation>
     </message>
     <message numerus="yes">
         <source>Search %n version(s)...</source>
@@ -1460,10 +1805,6 @@ Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
         <translation>Dołączyć do %1?</translation>
     </message>
     <message>
-        <source>Downloads (%1)</source>
-        <translation>Pobrane (%1)</translation>
-    </message>
-    <message>
         <source>Download matching client</source>
         <translation>Pobierz pasującego klienta</translation>
     </message>
@@ -1584,12 +1925,12 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Polityka prywatności</translation>
     </message>
     <message>
-        <source>OpenKogama Launcher %1</source>
-        <translation>OpenKogama Launcher %1</translation>
-    </message>
-    <message>
         <source>&amp;Plugins</source>
         <translation>Plu&amp;giny</translation>
+    </message>
+    <message>
+        <source>Server...</source>
+        <translation>Serwer...</translation>
     </message>
     <message>
         <source>Import</source>
@@ -1771,6 +2112,173 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>Leave out %1, the launcher picks the ports and address of this server itself.</source>
         <translation>Usuń %1, launcher sam wybiera porty i adres tego serwera.</translation>
+    </message>
+    <message>
+        <source>Could not save %1</source>
+        <translation>Nie udało się zapisać %1</translation>
+    </message>
+</context>
+<context>
+    <name>ServerDialog</name>
+    <message>
+        <source>Server</source>
+        <translation>Serwer</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Ogólne</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Zaawansowane</translation>
+    </message>
+    <message>
+        <source>OpenKogama</source>
+        <translation>OpenKogama</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nazwa:</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation>Wybierz...</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Picture:</source>
+        <translation>Obrazek:</translation>
+    </message>
+    <message>
+        <source>Show it to everyone under Public on the Servers tab</source>
+        <translation>Pokazuj go wszystkim w Publicznych na zakładce Serwery</translation>
+    </message>
+    <message>
+        <source>Public list:</source>
+        <translation>Lista publiczna:</translation>
+    </message>
+    <message>
+        <source>Everyone, accounts keep their name</source>
+        <translation>Każdy, konta zachowują swoją nazwę</translation>
+    </message>
+    <message>
+        <source>Only players with an OpenKogama account</source>
+        <translation>Tylko gracze z kontem OpenKogama</translation>
+    </message>
+    <message>
+        <source>Everyone, without accounts</source>
+        <translation>Każdy, bez kont</translation>
+    </message>
+    <message>
+        <source>Who can join:</source>
+        <translation>Kto może dołączyć:</translation>
+    </message>
+    <message>
+        <source>Play mode</source>
+        <translation>Tryb gry</translation>
+    </message>
+    <message>
+        <source>Build mode, everyone builds together</source>
+        <translation>Tryb budowania, wszyscy budują razem</translation>
+    </message>
+    <message>
+        <source>Players start in:</source>
+        <translation>Gracze zaczynają w:</translation>
+    </message>
+    <message>
+        <source>Keep what players change in play mode</source>
+        <translation>Zachowuj to, co gracze zmienią w trybie gry</translation>
+    </message>
+    <message>
+        <source>Let all game versions play in one world</source>
+        <translation>Wszystkie wersje gry w jednym świecie</translation>
+    </message>
+    <message>
+        <source>World:</source>
+        <translation>Świat:</translation>
+    </message>
+    <message>
+        <source>One rule per line, for example: No griefing</source>
+        <translation>Jedna zasada w linii, np.: Nie niszcz cudzych budowli</translation>
+    </message>
+    <message>
+        <source>Rules:</source>
+        <translation>Zasady:</translation>
+    </message>
+    <message>
+        <source>Saving restarts the server on this computer.</source>
+        <translation>Zapisanie uruchamia ponownie serwer na tym komputerze.</translation>
+    </message>
+    <message>
+        <source>Remove text that crashes the game</source>
+        <translation>Usuwaj tekst, który wywala grę</translation>
+    </message>
+    <message>
+        <source>Limit chat, building and vehicle spam</source>
+        <translation>Ograniczaj spam na czacie, w budowaniu i pojazdach</translation>
+    </message>
+    <message>
+        <source>Stop players from writing as someone else</source>
+        <translation>Nie pozwalaj pisać jako ktoś inny</translation>
+    </message>
+    <message>
+        <source>Allow editor actions only in build mode</source>
+        <translation>Działania edytora tylko w trybie budowania</translation>
+    </message>
+    <message>
+        <source>Mouse and graphics settings</source>
+        <translation>Ustawienia myszy i grafiki</translation>
+    </message>
+    <message>
+        <source>The avatar they use</source>
+        <translation>Awatar, którego używają</translation>
+    </message>
+    <message>
+        <source>Models from their inventory</source>
+        <translation>Modele z ich ekwipunku</translation>
+    </message>
+    <message>
+        <source>Protection:</source>
+        <translation>Ochrona:</translation>
+    </message>
+    <message>
+        <source>From each player&apos;s launcher:</source>
+        <translation>Z launchera każdego gracza:</translation>
+    </message>
+    <message>
+        <source>Edit server.json...</source>
+        <translation>Edytuj server.json...</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Otwórz folder</translation>
+    </message>
+    <message>
+        <source>File:</source>
+        <translation>Plik:</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>Brak obrazka</translation>
+    </message>
+    <message>
+        <source>Server picture</source>
+        <translation>Obrazek serwera</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>Obrazy (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation>Nie udało się otworzyć tego obrazka.</translation>
+    </message>
+    <message>
+        <source>Could not save the picture.</source>
+        <translation>Nie udało się zapisać obrazka.</translation>
     </message>
     <message>
         <source>Could not save %1</source>
@@ -1995,6 +2503,22 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Język:</translation>
     </message>
     <message>
+        <source>Retro</source>
+        <translation>Retro</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Klasyczny</translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation>Zwykły</translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation>Styl:</translation>
+    </message>
+    <message>
         <source>Light</source>
         <translation>Jasny</translation>
     </message>
@@ -2041,14 +2565,6 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>System Wine</source>
         <translation>Wine z systemu</translation>
-    </message>
-    <message>
-        <source>Language</source>
-        <translation>Język</translation>
-    </message>
-    <message>
-        <source>The new language shows after the launcher restarts.</source>
-        <translation>Nowy język pojawi się po ponownym uruchomieniu launchera.</translation>
     </message>
 </context>
 <context>
@@ -2152,10 +2668,6 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Aktualizacja</translation>
     </message>
     <message>
-        <source>OpenKogama Launcher %1 is ready. Restart now to update?</source>
-        <translation>OpenKogama Launcher %1 jest gotowy. Uruchomić ponownie, żeby zaktualizować?</translation>
-    </message>
-    <message>
         <source>Downloading %1... %2%</source>
         <translation>Pobieranie %1... %2%</translation>
     </message>
@@ -2170,6 +2682,10 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>Could not check for updates: %1</source>
         <translation>Nie udało się sprawdzić aktualizacji: %1</translation>
+    </message>
+    <message>
+        <source>OpenKogama %1 is ready. Restart now to update?</source>
+        <translation>OpenKogama %1 jest gotowa. Uruchomić ponownie, żeby zaktualizować?</translation>
     </message>
 </context>
 <context>
@@ -2380,52 +2896,16 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Usuń...</translation>
     </message>
     <message>
+        <source>Set picture...</source>
+        <translation>Ustaw obrazek...</translation>
+    </message>
+    <message>
         <source>Switch to 2D</source>
         <translation>Zmień na 2D</translation>
     </message>
     <message>
         <source>Switch to 3D</source>
         <translation>Zmień na 3D</translation>
-    </message>
-    <message>
-        <source>Archive</source>
-        <translation>Archiwum</translation>
-    </message>
-    <message>
-        <source>My worlds</source>
-        <translation>Moje światy</translation>
-    </message>
-    <message>
-        <source>Worlds saved on your computer</source>
-        <translation>Światy zapisane na twoim komputerze</translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa maps</source>
-        <translation>Przeglądaj i pobieraj mapy KoGaMy z archiwum</translation>
-    </message>
-    <message>
-        <source>My avatars</source>
-        <translation>Moje awatary</translation>
-    </message>
-    <message>
-        <source>Avatars saved on your computer</source>
-        <translation>Awatary zapisane na twoim komputerze</translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa avatars</source>
-        <translation>Przeglądaj i pobieraj awatary KoGaMy z archiwum</translation>
-    </message>
-    <message>
-        <source>My inventory</source>
-        <translation>Mój ekwipunek</translation>
-    </message>
-    <message>
-        <source>Models saved on your computer</source>
-        <translation>Modele zapisane na twoim komputerze</translation>
-    </message>
-    <message>
-        <source>Browse and download archived KoGaMa models</source>
-        <translation>Przeglądaj i pobieraj modele KoGaMy z archiwum</translation>
     </message>
     <message>
         <source>Scale...</source>
@@ -2554,6 +3034,18 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
             <numerusform>Nie udało się zaimportować tych map: %1</numerusform>
             <numerusform>Nie udało się zaimportować tych map: %1</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Set picture</source>
+        <translation>Ustaw obrazek</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)</source>
+        <translation>Obrazki (*.png *.jpg *.jpeg *.bmp *.webp);;Wszystkie pliki (*)</translation>
+    </message>
+    <message>
+        <source>Could not open this picture.</source>
+        <translation>Nie udało się otworzyć tego obrazka.</translation>
     </message>
     <message>
         <source>Export worlds</source>

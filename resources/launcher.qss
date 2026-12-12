@@ -93,6 +93,7 @@ QDialogButtonBox QPushButton { min-width: 58px; }
 QDialogButtonBox QPushButton[primary="true"] { padding-left: 14px; padding-right: 14px; }
 
 QToolButton#addVersionButton { padding: 0; min-width: 26px; max-width: 26px; min-height: 26px; max-height: 26px; qproperty-icon: url(@plus@); qproperty-iconSize: 12px 12px; }
+QPushButton#downloadsButton { padding: 0 5px; qproperty-icon: url(@download@); qproperty-iconSize: 12px 12px; }
 QToolButton#moreWorldButton, QToolButton#moreAvatarButton,
 QToolButton#moreVersionButton, QToolButton#moreServerButton, QToolButton#moreItemButton { padding: 0; min-width: 26px; max-width: 26px; min-height: 26px; max-height: 26px; }
 
@@ -120,12 +121,16 @@ QCheckBox::indicator:checked, QTreeView::indicator:checked { background: #3a7a80
 
 QProgressBar { background: @field@; border: 1px solid @border@; border-radius: 4px; text-align: center; color: @text@; }
 QProgressBar::chunk { background: #3a7a80; border-radius: 3px; }
-QFrame#shareBar { background: @alternate@; border: 1px solid @border@; border-left: 3px solid #3a7a80; border-radius: 6px; }
+QFrame#shareBar { background: #3a7a80; border: none; border-radius: 6px; padding: 3px 0; }
+QFrame#shareBar QLabel { color: #ffffff; background: transparent; }
+QFrame#shareBar QPushButton { background: #2c5e63; border: 1px solid #2c5e63; padding: 0; min-width: 26px; max-width: 26px; min-height: 26px; max-height: 26px; qproperty-iconSize: 12px 12px; }
+QFrame#shareBar QPushButton:hover { background: #438a90; border-color: #438a90; }
+QFrame#shareBar QPushButton:pressed { background: #24494d; border-color: #24494d; }
 QFrame#downloadsPopup { background: @field@; border: 1px solid @border@; }
 QFrame#downloadsLine { background: @separator@; border: none; }
 QWidget#downloadsList { background: @field@; }
 QFrame#downloadRow { background: transparent; border: none; border-bottom: 1px solid @separator@; }
 QProgressBar#downloadProgress { border: none; border-radius: 2px; background: @button@; }
 QProgressBar#downloadProgress::chunk { border-radius: 2px; }
-QPushButton#downloadsButton[active="true"] { border-color: #3a7a80; color: @text@; font-weight: bold; }
-QLabel#serverConfigError { color: #e05d5d; }
+QPushButton#downloadsButton[active="true"] { border-color: #3a7a80; color: @text@; font-weight: bold; padding: 0 8px; }
+QLabel#serverConfigError, QLabel#serverStatus { color: #e05d5d; }

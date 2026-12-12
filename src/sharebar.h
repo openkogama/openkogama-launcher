@@ -27,7 +27,11 @@ signals:
     void settingsRequested();
     void listed(const QString &address, const QString &title);
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
+    void retranslate();
     void start();
     void newCode();
     void leaveList();

@@ -1,9 +1,10 @@
-#include "admindialog.h"
+#include "admintabs.h"
 #include "paths.h"
 #include "serverconfigdialog.h"
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -31,9 +32,9 @@ constexpr int PeerRole = Qt::UserRole;
 constexpr int AdminRole = Qt::UserRole + 1;
 constexpr int KeysRole = Qt::UserRole;
 const QList<QPair<const char *, int>> Durations = {
-    {QT_TRANSLATE_NOOP("AdminDialog", "1 hour"), 1}, {QT_TRANSLATE_NOOP("AdminDialog", "1 day"), 24},
-    {QT_TRANSLATE_NOOP("AdminDialog", "1 week"), 24 * 7}, {QT_TRANSLATE_NOOP("AdminDialog", "30 days"), 24 * 30},
-    {QT_TRANSLATE_NOOP("AdminDialog", "Forever"), 24 * 365 * 10}};
+    {QT_TRANSLATE_NOOP("AdminTabs", "1 hour"), 1}, {QT_TRANSLATE_NOOP("AdminTabs", "1 day"), 24},
+    {QT_TRANSLATE_NOOP("AdminTabs", "1 week"), 24 * 7}, {QT_TRANSLATE_NOOP("AdminTabs", "30 days"), 24 * 30},
+    {QT_TRANSLATE_NOOP("AdminTabs", "Forever"), 24 * 365 * 10}};
 
 QTreeWidget *table(const QStringList &columns, QWidget *parent)
 {
@@ -52,16 +53,16 @@ QTreeWidget *table(const QStringList &columns, QWidget *parent)
 QString place(const QJsonObject &player)
 {
     const QString mode = player.value("mode").toString();
-    if (mode == "avatar") return QCoreApplication::translate("AdminDialog", "Avatar editor");
+    if (mode == "avatar") return QCoreApplication::translate("AdminTabs", "Avatar editor");
     const QString world = player.value("world").toString();
-    const QString name = world.isEmpty() ? QCoreApplication::translate("AdminDialog", "World") : world;
-    return mode == "build" ? QCoreApplication::translate("AdminDialog", "%1 (build)").arg(name) : name;
+    const QString name = world.isEmpty() ? QCoreApplication::translate("AdminTabs", "World") : world;
+    return mode == "build" ? QCoreApplication::translate("AdminTabs", "%1 (build)").arg(name) : name;
 }
 
 QString joined(const QJsonObject &player)
 {
-    if (player.value("code").toBool()) return QCoreApplication::translate("AdminDialog", "With a code");
-    return player.value("admin").toBool() ? QCoreApplication::translate("AdminDialog", "Admin") : QCoreApplication::translate("AdminDialog", "Directly");
+    if (player.value("code").toBool()) return QCoreApplication::translate("AdminTabs", "With a code");
+    return player.value("admin").toBool() ? QCoreApplication::translate("AdminTabs", "Admin") : QCoreApplication::translate("AdminTabs", "Directly");
 }
 
 QString until(const QString &iso)
@@ -70,46 +71,33 @@ QString until(const QString &iso)
     if (!end.isValid()) end = QDateTime::fromString(iso, Qt::ISODate);
     end = end.toLocalTime();
     if (!end.isValid()) return iso;
-    if (end > QDateTime::currentDateTime().addYears(ForeverYears)) return QCoreApplication::translate("AdminDialog", "Forever");
+    if (end > QDateTime::currentDateTime().addYears(ForeverYears)) return QCoreApplication::translate("AdminTabs", "Forever");
     return end.toString("yyyy-MM-dd HH:mm");
 }
 }
 
-AdminDialog::AdminDialog(QWidget *parent)
-    : QDialog(parent), m_net(new QNetworkAccessManager(this)), m_status(new QLabel(this))
+AdminTabs::AdminTabs(QTabWidget *tabs, QLabel *status)
+    : QObject(tabs), m_net(new QNetworkAccessManager(this)), m_status(status)
 {
-    setWindowTitle(tr("Admin"));
-    resize(560, 380);
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(12, 12, 12, 12);
-    layout->setSpacing(10);
-    auto *tabs = new QTabWidget(this);
-    tabs->addTab(playersPage(), tr("Players"));
-    tabs->addTab(bansPage(), tr("Bans"));
-    tabs->addTab(adminsPage(), tr("Admins"));
-    layout->addWidget(tabs, 1);
-    m_status->setObjectName("adminStatus");
-    m_status->setWordWrap(true);
-    m_status->hide();
-    layout->addWidget(m_status);
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    layout->addWidget(buttons);
+    tabs->addTab(playersPage(tabs), tr("Players"));
+    QWidget *bans = bansPage(tabs);
+    tabs->addTab(bans, tr("Bans"));
+    tabs->addTab(adminsPage(tabs), tr("Admins"));
 
-    connect(tabs, &QTabWidget::currentChanged, this, [this](int index) {
-        if (index == 1) loadBans();
+    connect(tabs, &QTabWidget::currentChanged, this, [this, tabs, bans](int index) {
+        if (tabs->widget(index) == bans) loadBans();
     });
     auto *timer = new QTimer(this);
-    connect(timer, &QTimer::timeout, this, &AdminDialog::loadPlayers);
+    connect(timer, &QTimer::timeout, this, &AdminTabs::loadPlayers);
     timer->start(RefreshMs);
     loadPlayers();
     loadBans();
     updateButtons();
 }
 
-QWidget *AdminDialog::playersPage()
+QWidget *AdminTabs::playersPage(QWidget *parent)
 {
-    auto *page = new QWidget(this);
+    auto *page = new QWidget(parent);
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 8, 0, 0);
     m_players = table({tr("Player"), tr("Version"), tr("World"), tr("Joined")}, page);
@@ -121,15 +109,15 @@ QWidget *AdminDialog::playersPage()
     row->addWidget(m_ban);
     row->addStretch();
     layout->addLayout(row);
-    connect(m_players, &QTreeWidget::itemSelectionChanged, this, &AdminDialog::updateButtons);
-    connect(m_kick, &QPushButton::clicked, this, &AdminDialog::kick);
-    connect(m_ban, &QPushButton::clicked, this, &AdminDialog::ban);
+    connect(m_players, &QTreeWidget::itemSelectionChanged, this, &AdminTabs::updateButtons);
+    connect(m_kick, &QPushButton::clicked, this, &AdminTabs::kick);
+    connect(m_ban, &QPushButton::clicked, this, &AdminTabs::ban);
     return page;
 }
 
-QWidget *AdminDialog::bansPage()
+QWidget *AdminTabs::bansPage(QWidget *parent)
 {
-    auto *page = new QWidget(this);
+    auto *page = new QWidget(parent);
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 8, 0, 0);
     m_bans = table({tr("Player"), tr("Reason"), tr("Until"), tr("Ban on")}, page);
@@ -139,14 +127,14 @@ QWidget *AdminDialog::bansPage()
     row->addWidget(m_unban);
     row->addStretch();
     layout->addLayout(row);
-    connect(m_bans, &QTreeWidget::itemSelectionChanged, this, &AdminDialog::updateButtons);
-    connect(m_unban, &QPushButton::clicked, this, &AdminDialog::unban);
+    connect(m_bans, &QTreeWidget::itemSelectionChanged, this, &AdminTabs::updateButtons);
+    connect(m_unban, &QPushButton::clicked, this, &AdminTabs::unban);
     return page;
 }
 
-QWidget *AdminDialog::adminsPage()
+QWidget *AdminTabs::adminsPage(QWidget *parent)
 {
-    auto *page = new QWidget(this);
+    auto *page = new QWidget(parent);
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 8, 0, 0);
     auto *hint = new QLabel(tr("Players with these OpenKogama account names or IP addresses are admins. A name only counts for a player signed in with that account. Players on this computer always are."), page);
@@ -164,15 +152,15 @@ QWidget *AdminDialog::adminsPage()
     row->addWidget(m_add);
     row->addWidget(m_remove);
     layout->addLayout(row);
-    connect(m_admins, &QTreeWidget::itemSelectionChanged, this, &AdminDialog::updateButtons);
-    connect(m_address, &QLineEdit::textChanged, this, &AdminDialog::updateButtons);
-    connect(m_address, &QLineEdit::returnPressed, this, &AdminDialog::addAdmin);
-    connect(m_add, &QPushButton::clicked, this, &AdminDialog::addAdmin);
-    connect(m_remove, &QPushButton::clicked, this, &AdminDialog::removeAdmin);
+    connect(m_admins, &QTreeWidget::itemSelectionChanged, this, &AdminTabs::updateButtons);
+    connect(m_address, &QLineEdit::textChanged, this, &AdminTabs::updateButtons);
+    connect(m_address, &QLineEdit::returnPressed, this, &AdminTabs::addAdmin);
+    connect(m_add, &QPushButton::clicked, this, &AdminTabs::addAdmin);
+    connect(m_remove, &QPushButton::clicked, this, &AdminTabs::removeAdmin);
     return page;
 }
 
-void AdminDialog::loadPlayers()
+void AdminTabs::loadPlayers()
 {
     QNetworkRequest request(QUrl(LocalServerUrl + "/api/admin/players"));
     request.setTransferTimeout(RequestTimeout);
@@ -200,7 +188,7 @@ void AdminDialog::loadPlayers()
     });
 }
 
-void AdminDialog::loadBans()
+void AdminTabs::loadBans()
 {
     QNetworkRequest request(QUrl(LocalServerUrl + "/api/admin/bans"));
     request.setTransferTimeout(RequestTimeout);
@@ -220,7 +208,7 @@ void AdminDialog::loadBans()
     });
 }
 
-void AdminDialog::kick()
+void AdminTabs::kick()
 {
     QTreeWidgetItem *item = m_players->currentItem();
     if (!item) return;
@@ -232,13 +220,13 @@ void AdminDialog::kick()
     });
 }
 
-void AdminDialog::ban()
+void AdminTabs::ban()
 {
     QTreeWidgetItem *item = m_players->currentItem();
     if (!item) return;
     const int peer = item->data(0, PeerRole).toInt();
 
-    QDialog dialog(this);
+    QDialog dialog(m_players->window());
     dialog.setWindowTitle(tr("Ban %1").arg(item->text(0)));
     dialog.setMinimumWidth(380);
     auto *duration = new QComboBox(&dialog);
@@ -277,7 +265,7 @@ void AdminDialog::ban()
     });
 }
 
-void AdminDialog::unban()
+void AdminTabs::unban()
 {
     QTreeWidgetItem *item = m_bans->currentItem();
     if (!item) return;
@@ -290,7 +278,7 @@ void AdminDialog::unban()
     });
 }
 
-void AdminDialog::addAdmin()
+void AdminTabs::addAdmin()
 {
     const QString entry = m_address->text().trimmed();
     if (entry.isEmpty()) return;
@@ -304,7 +292,7 @@ void AdminDialog::addAdmin()
     m_address->clear();
 }
 
-void AdminDialog::removeAdmin()
+void AdminTabs::removeAdmin()
 {
     QTreeWidgetItem *item = m_admins->currentItem();
     if (!item) return;
@@ -313,17 +301,17 @@ void AdminDialog::removeAdmin()
     saveAdmins(admins);
 }
 
-void AdminDialog::showAdmins(const QStringList &admins)
+void AdminTabs::showAdmins(const QStringList &admins)
 {
     m_admins->clear();
     for (const QString &address : admins)
         new QTreeWidgetItem(m_admins, {address});
 }
 
-void AdminDialog::saveAdmins(const QStringList &admins)
+void AdminTabs::saveAdmins(const QStringList &admins)
 {
     if (!ServerConfigDialog::setAdmins(admins)) {
-        showProblem(tr("Could not save the admins into server.json. Check it in File, Server settings."));
+        showProblem(tr("Could not save the admins into server.json. Check it under Advanced."));
         return;
     }
     showAdmins(admins);
@@ -335,7 +323,7 @@ void AdminDialog::saveAdmins(const QStringList &admins)
     updateButtons();
 }
 
-void AdminDialog::post(const QString &path, const QUrlQuery &query, const std::function<void(bool)> &done)
+void AdminTabs::post(const QString &path, const QUrlQuery &query, const std::function<void(bool)> &done)
 {
     QUrl url(LocalServerUrl + path);
     url.setQuery(query);
@@ -349,7 +337,7 @@ void AdminDialog::post(const QString &path, const QUrlQuery &query, const std::f
     });
 }
 
-void AdminDialog::updateButtons()
+void AdminTabs::updateButtons()
 {
     QTreeWidgetItem *player = m_players->currentItem();
     const bool removable = player && !player->data(0, AdminRole).toBool();
@@ -360,7 +348,7 @@ void AdminDialog::updateButtons()
     m_remove->setEnabled(m_admins->currentItem() != nullptr);
 }
 
-void AdminDialog::showProblem(const QString &text)
+void AdminTabs::showProblem(const QString &text)
 {
     m_status->setText(text);
     m_status->show();

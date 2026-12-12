@@ -30,7 +30,7 @@ class ArchiveBrowser : public QWidget
     Q_OBJECT
 
 public:
-    enum Kind { Maps, Avatars, Models };
+    enum Kind { Maps, Avatars, Models, Items };
 
     explicit ArchiveBrowser(Kind kind, QWidget *parent = nullptr);
 
@@ -44,6 +44,7 @@ signals:
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
     struct Entry {
@@ -80,6 +81,9 @@ private:
     void refreshTypeFilter();
 
     void applyFilter();
+    void retranslate();
+    void reparse();
+    QString loadingText() const;
     void appendPage();
     void updateActions();
     void showContextMenu(const QPoint &pos);

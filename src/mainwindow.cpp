@@ -1,6 +1,8 @@
 #include "mainwindow.h"
+#include "dialogs.h"
 #include "account.h"
-#include "admindialog.h"
+#include "archivepage.h"
+#include "eventpage.h"
 #include "ui_mainwindow.h"
 #include "installdialog.h"
 #include "installprogressdialog.h"
@@ -17,7 +19,7 @@
 #include "links.h"
 #include "settings.h"
 #include "creditsdialog.h"
-#include "serverconfigdialog.h"
+#include "serverdialog.h"
 #include "sharebar.h"
 #include "tunnel.h"
 #include "paths.h"
@@ -26,12 +28,16 @@
 #include "webplayerruntime.h"
 #include <QAction>
 #include <QApplication>
+#include <QResizeEvent>
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
+#include <QStackedWidget>
+#include <QTabBar>
 #include <QFileIconProvider>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -141,13 +147,10 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    setWindowTitle(tr("OpenKogama Launcher"));
-    ui->versionCombo->setPlaceholderText(tr("No versions installed"));
     m_downloads = new DownloadManager(this);
     m_downloadsPopup = new DownloadsPopup(m_downloads, this);
-    m_downloadsButton = new QPushButton(tr("Downloads"), ui->headerBar);
+    m_downloadsButton = new QPushButton(ui->headerBar);
     m_downloadsButton->setObjectName("downloadsButton");
-    m_downloadsButton->setToolTip(tr("Show ongoing and recent downloads"));
     ui->versionCombo->setMinimumWidth(180);
     ui->headerBar->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Fixed);
     ui->headerLayout->addWidget(m_downloadsButton);
@@ -178,42 +181,75 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     updateDownloadsButton();
-    ui->mainTabs->setCornerWidget(ui->headerBar, Qt::TopRightCorner);
+    ui->menuBar->setNativeMenuBar(false);
+    ui->menuBar->setCornerWidget(ui->headerBar, Qt::TopRightCorner);
+    ui->headerBar->installEventFilter(this);
     m_servers = new ServersPage(this);
-    ui->mainTabs->insertTab(1, m_servers, tr("&Servers"));
-    ui->mainTabs->insertTab(ui->mainTabs->indexOf(ui->versionsTab), new PluginsPage(this), tr("&Plugins"));
+    ui->mainTabs->insertTab(1, m_servers, QString());
+    m_plugins = new PluginsPage(this);
+    ui->mainTabs->insertTab(ui->mainTabs->indexOf(ui->versionsTab), m_plugins, QString());
+    m_archive = new ArchivePage(this);
+    ui->mainTabs->insertTab(ui->mainTabs->indexOf(ui->inventoryTab) + 1, m_archive, QString());
+    m_event = new EventPage(this);
+    ui->mainTabs->insertTab(1, m_event, QString());
+    ui->mainTabs->setTabVisible(1, false);
+    connect(m_event, &EventPage::availableChanged, this, [this](bool available) {
+        ui->mainTabs->setTabVisible(ui->mainTabs->indexOf(m_event), available);
+    });
+    connect(m_archive, &ArchivePage::importRequested, this, [this](const ImportRequest &request, const QUrl &thumbnailUrl) {
+        openImport(request, false, thumbnailUrl);
+    });
+    connect(m_archive, &ArchivePage::clientForYearRequested, this, [this](const QString &published, const QString &mapName) {
+        offerMapClient(published, mapName, true);
+    });
     connect(m_servers, &ServersPage::joinRequested, this, &MainWindow::joinServer);
     m_share = new ShareBar(this);
     ui->verticalLayout->insertWidget(ui->verticalLayout->indexOf(ui->mainTabs), m_share);
+    Theme::decorate(ui->mainTabs->tabBar(), {"gamepad", "star", "globe", "user", "cubes", "floppy", "wrench", "tags"}, true);
+    m_tabStrip = new QFrame(ui->centralwidget);
+    m_tabStrip->setObjectName("tabStrip");
+    m_tabStrip->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_tabStrip->lower();
+    fitStyle();
+    ui->centralwidget->installEventFilter(this);
+    ui->mainTabs->installEventFilter(this);
     connect(m_share, &ShareBar::listed, this, [this](const QString &address, const QString &title) {
         if (!m_hostClient || m_hostClient->property("listed").toString() == address) return;
         m_hostClient->setProperty("listed", address);
         DiscordPresence::join(m_hostClient, address, title);
         m_servers->reportPlaying(m_hostClient, address);
     });
-    auto *guide = new QAction(tr("Host a server that stays online..."), this);
-    connect(guide, &QAction::triggered, this, []() {
+    m_guide = new QAction(this);
+    connect(m_guide, &QAction::triggered, this, []() {
         QDesktopServices::openUrl(QUrl("https://github.com/openkogama/openkogama-server/blob/main/HOSTING.md"));
     });
-    ui->menuHelp->insertAction(ui->actionCredits, guide);
-    m_updates = new QAction(tr("Check for updates..."), this);
+    ui->menuHelp->insertAction(ui->actionCredits, m_guide);
+    m_updates = new QAction(this);
     connect(m_updates, &QAction::triggered, this, [this]() { Updater::check(this, m_updates, true); });
     ui->menuHelp->insertAction(ui->actionCredits, m_updates);
-    auto *terms = new QAction(tr("Terms of Use"), this);
-    connect(terms, &QAction::triggered, this, []() { openSite("terms/"); });
-    ui->menuHelp->insertAction(ui->actionCredits, terms);
-    auto *privacy = new QAction(tr("Privacy Policy"), this);
-    connect(privacy, &QAction::triggered, this, []() { openSite("privacy/"); });
-    ui->menuHelp->insertAction(ui->actionCredits, privacy);
+    m_terms = new QAction(this);
+    connect(m_terms, &QAction::triggered, this, []() { openSite("terms/"); });
+    ui->menuHelp->insertAction(ui->actionCredits, m_terms);
+    m_privacy = new QAction(this);
+    connect(m_privacy, &QAction::triggered, this, []() { openSite("privacy/"); });
+    ui->menuHelp->insertAction(ui->actionCredits, m_privacy);
     ui->menuHelp->addSeparator();
-    const QString version = Updater::version();
-    ui->menuHelp->addAction(tr("OpenKogama Launcher %1").arg(version.isEmpty() ? QStringLiteral("dev") : version))->setEnabled(false);
-    auto *serverSettings = new QAction(tr("Server settings..."), this);
-    connect(serverSettings, &QAction::triggered, this, &MainWindow::editServerSettings);
-    ui->menuFile->addAction(serverSettings);
-    auto *admin = new QAction(tr("Admin..."), this);
-    connect(admin, &QAction::triggered, this, [this]() { AdminDialog(this).exec(); });
-    ui->menuFile->addAction(admin);
+    m_about = ui->menuHelp->addAction(QString());
+    m_about->setEnabled(false);
+    m_serverSettings = new QAction(this);
+    connect(m_serverSettings, &QAction::triggered, this, &MainWindow::editServerSettings);
+    ui->menuFile->addAction(m_serverSettings);
+    retranslate();
+    Theme::decorate(ui->actionLaunch, "play");
+    Theme::decorate(ui->actionInstall, "plus");
+    Theme::decorate(ui->actionSettings, "cog");
+    Theme::decorate(m_serverSettings, "server");
+    Theme::decorate(ui->actionDiscord, ":/discord.png");
+    Theme::decorate(m_guide, "book");
+    Theme::decorate(m_updates, "refresh");
+    Theme::decorate(m_terms, "file");
+    Theme::decorate(m_privacy, "lock");
+    Theme::decorate(ui->actionCredits, "heart");
     connect(m_share, &ShareBar::settingsRequested, this, &MainWindow::editServerSettings);
     m_net = new QNetworkAccessManager(this);
     ui->mainTabs->setTabEnabled(ui->mainTabs->indexOf(ui->avatarsTab), false);
@@ -266,6 +302,8 @@ MainWindow::MainWindow(QWidget *parent)
             m_worlds->showAvatars();
         if (m_worlds && ui->mainTabs->currentWidget() == ui->inventoryTab)
             m_worlds->showInventory();
+        if (ui->mainTabs->currentWidget() == m_archive)
+            m_archive->load();
         updateInstanceActions();
     });
 
@@ -275,10 +313,40 @@ MainWindow::MainWindow(QWidget *parent)
     loadInstances();
     connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() { loadInstances(); });
     fetchVersions();
+    m_event->load();
     if (ui->versionCombo->currentIndex() >= 0)
         QTimer::singleShot(0, this, [this]() {
             if (m_autoLaunch) onLaunchTriggered();
         });
+}
+
+void MainWindow::retranslate() {
+    setWindowTitle(tr("OpenKogama"));
+    ui->versionCombo->setPlaceholderText(tr("No versions installed"));
+    const QComboBox::SizeAdjustPolicy policy = ui->versionCombo->sizeAdjustPolicy();
+    ui->versionCombo->setSizeAdjustPolicy(policy == QComboBox::AdjustToContents ? QComboBox::AdjustToContentsOnFirstShow : QComboBox::AdjustToContents);
+    ui->versionCombo->setSizeAdjustPolicy(policy);
+    m_downloadsButton->setAccessibleName(tr("Downloads"));
+    m_downloadsButton->setToolTip(tr("Show ongoing and recent downloads"));
+    ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_servers), tr("&Servers"));
+    ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_plugins), tr("&Plugins"));
+    ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_archive), tr("&Archive"));
+    ui->mainTabs->setTabText(ui->mainTabs->indexOf(m_event), tr("&Event"));
+    m_guide->setText(tr("Host a server that stays online..."));
+    m_updates->setText(tr("Check for updates..."));
+    m_terms->setText(tr("Terms of Use"));
+    m_privacy->setText(tr("Privacy Policy"));
+    const QString version = Updater::version();
+    m_about->setText(tr("OpenKogama %1").arg(version.isEmpty() ? QStringLiteral("dev") : version));
+    m_serverSettings->setText(tr("Server..."));
+}
+
+void MainWindow::changeEvent(QEvent *event) {
+    QMainWindow::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    ui->retranslateUi(this);
+    retranslate();
+    loadInstances();
 }
 
 void MainWindow::fetchVersions(std::function<void()> done) {
@@ -413,7 +481,7 @@ void MainWindow::onVersionChanged() {
     const QString path = ui->versionCombo->currentData().toString();
     if (path.isEmpty()) return;
     if (hasRemoteGames() && path != Settings::lastInstance()) {
-        QMessageBox::information(this, tr("Change version"), tr("Close the game before changing its version."));
+        Dialogs::information(this, tr("Change version"), tr("Close the game before changing its version."));
         QSignalBlocker blocker(ui->versionCombo);
         ui->versionCombo->setCurrentIndex(ui->versionCombo->findData(Settings::lastInstance()));
         return;
@@ -449,7 +517,7 @@ void MainWindow::onInstallTriggered() {
             ui->firstVersionButton->setEnabled(true);
             ui->noVersionsButton->setEnabled(true);
             if (m_versionsJson.isEmpty())
-                QMessageBox::warning(this, tr("Add version"), tr("Could not load the version list. Check your internet connection and try again.\n%1").arg(m_versionsError));
+                Dialogs::warning(this, tr("Add version"), tr("Could not load the version list. Check your internet connection and try again.\n%1").arg(m_versionsError));
             else
                 onInstallTriggered();
         });
@@ -543,7 +611,7 @@ void MainWindow::onInstanceRenamed(QStandardItem *item) {
     }
 
     if (!saveInstanceName(item->data(Qt::UserRole).toString(), name)) {
-        QMessageBox::warning(this, tr("Rename"), tr("Could not save instance.json"));
+        Dialogs::warning(this, tr("Rename"), tr("Could not save instance.json"));
         item->setText(previous);
         return;
     }
@@ -586,7 +654,7 @@ void MainWindow::duplicateInstance() {
         watcher->deleteLater();
         if (!watcher->result() || !saveInstanceName(dest, name)) {
             QDir(dest).removeRecursively();
-            QMessageBox::warning(this, tr("Duplicate version"), tr("Could not copy the version files"));
+            Dialogs::warning(this, tr("Duplicate version"), tr("Could not copy the version files"));
             return;
         }
         loadInstances();
@@ -605,17 +673,17 @@ void MainWindow::deleteInstance() {
             return client && client->state() != QProcess::NotRunning
                 && client->property("instancePath").toString() == index.data(Qt::UserRole).toString();
         })) {
-        QMessageBox::information(this, tr("Delete version"), tr("Switch to another game version before deleting this one's files."));
+        Dialogs::information(this, tr("Delete version"), tr("Switch to another game version before deleting this one's files."));
         return;
     }
-    auto answer = QMessageBox::question(this, tr("Delete version"),
+    auto answer = Dialogs::question(this, tr("Delete version"),
                                         tr("Delete \"%1\" and all its files? This can't be undone.").arg(index.data().toString()),
                                         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes) return;
 
     QDir dir(index.data(Qt::UserRole).toString());
     if (QDir::cleanPath(dir.absolutePath()).startsWith(QDir::cleanPath(Paths::instances()) + "/") && !dir.removeRecursively())
-        QMessageBox::warning(this, tr("Delete version"), tr("Some files could not be deleted. Close the game if it is running and try again."));
+        Dialogs::warning(this, tr("Delete version"), tr("Some files could not be deleted. Close the game if it is running and try again."));
 
     loadInstances();
 }
@@ -626,7 +694,7 @@ bool MainWindow::prepareInstance(const QString &path, QString *executable) {
 
     if (!exe.isEmpty()) {
         if (!QFile::exists(Paths::player())) {
-            QMessageBox::warning(this, tr("Launch"), tr("OpenKogama Player is missing from %1").arg(QDir::toNativeSeparators(Paths::player())));
+            Dialogs::warning(this, tr("Launch"), tr("OpenKogama Player is missing from %1").arg(QDir::toNativeSeparators(Paths::player())));
             return false;
         }
         if (!WebPlayerRuntime::ensureInstalled(this, dir.filePath(exe)))
@@ -634,7 +702,7 @@ bool MainWindow::prepareInstance(const QString &path, QString *executable) {
     } else {
         QString data = dir.entryList({"*_Data"}, QDir::Dirs).value(0);
         if (data.isEmpty()) {
-            QMessageBox::warning(this, tr("Launch"), tr("This version can't be launched yet"));
+            Dialogs::warning(this, tr("Launch"), tr("This version can't be launched yet"));
             return false;
         }
 
@@ -642,7 +710,7 @@ bool MainWindow::prepareInstance(const QString &path, QString *executable) {
         if (!dir.exists(exe)) {
             QString other = dir.entryList({"*.exe"}, QDir::Files).value(0);
             if (other.isEmpty() || !dir.rename(other, exe)) {
-                QMessageBox::warning(this, tr("Launch"), tr("No game executable in %1").arg(path));
+                Dialogs::warning(this, tr("Launch"), tr("No game executable in %1").arg(path));
                 return false;
             }
         }
@@ -655,7 +723,7 @@ bool MainWindow::prepareInstance(const QString &path, QString *executable) {
 bool MainWindow::launchInstance(const QString &path) {
     if (m_worlds && path == m_activePath) return true;
     if ((m_worlds && m_worlds->hasRunningGames()) || hasRemoteGames()) {
-        QMessageBox::information(this, tr("Change version"), tr("Close the game before changing its version."));
+        Dialogs::information(this, tr("Change version"), tr("Close the game before changing its version."));
         return false;
     }
     QString exe;
@@ -670,12 +738,6 @@ bool MainWindow::launchInstance(const QString &path) {
         connect(m_worlds, &WorldsDialog::hostRequested, this, [this](int world, const QString &name, QProcess *client) {
             m_hostClient = client;
             m_share->share(world, name, clientVersion(instances->item(ui->versionCombo->currentIndex())));
-        });
-        connect(m_worlds, &WorldsDialog::importRequested, this, [this](const ImportRequest &request, const QUrl &thumbnailUrl) {
-            openImport(request, false, thumbnailUrl);
-        });
-        connect(m_worlds, &WorldsDialog::clientForYearRequested, this, [this](const QString &published, const QString &mapName) {
-            offerMapClient(published, mapName, true);
         });
         connect(m_share, &ShareBar::hostedWorldChanged, m_worlds, &WorldsDialog::setHostedWorld);
         m_worlds->setHostedWorld(m_share->hostedWorld());
@@ -773,10 +835,10 @@ void MainWindow::offerVersion(const QStringList &clients, const QString &title, 
             best = version;
     const QString server = title.isEmpty() ? tr("This server") : title.toHtmlEscaped();
     if (!best) {
-        QMessageBox::information(this, tr("Join"), tr("%1 plays KoGaMa %2. Add it on the Versions tab first.").arg(server, clients.join(", ").toHtmlEscaped()));
+        Dialogs::information(this, tr("Join"), tr("%1 plays KoGaMa %2. Add it on the Versions tab first.").arg(server, clients.join(", ").toHtmlEscaped()));
         return;
     }
-    if (QMessageBox::question(this, tr("Join"), tr("%1 plays KoGaMa %2, which you don't have yet. Download it now (%3)?")
+    if (Dialogs::question(this, tr("Join"), tr("%1 plays KoGaMa %2, which you don't have yet. Download it now (%3)?")
             .arg(server, best->version, best->download)) != QMessageBox::Yes)
         return;
     m_installing = true;
@@ -799,8 +861,8 @@ void MainWindow::openLink(const QString &link) {
     if (const QString code = Links::signInCodeOf(link); !code.isEmpty()) {
         const Account::Reply reply = Account::finishSignIn(code);
         if (reply.ok() && !GameLauncher::resumeJoin())
-            QMessageBox::information(this, tr("Account"), tr("Signed in as %1.").arg(reply.body.value("name").toString()));
-        else if (!reply.ok()) QMessageBox::warning(this, tr("Account"), tr("Could not sign in. %1").arg(reply.error()));
+            Dialogs::information(this, tr("Account"), tr("Signed in as %1.").arg(reply.body.value("name").toString()));
+        else if (!reply.ok()) Dialogs::warning(this, tr("Account"), tr("Could not sign in. %1").arg(reply.error()));
         return;
     }
     if (const auto request = Links::importOf(link)) {
@@ -813,7 +875,7 @@ void MainWindow::openLink(const QString &link) {
     const QString title = m_servers->titleOf(address);
     const QString shown = !title.isEmpty() ? title
         : Tunnel::isAddress(address) ? Tunnel::display(Tunnel::code(address)) : QUrl(address).host();
-    if (QMessageBox::question(this, tr("Join"), tr("Join %1?").arg(shown.toHtmlEscaped())) != QMessageBox::Yes) return;
+    if (Dialogs::question(this, tr("Join"), tr("Join %1?").arg(shown.toHtmlEscaped())) != QMessageBox::Yes) return;
     joinServer(address);
 }
 
@@ -823,13 +885,10 @@ void MainWindow::checkForUpdates() {
 
 void MainWindow::updateDownloadsButton() {
     const int active = m_downloads ? m_downloads->activeCount() : 0;
-    m_downloadsButton->setText(active > 0 ? tr("Downloads (%1)").arg(active) : tr("Downloads"));
+    m_downloadsButton->setText(active > 0 ? QString::number(active) : QString());
     m_downloadsButton->setProperty("active", active > 0);
     m_downloadsButton->style()->unpolish(m_downloadsButton);
     m_downloadsButton->style()->polish(m_downloadsButton);
-    m_downloadsButton->adjustSize();
-    ui->headerBar->adjustSize();
-    ui->mainTabs->setCornerWidget(ui->headerBar, Qt::TopRightCorner);
 }
 
 bool MainWindow::offerMapClient(const QString &published, const QString &mapName, bool explicitRequest, bool *cancelled) {
@@ -841,7 +900,7 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
         if (!explicitRequest) return false;
         fetchVersions([this, published, mapName]() {
             if (m_versionsJson.isEmpty())
-                QMessageBox::warning(this, tr("Download matching client"), tr("Could not load the version list. Check your internet connection and try again.\n%1").arg(m_versionsError));
+                Dialogs::warning(this, tr("Download matching client"), tr("Could not load the version list. Check your internet connection and try again.\n%1").arg(m_versionsError));
             else
                 offerMapClient(published, mapName, true);
         });
@@ -852,7 +911,7 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
     const std::optional<Version> best = InstallDialog::bestForDate(catalog, published);
     if (!best) {
         if (explicitRequest)
-            QMessageBox::information(this, tr("Download matching client"), tr("No matching KoGaMa client version was found for this map."));
+            Dialogs::information(this, tr("Download matching client"), tr("No matching KoGaMa client version was found for this map."));
         return false;
     }
 
@@ -883,9 +942,9 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
     if (!installedPath.isEmpty()) {
         if (explicitRequest) {
             if (installedPath == m_activePath) {
-                QMessageBox::information(this, tr("Download matching client"),
+                Dialogs::information(this, tr("Download matching client"),
                     tr("You are already using a %1 client (%2).").arg(QString::number(bestYear), installedName));
-            } else if (QMessageBox::question(this, tr("Download matching client"),
+            } else if (Dialogs::question(this, tr("Download matching client"),
                     tr("You already have a %1 client installed (%2). Switch to it now?").arg(QString::number(bestYear), installedName)) == QMessageBox::Yes) {
                 launchInstance(installedPath);
             }
@@ -907,6 +966,7 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
             .arg(label, yearText, best->version, best->date, best->download);
 
     QMessageBox box(QMessageBox::Question, tr("Download matching client"), body, QMessageBox::NoButton, this);
+    box.setTextFormat(Qt::PlainText);
     QPushButton *downloadBtn = box.addButton(explicitRequest ? tr("Download") : tr("Download map && client"), QMessageBox::AcceptRole);
     QPushButton *mapOnlyBtn = explicitRequest ? nullptr : box.addButton(tr("Map only"), QMessageBox::RejectRole);
     QPushButton *cancelBtn = box.addButton(QMessageBox::Cancel);
@@ -970,7 +1030,7 @@ void MainWindow::openImport(const ImportRequest &request, bool confirm, const QU
 
     const QString path = ui->versionCombo->currentData().toString();
     if (path.isEmpty()) {
-        QMessageBox::information(this, tr("Import"), tr("Add a game version before adding content from the website."));
+        Dialogs::information(this, tr("Import"), tr("Add a game version before adding content from the website."));
         return;
     }
     if (confirm) {
@@ -978,7 +1038,7 @@ void MainWindow::openImport(const ImportRequest &request, bool confirm, const QU
             : request.kind == "avatar" ? tr("Add this avatar?")
             : request.kind == "item" ? tr("Add this item to your inventory?")
             : tr("Add this model to your inventory?");
-        if (QMessageBox::question(this, tr("Import"), request.name.isEmpty() ? question : question + "\n\n" + request.name) != QMessageBox::Yes)
+        if (Dialogs::question(this, tr("Import"), request.name.isEmpty() ? question : question + "\n\n" + request.name) != QMessageBox::Yes)
             return;
     }
     if (!launchInstance(path)) return;
@@ -990,10 +1050,10 @@ void MainWindow::openImport(const ImportRequest &request, bool confirm, const QU
 }
 
 void MainWindow::editServerSettings() {
-    ServerConfigDialog dialog(this);
+    ServerDialog dialog(this);
     if (dialog.exec() != QDialog::Accepted || !m_localReady || !m_worlds) return;
     if ((m_worlds->hasRunningGames() || hasRemoteGames())
-        && QMessageBox::question(this, tr("Server settings"), tr("Restart the server now? Games on it get disconnected. "
+        && Dialogs::question(this, tr("Server settings"), tr("Restart the server now? Games on it get disconnected. "
             "Otherwise the settings apply the next time it starts.")) != QMessageBox::Yes)
         return;
     m_net->get(QNetworkRequest(QUrl(LocalServerUrl + "/shutdown")));
@@ -1023,9 +1083,43 @@ void MainWindow::updateHostVersion() {
     m_share->setVersion(clientVersion(instances->item(ui->versionCombo->currentIndex())));
 }
 
+void MainWindow::fitStyle() {
+    const bool retro = Theme::style() == "retro";
+    const int edge = retro ? 12 : 0;
+    ui->headerLayout->setContentsMargins(0, retro ? 3 : 0, 12, retro ? 3 : 0);
+    ui->verticalLayout->setSpacing(retro ? 0 : 8);
+    QMargins margins = ui->verticalLayout->contentsMargins();
+    if (margins.left() == 12 - edge) return;
+    margins.setLeft(12 - edge);
+    margins.setRight(12 - edge);
+    margins.setTop(edge ? 0 : 4);
+    ui->verticalLayout->setContentsMargins(margins);
+    if (auto *pages = ui->mainTabs->findChild<QStackedWidget *>("qt_tabwidget_stackedwidget"))
+        pages->setContentsMargins(edge, 0, edge, 0);
+}
+
+bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == ui->headerBar) {
+        if (event->type() == QEvent::LayoutRequest)
+            QCoreApplication::postEvent(ui->menuBar, new QResizeEvent(ui->menuBar->size(), ui->menuBar->size()));
+        return QMainWindow::eventFilter(watched, event);
+    }
+    if (event->type() == QEvent::StyleChange)
+        fitStyle();
+    if (event->type() == QEvent::Resize || event->type() == QEvent::Move || event->type() == QEvent::LayoutRequest)
+        placeTabStrip();
+    return QMainWindow::eventFilter(watched, event);
+}
+
+void MainWindow::placeTabStrip() {
+    const int top = m_share->isVisible() && Theme::style() != "retro" ? ui->mainTabs->y() : 0;
+    const int bottom = ui->mainTabs->y() + ui->mainTabs->tabBar()->height();
+    m_tabStrip->setGeometry(0, top, ui->centralwidget->width(), bottom - top);
+}
+
 void MainWindow::closeEvent(QCloseEvent *event) {
     const int players = m_share->players();
-    if (players > 0 && QMessageBox::question(this, tr("Close launcher"),
+    if (players > 0 && Dialogs::question(this, tr("Close launcher"),
             players == 1 ? tr("A player is in your world. Closing the launcher disconnects them. Close anyway?")
                          : tr("Players are in your world. Closing the launcher disconnects them. Close anyway?"))
             != QMessageBox::Yes) {
@@ -1139,6 +1233,6 @@ void MainWindow::joinCode(const QString &address) {
         if (trip->missing)
             offerVersion(trip->needs, trip->title, [this, address]() { joinCode(address); });
         else if (!trip->launched && !trip->cancelled)
-            QMessageBox::information(this, tr("Join"), trip->error.isEmpty() ? tr("Could not connect to the host.") : trip->error);
+            Dialogs::information(this, tr("Join"), trip->error.isEmpty() ? tr("Could not connect to the host.") : trip->error);
     });
 }

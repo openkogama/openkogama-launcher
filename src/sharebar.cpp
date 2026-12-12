@@ -6,9 +6,11 @@
 #include "tunnel.h"
 #include <QBuffer>
 #include <QClipboard>
+#include <QEvent>
 #include <QImage>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -27,19 +29,26 @@ constexpr int UploadMs = 5 * 60 * 1000;
 constexpr int RetryMs = 5000;
 constexpr int UploadTries = 3;
 constexpr int JpegLimit = 64 * 1024;
+
+void setIconButton(QPushButton *button, const QString &icon, const QString &text)
+{
+    button->setIcon(QIcon(icon));
+    button->setToolTip(text);
+    button->setAccessibleName(text);
+}
 }
 
 ShareBar::ShareBar(QWidget *parent)
     : QFrame(parent), m_text(new QLabel(this)), m_code(new QLabel(this)), m_info(new QLabel(this)),
-      m_copy(new QPushButton(tr("Copy code"), this)), m_newCode(new QPushButton(tr("New code"), this)),
-      m_settings(new QPushButton(tr("Server settings"), this)), m_stop(new QPushButton(this)), m_slow(new QTimer(this)),
+      m_copy(new QPushButton(this)), m_newCode(new QPushButton(this)),
+      m_settings(new QPushButton(this)), m_stop(new QPushButton(this)), m_slow(new QTimer(this)),
       m_upload(new QTimer(this))
 {
     m_upload->setInterval(UploadMs);
     connect(m_upload, &QTimer::timeout, this, [this]() { sendThumbnail(1); });
     setObjectName("shareBar");
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(10, 3, 4, 3);
+    layout->setContentsMargins(10, 0, 4, 0);
     layout->setSpacing(8);
     m_text->setObjectName("shareText");
     m_code->setObjectName("shareCode");
@@ -52,9 +61,10 @@ ShareBar::ShareBar(QWidget *parent)
     m_info->setContentsMargins(Gap, 0, 0, 0);
     m_copy->setObjectName("shareCopyButton");
     m_newCode->setObjectName("shareNewCodeButton");
-    m_newCode->setToolTip(tr("Players with the old code can no longer join"));
     m_settings->setObjectName("shareSettingsButton");
     m_stop->setObjectName("shareStopButton");
+    retranslate();
+    setIconButton(m_stop, ":/stop.svg", tr("Stop hosting"));
     layout->addWidget(m_text);
     layout->addWidget(m_code);
     layout->addWidget(m_info);
@@ -71,13 +81,29 @@ ShareBar::ShareBar(QWidget *parent)
     });
     connect(m_copy, &QPushButton::clicked, this, [this]() {
         QGuiApplication::clipboard()->setText(Tunnel::display(m_codeText));
-        m_copy->setText(tr("Copied"));
-        QTimer::singleShot(CopiedMs, m_copy, [this]() { m_copy->setText(tr("Copy code")); });
+        setIconButton(m_copy, ":/copied.svg", tr("Copied"));
+        QTimer::singleShot(CopiedMs, m_copy, [this]() { setIconButton(m_copy, ":/copy.svg", tr("Copy code")); });
     });
     connect(m_newCode, &QPushButton::clicked, this, &ShareBar::newCode);
     connect(m_settings, &QPushButton::clicked, this, &ShareBar::settingsRequested);
     connect(m_stop, &QPushButton::clicked, this, &ShareBar::stop);
     hide();
+}
+
+void ShareBar::retranslate()
+{
+    setIconButton(m_copy, ":/copy.svg", tr("Copy code"));
+    setIconButton(m_newCode, ":/new-code.svg", tr("New code"));
+    m_newCode->setToolTip(tr("New code") + "\n" + tr("Players with the old code can no longer join"));
+    setIconButton(m_settings, ":/settings.svg", tr("Server settings"));
+}
+
+void ShareBar::changeEvent(QEvent *event)
+{
+    QFrame::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange) return;
+    retranslate();
+    if (!isHidden()) refresh();
 }
 
 void ShareBar::share(int world, const QString &name, const QString &version)
@@ -224,9 +250,9 @@ QByteArray ShareBar::smallJpeg(const QByteArray &bytes)
 {
     QImage image;
     if (bytes.isEmpty() || !image.loadFromData(bytes)) return {};
-    const QImage cover = image.scaled(TileGrid::WideImage, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    const QImage tile = cover.copy((cover.width() - TileGrid::WideImage.width()) / 2, (cover.height() - TileGrid::WideImage.height()) / 2,
-        TileGrid::WideImage.width(), TileGrid::WideImage.height());
+    const QImage cover = image.scaled(TileGrid::ShareImage, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    const QImage tile = cover.copy((cover.width() - TileGrid::ShareImage.width()) / 2, (cover.height() - TileGrid::ShareImage.height()) / 2,
+        TileGrid::ShareImage.width(), TileGrid::ShareImage.height());
     for (int quality : {80, 60, 40}) {
         QByteArray jpeg;
         QBuffer buffer(&jpeg);
@@ -263,7 +289,7 @@ void ShareBar::refresh()
     m_info->setVisible(!failed);
     m_copy->setVisible(live);
     m_newCode->setVisible(live);
-    m_stop->setText(m_tunnel ? tr("Stop hosting") : tr("Close"));
+    setIconButton(m_stop, m_tunnel ? ":/stop.svg" : ":/close.svg", m_tunnel ? tr("Stop hosting") : tr("Close"));
     m_settings->setVisible(!failed);
     setToolTip(tr("Players type the code in Servers, Join with code"));
 }
