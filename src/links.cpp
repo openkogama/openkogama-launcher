@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QProcess>
@@ -10,6 +11,9 @@
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUrlQuery>
+#ifndef Q_OS_WIN
+#include <unistd.h>
+#endif
 
 namespace {
 const QString Scheme = "openkogama";
@@ -23,8 +27,24 @@ QString pipeName()
 #ifdef Q_OS_WIN
     return "openkogama-launcher-" + qEnvironmentVariable("USERNAME", "user");
 #else
-    return "openkogama-launcher-" + qEnvironmentVariable("USER", "user");
+    const QString runtimeDir = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    const QFileInfo runtimeInfo(runtimeDir);
+    if (!runtimeDir.isEmpty() && runtimeInfo.isDir() && runtimeInfo.isWritable())
+        return runtimeDir + "/openkogama-launcher.sock";
+    return "/tmp/openkogama-launcher-" + QString::number(static_cast<qulonglong>(getuid()));
 #endif
+}
+
+QStringList forwardCandidates()
+{
+    QStringList names{pipeName()};
+#ifndef Q_OS_WIN
+    const QString uidPath = "/tmp/openkogama-launcher-" + QString::number(static_cast<qulonglong>(getuid()));
+    if (!names.contains(uidPath)) names.append(uidPath);
+    const QString legacy = "openkogama-launcher-" + qEnvironmentVariable("USER", "user");
+    if (!names.contains(legacy)) names.append(legacy);
+#endif
+    return names;
 }
 
 #ifndef Q_OS_WIN
@@ -33,6 +53,60 @@ QString desktopQuoted(const QString &path)
     QString quoted = path;
     quoted.replace('\\', "\\\\\\\\").replace('"', "\\\\\"").replace('`', "\\\\`").replace('$', "\\\\$").replace('%', "%%");
     return "\"" + quoted + "\"";
+}
+
+bool isSchemeDefaultRegistered()
+{
+    QProcess check;
+    check.start("xdg-mime", {"query", "default", "x-scheme-handler/" + Scheme});
+    if (!check.waitForFinished(2000)) return false;
+    return QString::fromUtf8(check.readAllStandardOutput()).trimmed() == "openkogama-launcher.desktop";
+}
+
+void ensureMimeappsDefault(const QString &path)
+{
+    const QString key = "x-scheme-handler/" + Scheme;
+    QStringList lines;
+    QFile in(path);
+    if (in.open(QIODevice::ReadOnly))
+        lines = QString::fromUtf8(in.readAll()).split('\n');
+    in.close();
+
+    auto upsert = [&](const QString &section, const QString &value) {
+        const QString header = "[" + section + "]";
+        int secIdx = -1;
+        for (int i = 0; i < lines.size(); ++i) {
+            if (lines[i].trimmed() == header) { secIdx = i; break; }
+        }
+        if (secIdx < 0) {
+            if (!lines.isEmpty() && !lines.last().isEmpty()) lines.append("");
+            lines.append(header);
+            lines.append(key + "=" + value);
+            return;
+        }
+        int insertAt = secIdx + 1;
+        for (int i = secIdx + 1; i < lines.size(); ++i) {
+            const QString t = lines[i].trimmed();
+            if (t.startsWith('[') && t.endsWith(']')) break;
+            if (t.startsWith(key + "=")) {
+                lines[i] = key + "=" + value;
+                return;
+            }
+            if (!t.isEmpty()) insertAt = i + 1;
+        }
+        lines.insert(insertAt, key + "=" + value);
+    };
+
+    upsert("Default Applications", "openkogama-launcher.desktop");
+    upsert("Added Associations", "openkogama-launcher.desktop;");
+
+    const QFileInfo fi(path);
+    QDir().mkpath(fi.absolutePath());
+    QFile out(path);
+    if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        out.write(lines.join('\n').toUtf8());
+        if (!lines.isEmpty() && !lines.last().isEmpty()) out.write("\n");
+    }
 }
 #endif
 }
@@ -99,20 +173,35 @@ std::optional<ImportRequest> importOf(const QString &link)
 
 bool forward(const QString &link)
 {
-    QLocalSocket socket;
-    socket.connectToServer(pipeName());
-    if (!socket.waitForConnected(ConnectTimeoutMs)) return false;
-    socket.write(link.toUtf8() + '\n');
-    const bool sent = socket.waitForBytesWritten(WriteTimeoutMs);
-    socket.disconnectFromServer();
-    return sent;
+    for (const QString &name : forwardCandidates()) {
+        QLocalSocket socket;
+        socket.connectToServer(name);
+        if (!socket.waitForConnected(ConnectTimeoutMs)) continue;
+        socket.write(link.toUtf8() + '\n');
+        const bool sent = socket.waitForBytesWritten(WriteTimeoutMs);
+        socket.disconnectFromServer();
+        if (sent) return true;
+    }
+    return false;
 }
 
 void listen(QObject *owner, std::function<void(const QString &)> open)
 {
+    const QString name = pipeName();
+#ifndef Q_OS_WIN
+    if (QFileInfo::exists(name)) {
+        QLocalSocket probe;
+        probe.connectToServer(name);
+        if (!probe.waitForConnected(150)) {
+            QLocalServer::removeServer(name);
+        } else {
+            probe.disconnectFromServer();
+        }
+    }
+#endif
     auto *server = new QLocalServer(owner);
     server->setSocketOptions(QLocalServer::UserAccessOption);
-    if (!server->listen(pipeName())) {
+    if (!server->listen(name)) {
         server->deleteLater();
         return;
     }
@@ -143,9 +232,11 @@ void registerScheme()
     classes.setValue("URL Protocol", "");
     classes.setValue("shell/open/command/Default", command);
 #else
-    const QString appImage = qEnvironmentVariable("APPIMAGE");
+    QString target = qEnvironmentVariable("APPIMAGE");
+    if (target.isEmpty() || !QFileInfo::exists(target))
+        target = QCoreApplication::applicationFilePath();
     const QString applications = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
-    if (appImage.isEmpty() || applications.isEmpty() || !QDir().mkpath(applications)) return;
+    if (target.isEmpty() || applications.isEmpty() || !QDir().mkpath(applications)) return;
     const QString icons = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/icons/hicolor/192x192/apps";
     if (!QFile::exists(icons + "/openkogama-launcher.png") && QDir().mkpath(icons))
         QFile::copy(":/logo.png", icons + "/openkogama-launcher.png");
@@ -159,13 +250,21 @@ void registerScheme()
         "Terminal=false\n"
         "Categories=Game;\n"
         "MimeType=x-scheme-handler/%2;\n"
-        "StartupWMClass=openkogama-launcher\n").arg(desktopQuoted(appImage), Scheme);
+        "StartupWMClass=openkogama-launcher\n"
+        "StartupNotify=false\n").arg(desktopQuoted(target), Scheme);
     QFile desktop(applications + "/openkogama-launcher.desktop");
-    if (desktop.open(QIODevice::ReadOnly) && QString::fromUtf8(desktop.readAll()) == entry) return;
+    const bool desktopCurrent = desktop.open(QIODevice::ReadOnly) && QString::fromUtf8(desktop.readAll()) == entry;
     desktop.close();
-    if (!desktop.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
-    desktop.write(entry.toUtf8());
-    desktop.close();
+    if (desktopCurrent && isSchemeDefaultRegistered()) return;
+    if (!desktopCurrent) {
+        if (!desktop.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+        desktop.write(entry.toUtf8());
+        desktop.close();
+    }
+    const QString configDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (!configDir.isEmpty()) ensureMimeappsDefault(configDir + "/mimeapps.list");
+    if (QFile::exists(applications + "/mimeapps.list")) ensureMimeappsDefault(applications + "/mimeapps.list");
+    QProcess::execute("gio", {"mime", "x-scheme-handler/" + Scheme, "openkogama-launcher.desktop"});
     QProcess::execute("xdg-mime", {"default", "openkogama-launcher.desktop", "x-scheme-handler/" + Scheme});
     QProcess::execute("update-desktop-database", {applications});
 #endif
