@@ -460,6 +460,104 @@ QString patchResizableWindow(const QString &instancePath, bool enabled) {
     return QCoreApplication::translate("ClientPatches", "the game window can be resized and maximized");
 }
 
+qint64 findMaximizeFullscreenJump(const QByteArray &raw) {
+    if (!raw.contains("MaximizedWindow is not currently supported on Windows")) return -1;
+    const auto *b = reinterpret_cast<const quint8 *>(raw.constData());
+    const qsizetype n = raw.size();
+    qint64 match = -1;
+
+    for (qsizetype i = 0; i + 40 < n; ++i) {
+        qsizetype p = i;
+        bool rex = false;
+        if (b[p] == 0x41) { rex = true; ++p; }
+        if (b[p] != 0x83 || (b[p + 1] & 0xF8) != 0xF8 || b[p + 2] != 0x01) continue;
+        const quint8 regModRm = b[p + 1];
+        p += 3;
+        if (b[p] != 0x75) continue;
+        const quint8 skipMin = b[p + 1];
+        if (skipMin != 0x0C && skipMin != 0x09) continue;
+        p += 2;
+        if (b[p] != 0xC6 || b[p + 1] != 0x05 || b[p + 6] != 0x01) continue;
+        p += 7;
+        if (skipMin == 0x0C) {
+            if (b[p] != 0xE9) continue;
+            p += 5;
+        } else {
+            if (b[p] != 0xEB) continue;
+            p += 2;
+        }
+        if (p + 20 > n) continue;
+        if (rex) {
+            if (b[p] != 0x41) continue;
+            ++p;
+        }
+        if (b[p] != 0x83 || b[p + 1] != regModRm || b[p + 2] != 0x02) continue;
+        p += 3;
+        const qint64 jumpOff = p;
+        if (b[p] != 0x75 || b[p + 1] < 0x0E || b[p + 1] > 0x28) continue;
+        p += 2;
+        if (b[p] != 0xE8) continue;
+        p += 5;
+        const bool testOk = (b[p] == 0x85 && b[p + 1] == 0xC0 && b[p + 2] == 0x74) ||
+                            (b[p] == 0x48 && b[p + 1] == 0x85 && b[p + 2] == 0xC0 && b[p + 3] == 0x74);
+        if (!testOk) continue;
+
+        if (match >= 0) return -1;
+        match = jumpOff;
+    }
+    return match;
+}
+
+QString patchMaximizeToWindowed(const QString &instancePath, bool enabled) {
+    QString file = instancePath + "/UnityPlayer.dll";
+    if (!QFile::exists(file)) file = instancePath + "/kogama.exe";
+    if (!QFile::exists(file)) file = instancePath + "/KoGaMa.exe";
+    if (!QFile::exists(file)) return {};
+    const QString original = file + ".original";
+
+    if (!enabled) {
+        if (!QFile::exists(original)) return {};
+        if (!replace(original, file)) return {};
+        QFile::remove(original);
+        return {};
+    }
+
+    const QString sourcePath = QFile::exists(original) ? original : file;
+    QFile sourceFile(sourcePath);
+    if (!sourceFile.open(QIODevice::ReadOnly)) return {};
+    QByteArray bytes = sourceFile.readAll();
+    sourceFile.close();
+
+    const qint64 offset = findMaximizeFullscreenJump(bytes);
+    if (offset < 0) return {};
+
+    if (QFile::exists(original)) {
+        QFile current(file);
+        if (current.open(QIODevice::ReadOnly) && current.size() == bytes.size() && current.seek(offset)) {
+            char value = 0;
+            if (current.read(&value, 1) == 1 && quint8(value) == 0xEB)
+                return QCoreApplication::translate("ClientPatches", "maximize stays windowed instead of switching to fullscreen");
+        }
+    } else if (!QFile::copy(file, original)) {
+        return {};
+    }
+
+    bytes[offset] = char(0xEB);
+    const QString staged = file + ".new";
+    QFile::remove(staged);
+    QFile out(staged);
+    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size()) {
+        out.close();
+        QFile::remove(staged);
+        return {};
+    }
+    out.close();
+    const bool swapped = replace(staged, file);
+    QFile::remove(staged);
+    if (!swapped) return {};
+    return QCoreApplication::translate("ClientPatches", "maximize stays windowed instead of switching to fullscreen");
+}
+
 QString sharedAssets(const QString &instancePath) {
     const QDir instance(instancePath);
     for (const QString &folder : instance.entryList({"*_Data"}, QDir::Dirs)) {
@@ -772,7 +870,10 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (windows)
         if (const int released = SingleInstance::release(Paths::instances()); released > 0)
             notes << QCoreApplication::translate("ClientPatches", "closed the one window lock in %n running game(s)", nullptr, released);
-    if (const QString note = patchResizableWindow(instancePath, Settings::clientPatch(ResizableWindow)); !note.isEmpty())
+    const bool resizable = Settings::clientPatch(ResizableWindow);
+    if (const QString note = patchResizableWindow(instancePath, resizable); !note.isEmpty())
+        notes << note;
+    if (const QString note = patchMaximizeToWindowed(instancePath, resizable); !note.isEmpty())
         notes << note;
 
     const bool sounds = Settings::clientPatch(SoundEmitterList);
