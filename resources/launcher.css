@@ -1,0 +1,471 @@
+/* OpenKogama Launcher GTK3 Theme Stylesheet
+ * Tokens @...@ are substituted at runtime by Theme::apply()
+ */
+
+window,
+dialog,
+.background {
+    background-color: @window@;
+    background-image: none;
+    color: @text@;
+}
+
+.top-bar {
+    background-color: @window@;
+    background-image: none;
+    border-bottom: 1px solid @separator@;
+    box-shadow: none;
+}
+
+menubar {
+    background-color: transparent;
+    background-image: none;
+    border-image: none;
+    color: @text@;
+    border: none;
+    box-shadow: none;
+    padding: 2px 4px;
+}
+
+menubar > menuitem {
+    background-color: transparent;
+    background-image: none;
+    border-image: none;
+    color: @text@;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+menubar > menuitem label {
+    color: @text@;
+    text-shadow: none;
+}
+
+menubar > menuitem:hover {
+    background-color: @hover@;
+    background-image: none;
+    color: @text@;
+}
+
+menu {
+    background-color: @field@;
+    background-image: none;
+    color: @text@;
+    border: 1px solid @border@;
+    box-shadow: none;
+    padding: 4px 0;
+}
+
+menu menuitem {
+    background-color: transparent;
+    background-image: none;
+    padding: 6px 14px;
+    color: @text@;
+}
+
+menu menuitem label {
+    color: inherit;
+    text-shadow: none;
+}
+
+menu menuitem:hover {
+    background-color: #3a7a80;
+    background-image: none;
+    color: #ffffff;
+}
+
+menu menuitem:disabled {
+    color: @disabled-text@;
+}
+
+menu separator {
+    background-color: @separator@;
+    min-height: 1px;
+    margin: 4px 8px;
+}
+
+/* Notebook / Tabs */
+notebook > header {
+    background-color: transparent;
+    background-image: none;
+    border-bottom: 1px solid @separator@;
+    box-shadow: none;
+}
+
+notebook > header tabs tab {
+    background-color: transparent;
+    background-image: none;
+    color: @muted@;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 6px 4px;
+    margin-right: 16px;
+    box-shadow: none;
+}
+
+notebook > header tabs tab:hover {
+    color: @text@;
+}
+
+notebook > header tabs tab:checked {
+    color: @text@;
+    border-bottom: 2px solid #3a7a80;
+    font-weight: 600;
+}
+
+notebook > header tabs tab:disabled {
+    color: @disabled-text@;
+}
+
+notebook > stack {
+    background-color: @window@;
+    border: none;
+}
+
+/* Sub-tab strip (Public/Saved, My worlds/Archive, etc.) */
+.subtab-bar {
+    border-bottom: 1px solid @separator@;
+}
+
+.subtab-bar button {
+    background-color: transparent;
+    background-image: none;
+    color: @muted@;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 5px 4px;
+    margin-right: 14px;
+    min-height: 24px;
+    box-shadow: none;
+}
+
+.subtab-bar button:hover {
+    color: @text@;
+    background-color: transparent;
+}
+
+.subtab-bar button:checked {
+    color: @text@;
+    border-bottom: 2px solid #3a7a80;
+    font-weight: 600;
+}
+
+/* Buttons */
+button {
+    background-color: @button@;
+    background-image: none;
+    color: @text@;
+    border: 1px solid @border@;
+    border-radius: 4px;
+    padding: 4px 12px;
+    min-height: 24px;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
+button:hover {
+    background-color: @hover@;
+    border-color: @hover-border@;
+}
+
+button:active,
+button:checked {
+    background-color: @pressed@;
+    border-color: @hover-border@;
+}
+
+button:disabled {
+    background-color: @disabled@;
+    color: @disabled-text@;
+    border-color: @disabled-border@;
+}
+
+button.primary {
+    background-color: #3a7a80;
+    color: #ffffff;
+    border: 1px solid #3a7a80;
+    font-weight: 600;
+    padding: 4px 14px;
+}
+
+button.primary:hover {
+    background-color: #438a90;
+    border-color: #438a90;
+}
+
+button.primary:active {
+    background-color: #2c5e63;
+    border-color: #2c5e63;
+}
+
+button.primary:disabled {
+    background-color: @disabled@;
+    color: @disabled-text@;
+    border-color: @disabled-border@;
+}
+
+button.flat-icon {
+    background-color: transparent;
+    border: 1px solid transparent;
+    padding: 2px 6px;
+    min-width: 26px;
+    min-height: 26px;
+}
+
+button.flat-icon:hover {
+    background-color: @hover@;
+    border-color: @border@;
+}
+
+button.square-icon {
+    padding: 2px;
+    min-width: 26px;
+    min-height: 26px;
+}
+
+button.downloads-active {
+    border-color: #3a7a80;
+    font-weight: 600;
+}
+
+/* Text entries & combos */
+entry {
+    background-color: @field@;
+    background-image: none;
+    color: @text@;
+    border: 1px solid @border@;
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-height: 24px;
+    box-shadow: none;
+    caret-color: @text@;
+}
+
+entry:focus {
+    border-color: #3a7a80;
+}
+
+entry:disabled {
+    background-color: @disabled@;
+    color: @disabled-text@;
+    border-color: @disabled-border@;
+}
+
+combobox button.combo {
+    background-color: @button@;
+    color: @text@;
+    border: 1px solid @border@;
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-height: 24px;
+}
+
+combobox button.combo:hover {
+    background-color: @hover@;
+    border-color: @hover-border@;
+}
+
+/* Text views / Console / JSON editor */
+textview,
+textview text {
+    background-color: @field@;
+    color: @text@;
+    caret-color: @text@;
+}
+
+textview border {
+    background-color: @field@;
+}
+
+scrolledwindow.bordered {
+    border: 1px solid @border@;
+    border-radius: 4px;
+}
+
+/* Tree views & Lists */
+treeview.view {
+    background-color: @field@;
+    color: @text@;
+}
+
+treeview.view:selected {
+    background-color: #3a7a80;
+    color: #ffffff;
+}
+
+treeview.view header button {
+    background-color: @alternate@;
+    color: @muted@;
+    border: none;
+    border-bottom: 1px solid @separator@;
+    border-radius: 0;
+    font-weight: 600;
+}
+
+list,
+list row {
+    background-color: transparent;
+    color: @text@;
+}
+
+list row:selected {
+    background-color: #3a7a80;
+    color: #ffffff;
+    border-radius: 4px;
+}
+
+list row:hover:not(:selected) {
+    background-color: @hover@;
+    border-radius: 4px;
+}
+
+/* Checkbuttons */
+checkbutton {
+    color: @text@;
+}
+
+checkbutton check {
+    background-color: @field@;
+    background-image: none;
+    border: 1px solid @check-border@;
+    border-radius: 3px;
+    min-width: 15px;
+    min-height: 15px;
+}
+
+checkbutton check:checked {
+    background-color: #3a7a80;
+    border-color: #3a7a80;
+    color: #ffffff;
+}
+
+/* Progress bars */
+progressbar trough {
+    background-color: @field@;
+    border: 1px solid @border@;
+    border-radius: 4px;
+    min-height: 8px;
+}
+
+progressbar progress {
+    background-color: #3a7a80;
+    border-radius: 3px;
+    min-height: 8px;
+}
+
+/* Scrollbars */
+scrollbar {
+    background-color: transparent;
+    background-image: none;
+    border-image: none;
+    border: none;
+    box-shadow: none;
+    -GtkScrollbar-has-backward-stepper: false;
+    -GtkScrollbar-has-forward-stepper: false;
+}
+
+scrollbar trough {
+    background-color: transparent;
+    background-image: none;
+    border-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+scrollbar button {
+    background-color: transparent;
+    background-image: none;
+    border-image: none;
+    border: none;
+    box-shadow: none;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+}
+
+scrollbar slider {
+    background-color: @scroll@;
+    background-image: none;
+    border-image: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 4px;
+    min-width: 8px;
+    min-height: 8px;
+    margin: 2px;
+}
+
+scrollbar slider:hover {
+    background-color: @scroll-hover@;
+    background-image: none;
+}
+
+/* Separators */
+separator {
+    background-color: @separator@;
+    min-height: 1px;
+    min-width: 1px;
+}
+
+/* Labels */
+.muted {
+    color: @muted@;
+}
+
+.error-text {
+    color: #e05d5d;
+}
+
+.title-label {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.heading-label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bold-label {
+    font-weight: 700;
+}
+
+.join-code-entry {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* Share bar */
+.share-bar {
+    background-color: @alternate@;
+    border: 1px solid @border@;
+    border-left: 3px solid #3a7a80;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* Downloads popover */
+popover.downloads-popup {
+    background-color: @window@;
+    border: 1px solid @border@;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.download-row {
+    background-color: @alternate@;
+    border: 1px solid @border@;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+/* Tile grid */
+.tile-grid {
+    background-color: @window@;
+}

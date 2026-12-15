@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  qt6:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -23,21 +23,47 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ninja-build libxcb-cursor0
       - name: build
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_BINDIR=.
-          cmake --build build
+          cmake -S . -B build-qt6 -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=qt6 -DBUILD_TESTING=ON -DCMAKE_INSTALL_BINDIR=.
+          cmake --build build-qt6
       - name: test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build-qt6 --output-on-failure
       - name: install
         run: |
-          cmake --install build --prefix "$PWD/dist"
-          cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 dist/lib/
-          if ! readelf -d dist/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
-          if [ ! -d dist/plugins ]; then echo "no Qt plugins deployed"; exit 1; fi
-          for f in dist/openkogama-launcher dist/plugins/*/*.so; do
+          cmake --install build-qt6 --prefix "$PWD/dist-qt6"
+          cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 dist-qt6/lib/
+          if ! readelf -d dist-qt6/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
+          if [ ! -d dist-qt6/plugins ]; then echo "no Qt plugins deployed"; exit 1; fi
+          for f in dist-qt6/openkogama-launcher dist-qt6/plugins/*/*.so; do
             [ -f "$f" ] || continue
             if env -u LD_LIBRARY_PATH ldd "$f" | grep -E "not found|=> /usr/lib[^ ]*/libQt6"; then
               echo "unresolved or host Qt library in $f"
               exit 1
             fi
           done
-          if objdump -T dist/openkogama-launcher dist/lib/*.so* dist/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
+          if objdump -T dist-qt6/openkogama-launcher dist-qt6/lib/*.so* dist-qt6/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
+
+  gtk3:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config \
+            libgtk-3-dev libcurl4-openssl-dev libzip-dev zlib1g-dev \
+            nlohmann-json3-dev xvfb
+      - name: build
+        run: |
+          cmake -S . -B build-gtk3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=gtk3 -DBUILD_TESTING=ON -DCMAKE_INSTALL_BINDIR=.
+          cmake --build build-gtk3
+      - name: test
+        run: xvfb-run -a ctest --test-dir build-gtk3 --output-on-failure
+      - name: install
+        run: |
+          cmake --install build-gtk3 --prefix "$PWD/dist-gtk3"
+          if ! readelf -d dist-gtk3/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
+          if env -u LD_LIBRARY_PATH ldd dist-gtk3/openkogama-launcher | grep -Ei "not found|libQt"; then
+            echo "unresolved or unexpected Qt library in GTK3 build"
+            exit 1
+          fi
+          if objdump -T dist-gtk3/openkogama-launcher | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
