@@ -796,14 +796,17 @@ bool MainWindow::hasRemoteGames() const {
 
 bool MainWindow::isInstanceInUse(const std::string &path) const {
     if (m_worlds && m_activeInstancePath == path) return true;
-    for (const auto &rc : m_remoteClients) {
-        if (rc.instancePath == path) {
-            if (auto p = rc.process.lock()) {
-                if (p->isRunning()) return true;
+    auto hasRunning = [&path](const std::vector<RemoteClient> &list) {
+        for (const auto &rc : list) {
+            if (rc.instancePath == path) {
+                if (auto p = rc.process.lock()) {
+                    if (p->isRunning()) return true;
+                }
             }
         }
-    }
-    return false;
+        return false;
+    };
+    return hasRunning(m_remoteClients) || hasRunning(m_worldClients);
 }
 
 void MainWindow::onInstallTriggered() {
@@ -969,9 +972,15 @@ void MainWindow::wireWorldsDialog(const std::string &path, const std::string &ex
     gtk_stack_set_visible_child_name(GTK_STACK(m_avatarsStack), "content");
     gtk_stack_set_visible_child_name(GTK_STACK(m_inventoryStack), "content");
 
+    m_worlds->onLaunchWorldRequested = [this](int world, const std::string &name,
+                                              const std::string &published, const std::string &mode) {
+        return launchWorldWithPicker(world, name, published, mode);
+    };
+
     m_worlds->onHostRequested = [this](int world, const std::string &name, std::shared_ptr<ChildProcess>) {
         const auto *inst = findInstance(m_activeInstancePath);
-        m_share->share(world, name, inst ? inst->version : "");
+        std::string ver = !m_lastWorldVersion.empty() ? m_lastWorldVersion : (inst ? inst->version : "");
+        m_share->share(world, name, ver);
     };
 
     int cur = gtk_notebook_get_current_page(GTK_NOTEBOOK(m_notebook));
@@ -1461,6 +1470,367 @@ bool MainWindow::offerMapClient(const std::string &published, const std::string 
         }
     }
     return true;
+}
+
+std::shared_ptr<ChildProcess> MainWindow::launchWorldWithPicker(int worldId, const std::string &worldName,
+                                                                const std::string &published,
+                                                                const std::string &mode) {
+    std::string publishedDate = Util::trim(published);
+    if (publishedDate.empty()) {
+        publishedDate = Settings::worldPublishedDate(worldId);
+    }
+    if (publishedDate.empty() && !worldName.empty()) {
+        publishedDate = Settings::lookupCachedArchiveMapDate(worldName);
+        if (!publishedDate.empty()) {
+            Settings::setWorldPublishedDate(worldId, publishedDate);
+        }
+    }
+
+    auto catalog = InstallDialog::parse(m_versionsJson);
+    auto best = publishedDate.empty() ? std::nullopt : InstallDialog::bestForDate(catalog, publishedDate);
+    int bestYear = best ? InstallDialog::yearOf(*best) : 0;
+    int mapYear = 0;
+    if (publishedDate.size() >= 4) {
+        int parsedYear = std::atoi(publishedDate.substr(0, 4).c_str());
+        if (parsedYear >= 2011 && parsedYear <= 2100) mapYear = parsedYear;
+    }
+    if (mapYear <= 0) mapYear = bestYear;
+
+    std::unordered_map<std::string, int> versionYears;
+    for (const auto &v : catalog) {
+        if (!v.version.empty() && v.timestamp > 0 && !versionYears.count(v.version)) {
+            versionYears[v.version] = InstallDialog::yearOf(v);
+        }
+    }
+
+    struct PickerRow {
+        bool downloadable = false;
+        std::string path;
+        std::string version;
+        std::string title;
+        std::string unity;
+        std::string status;
+        bool recommended = false;
+        bool current = false;
+        int weight = PANGO_WEIGHT_NORMAL;
+    };
+
+    bool hasInstalledRecommended = false;
+    std::string installedRecommendedVersion;
+    if (best) {
+        for (const auto &inst : m_instances) {
+            auto yit = versionYears.find(inst.version);
+            int yr = (yit != versionYears.end()) ? yit->second : 0;
+            bool exact = (inst.version == best->version);
+            bool sameYear = (bestYear > 0 && yr == bestYear);
+            if (exact || sameYear) {
+                hasInstalledRecommended = true;
+                if (exact || installedRecommendedVersion.empty()) {
+                    installedRecommendedVersion = inst.version;
+                }
+            }
+        }
+    }
+
+    std::vector<PickerRow> rows;
+    if (best && !hasInstalledRecommended) {
+        PickerRow r;
+        r.downloadable = true;
+        r.version = best->version;
+        r.title = "KoGaMa " + best->version;
+        r.unity = best->unityVersion;
+        r.status = I18n::tr("MainWindow", "Recommended (Download)");
+        r.recommended = true;
+        r.weight = PANGO_WEIGHT_BOLD;
+        rows.push_back(std::move(r));
+    }
+
+    std::vector<PickerRow> installedRows;
+    for (auto it = m_instances.rbegin(); it != m_instances.rend(); ++it) {
+        const auto &inst = *it;
+        PickerRow r;
+        r.path = inst.path;
+        r.version = inst.version;
+        r.title = versionTitle(inst.name, inst.version);
+        r.unity = inst.unityVersion;
+        r.current = (inst.path == m_activeInstancePath);
+        if (best) {
+            auto yit = versionYears.find(inst.version);
+            int yr = (yit != versionYears.end()) ? yit->second : 0;
+            r.recommended = (inst.version == best->version) || (bestYear > 0 && yr == bestYear);
+        }
+        if (r.recommended && r.current) {
+            r.status = I18n::tr("MainWindow", "Recommended") + " \xE2\x80\xA2 " + I18n::tr("MainWindow", "Current");
+            r.weight = PANGO_WEIGHT_BOLD;
+        } else if (r.recommended) {
+            r.status = I18n::tr("MainWindow", "Recommended");
+            r.weight = PANGO_WEIGHT_BOLD;
+        } else if (r.current) {
+            r.status = I18n::tr("MainWindow", "Current");
+        } else {
+            r.status = I18n::tr("MainWindow", "Installed");
+        }
+        installedRows.push_back(std::move(r));
+    }
+
+    std::stable_sort(installedRows.begin(), installedRows.end(), [&best](const PickerRow &a, const PickerRow &b) {
+        bool aExact = best && a.version == best->version;
+        bool bExact = best && b.version == best->version;
+        if (aExact != bExact) return aExact;
+        if (a.recommended != b.recommended) return a.recommended;
+        if (a.current != b.current) return a.current;
+        return false;
+    });
+
+    for (auto &r : installedRows) rows.push_back(std::move(r));
+    if (rows.empty()) return nullptr;
+
+    enum PickerCols { PC_ICON = 0, PC_TITLE, PC_UNITY, PC_STATUS, PC_WEIGHT, PC_INDEX, PC_NUM };
+
+    bool isEdit = (mode == "edit");
+    std::string primaryLaunch = isEdit ? I18n::tr("MainWindow", "Build") : I18n::tr("MainWindow", "Play");
+    std::string primaryDownload =
+        isEdit ? I18n::tr("MainWindow", "Download & Build") : I18n::tr("MainWindow", "Download & Play");
+
+    GtkWidget *dlg = gtk_dialog_new_with_buttons(
+        I18n::tr("MainWindow", "Choose version").c_str(), window(),
+        static_cast<GtkDialogFlags>(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
+        I18n::tr("MainWindow", "Cancel").c_str(), GTK_RESPONSE_CANCEL,
+        primaryLaunch.c_str(), GTK_RESPONSE_ACCEPT,
+        nullptr);
+    gtk_window_set_default_size(GTK_WINDOW(dlg), 520, 340);
+    GtkUtil::setWindowIcon(GTK_WINDOW(dlg), "/launch.png");
+
+    GtkWidget *okBtn = gtk_dialog_get_widget_for_response(GTK_DIALOG(dlg), GTK_RESPONSE_ACCEPT);
+    GtkUtil::addClass(okBtn, "primary");
+    gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_ACCEPT);
+
+    GtkWidget *area = gtk_dialog_get_content_area(GTK_DIALOG(dlg));
+    gtk_container_set_border_width(GTK_CONTAINER(area), 12);
+    gtk_box_set_spacing(GTK_BOX(area), 10);
+
+    std::string displayWorld = worldName.empty() ? ("#" + std::to_string(worldId)) : worldName;
+    std::string headerText;
+    if (best) {
+        std::string recVer = !installedRecommendedVersion.empty() ? installedRecommendedVersion : best->version;
+        if (mapYear > 0) {
+            headerText = I18n::fmt(
+                I18n::tr("MainWindow", "Recommended for \"%1\" (%2): KoGaMa %3"),
+                displayWorld, std::to_string(mapYear), recVer);
+        } else {
+            headerText = I18n::fmt(
+                I18n::tr("MainWindow", "Recommended for \"%1\": KoGaMa %2"),
+                displayWorld, recVer);
+        }
+    } else {
+        headerText = I18n::fmt(
+            I18n::tr("MainWindow", "Choose a KoGaMa version for \"%1\":"),
+            displayWorld);
+    }
+    GtkWidget *hdr = GtkUtil::makeLabel(headerText, true);
+    GtkUtil::addClass(hdr, "bold-label");
+    gtk_box_pack_start(GTK_BOX(area), hdr, FALSE, FALSE, 0);
+
+    GtkListStore *store = gtk_list_store_new(PC_NUM, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_STRING,
+                                             G_TYPE_STRING, G_TYPE_INT, G_TYPE_INT);
+    auto defaultIcon = Theme::icon("/unknown.png", 20, 20);
+    auto downloadIcon = Theme::icon("/install.png", 20, 20);
+    if (!downloadIcon) downloadIcon = refPixbuf(defaultIcon.get());
+
+    for (size_t i = 0; i < rows.size(); ++i) {
+        const auto &r = rows[i];
+        PixbufPtr instIcon;
+        if (!r.downloadable && !r.path.empty()) {
+            std::string iconFile = r.path + "/icon.png";
+            if (Util::fileExists(iconFile)) {
+                bool ok = false;
+                std::string raw = Util::readFile(iconFile, &ok);
+                if (ok) instIcon = ImageUtil::decodeAny(raw, 20, 20);
+            }
+        }
+        GdkPixbuf *pb = r.downloadable ? downloadIcon.get() : (instIcon ? instIcon.get() : defaultIcon.get());
+        GtkTreeIter it;
+        gtk_list_store_append(store, &it);
+        gtk_list_store_set(store, &it,
+                           PC_ICON, pb,
+                           PC_TITLE, r.title.c_str(),
+                           PC_UNITY, r.unity.c_str(),
+                           PC_STATUS, r.status.c_str(),
+                           PC_WEIGHT, r.weight,
+                           PC_INDEX, static_cast<gint>(i),
+                           -1);
+    }
+
+    GtkWidget *tree = gtk_tree_view_new_with_model(GTK_TREE_MODEL(store));
+    g_object_unref(store);
+    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(tree), TRUE);
+
+    {
+        GtkTreeViewColumn *col = gtk_tree_view_column_new();
+        gtk_tree_view_column_set_title(col, I18n::tr("MainWindow", "Version").c_str());
+        gtk_tree_view_column_set_expand(col, TRUE);
+        GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
+        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+        g_object_set(pr, "ypad", 4, nullptr);
+        g_object_set(tr, "ypad", 5, "xpad", 6, nullptr);
+        gtk_tree_view_column_pack_start(col, pr, FALSE);
+        gtk_tree_view_column_pack_start(col, tr, TRUE);
+        gtk_tree_view_column_add_attribute(col, pr, "pixbuf", PC_ICON);
+        gtk_tree_view_column_add_attribute(col, tr, "text", PC_TITLE);
+        gtk_tree_view_column_add_attribute(col, tr, "weight", PC_WEIGHT);
+        gtk_tree_view_append_column(GTK_TREE_VIEW(tree), col);
+    }
+    {
+        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+        g_object_set(tr, "ypad", 5, "xpad", 6, nullptr);
+        GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes(
+            "Unity", tr, "text", PC_UNITY, nullptr);
+        gtk_tree_view_append_column(GTK_TREE_VIEW(tree), col);
+    }
+    {
+        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+        g_object_set(tr, "ypad", 5, "xpad", 6, nullptr);
+        GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes(
+            I18n::tr("MainWindow", "Status").c_str(), tr, "text", PC_STATUS, "weight", PC_WEIGHT, nullptr);
+        gtk_tree_view_append_column(GTK_TREE_VIEW(tree), col);
+    }
+
+    GtkWidget *scrolled = gtk_scrolled_window_new(nullptr, nullptr);
+    GtkUtil::addClass(scrolled, "bordered");
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_container_add(GTK_CONTAINER(scrolled), tree);
+    gtk_box_pack_start(GTK_BOX(area), scrolled, TRUE, TRUE, 0);
+
+    struct PickerCtx {
+        const std::vector<PickerRow> *rows;
+        GtkWidget *okBtn;
+        std::string launchText;
+        std::string downloadText;
+        int selectedIdx;
+    } ctx{&rows, okBtn, primaryLaunch, primaryDownload, 0};
+
+    auto updateOk = [](GtkTreeSelection *sel, gpointer d) {
+        auto *c = static_cast<PickerCtx *>(d);
+        GtkTreeModel *m = nullptr;
+        GtkTreeIter it;
+        if (gtk_tree_selection_get_selected(sel, &m, &it)) {
+            gint idx = -1;
+            gtk_tree_model_get(m, &it, PC_INDEX, &idx, -1);
+            c->selectedIdx = idx;
+            bool valid = (idx >= 0 && static_cast<size_t>(idx) < c->rows->size());
+            gtk_widget_set_sensitive(c->okBtn, valid ? TRUE : FALSE);
+            if (valid) {
+                const auto &r = (*c->rows)[static_cast<size_t>(idx)];
+                gtk_button_set_label(GTK_BUTTON(c->okBtn),
+                                     r.downloadable ? c->downloadText.c_str() : c->launchText.c_str());
+            }
+        } else {
+            c->selectedIdx = -1;
+            gtk_widget_set_sensitive(c->okBtn, FALSE);
+        }
+    };
+
+    GtkTreeSelection *sel = gtk_tree_view_get_selection(GTK_TREE_VIEW(tree));
+    gtk_tree_selection_set_mode(sel, GTK_SELECTION_SINGLE);
+    g_signal_connect(sel, "changed", G_CALLBACK(+[](GtkTreeSelection *s, gpointer d) {
+        auto *c = static_cast<PickerCtx *>(d);
+        GtkTreeModel *m = nullptr;
+        GtkTreeIter it;
+        if (gtk_tree_selection_get_selected(s, &m, &it)) {
+            gint idx = -1;
+            gtk_tree_model_get(m, &it, PC_INDEX, &idx, -1);
+            c->selectedIdx = idx;
+            bool valid = (idx >= 0 && static_cast<size_t>(idx) < c->rows->size());
+            gtk_widget_set_sensitive(c->okBtn, valid ? TRUE : FALSE);
+            if (valid) {
+                const auto &r = (*c->rows)[static_cast<size_t>(idx)];
+                gtk_button_set_label(GTK_BUTTON(c->okBtn),
+                                     r.downloadable ? c->downloadText.c_str() : c->launchText.c_str());
+            }
+        } else {
+            c->selectedIdx = -1;
+            gtk_widget_set_sensitive(c->okBtn, FALSE);
+        }
+    }), &ctx);
+
+    g_signal_connect(tree, "row-activated",
+                     G_CALLBACK(+[](GtkTreeView *, GtkTreePath *, GtkTreeViewColumn *, gpointer d) {
+                         gtk_dialog_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+                     }), dlg);
+
+    GtkTreePath *firstPath = gtk_tree_path_new_from_indices(0, -1);
+    gtk_tree_selection_select_path(sel, firstPath);
+    gtk_tree_path_free(firstPath);
+    updateOk(sel, &ctx);
+
+    gtk_widget_show_all(dlg);
+    gtk_widget_grab_focus(tree);
+    gint resp = gtk_dialog_run(GTK_DIALOG(dlg));
+    gtk_widget_destroy(dlg);
+
+    if (resp != GTK_RESPONSE_ACCEPT || ctx.selectedIdx < 0 ||
+        static_cast<size_t>(ctx.selectedIdx) >= rows.size()) {
+        return nullptr;
+    }
+
+    const PickerRow chosen = rows[static_cast<size_t>(ctx.selectedIdx)];
+    std::string chosenPath;
+    if (chosen.downloadable) {
+        if (!best || m_installing) return nullptr;
+        m_installing = true;
+        gtk_widget_set_sensitive(m_addVersionBtn, FALSE);
+        InstallProgressDialog prog(window(), *best, best->version);
+        bool ok = prog.run();
+        m_installing = false;
+        gtk_widget_set_sensitive(m_addVersionBtn, TRUE);
+        if (!ok || prog.installedPath().empty()) return nullptr;
+        chosenPath = prog.installedPath();
+        bool keepActive = (m_worlds && m_worlds->hasRunningGames()) || hasRemoteGames();
+        loadInstances(keepActive ? m_activeInstancePath : chosenPath);
+    } else {
+        chosenPath = chosen.path;
+    }
+
+    std::string exe = prepareInstanceExe(chosenPath);
+    if (exe.empty()) {
+        GtkUtil::warningBox(window(), I18n::tr("MainWindow", "Launch"),
+                            I18n::tr("MainWindow", "Could not find a playable client in this version folder."));
+        return nullptr;
+    }
+
+    std::string verKey = AssetInstaller::versionOf(chosenPath);
+    if (!m_localReady || (!verKey.empty() && !m_checkedVersions.count(verKey))) {
+        if (!startLocalServer(verKey)) return nullptr;
+    }
+
+    const auto *inst = findInstance(chosenPath);
+    std::string chosenVer = inst ? inst->version : chosen.version;
+    m_lastWorldVersion = chosenVer;
+
+    bool anyRunning = (m_worlds && m_worlds->hasRunningGames()) || hasRemoteGames();
+    if (!anyRunning && chosenPath != m_activeInstancePath) {
+        m_activeInstancePath = chosenPath;
+        Settings::setLastInstance(chosenPath);
+        for (size_t i = 0; i < m_instances.size(); ++i) {
+            if (m_instances[i].path == chosenPath) {
+                m_updatingCombo = true;
+                gtk_combo_box_set_active(GTK_COMBO_BOX(m_versionCombo), static_cast<gint>(i));
+                m_updatingCombo = false;
+                break;
+            }
+        }
+        if (m_worlds) m_worlds->setInstance(chosenPath, exe, m_localServer, false);
+        if (m_share) m_share->setVersion(chosenVer);
+    }
+
+    auto client = GameLauncher::start(chosenPath, exe, LocalServerUrl, mode, worldId, window());
+    if (!client) return nullptr;
+
+    m_worldClients.erase(std::remove_if(m_worldClients.begin(), m_worldClients.end(),
+                                        [](const RemoteClient &rc) { return rc.process.expired(); }),
+                         m_worldClients.end());
+    m_worldClients.push_back({chosenPath, client});
+    return client;
 }
 
 void MainWindow::editServerSettings() {

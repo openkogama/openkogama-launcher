@@ -85,6 +85,8 @@ private:
 
     void openImport(const ImportRequest &request, bool askConfirm, const std::string &thumbnailUrl);
     bool offerMapClient(const std::string &published, const std::string &mapName, bool explicitRequest);
+    std::shared_ptr<ChildProcess> launchWorldWithPicker(int worldId, const std::string &worldName,
+                                                        const std::string &published, const std::string &mode);
     void editServerSettings();
     void waitForServerStopAndRestart();
     bool handleCloseRequest();
@@ -161,10 +163,12 @@ private:
     std::vector<InstanceEntry> m_instances;
     std::string m_versionsJson;
     std::string m_activeInstancePath;
+    std::string m_lastWorldVersion;
     std::string m_versionFilterText;
     std::shared_ptr<ChildProcess> m_localServer;
     std::set<std::string> m_checkedVersions;
     std::vector<RemoteClient> m_remoteClients;
+    std::vector<RemoteClient> m_worldClients;
 
     bool m_localReady = false;
     bool m_installing = false;

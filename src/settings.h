@@ -76,4 +76,9 @@ void setProtonPath(const QString &path);
 bool askMapClientVersion();
 void setAskMapClientVersion(bool enabled);
 
+QString worldPublishedDate(int worldId);
+void setWorldPublishedDate(int worldId, const QString &published);
+void removeWorldPublishedDate(int worldId);
+QString lookupCachedArchiveMapDate(const QString &worldName);
+
 }

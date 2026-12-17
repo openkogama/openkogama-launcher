@@ -1,5 +1,6 @@
 #include "downloadmanager.h"
 #include "contentimporter.h"
+#include "settings.h"
 
 #include <QApplication>
 #include <QHBoxLayout>
@@ -242,6 +243,8 @@ void DownloadManager::startJob(int index)
                     entry.percent = 100;
                     entry.importedId = id;
                     entry.error.clear();
+                    if (entry.request.kind == "map" && id > 0 && !entry.request.published.isEmpty())
+                        Settings::setWorldPublishedDate(id, entry.request.published);
                     emit jobCompleted(entry.request.kind, id, entry.thumbnailUrl);
                     scheduleSettle(entry.request.kind, id);
                 } else {

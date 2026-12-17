@@ -84,4 +84,9 @@ void setAskMapClientVersion(bool on);
 std::string protonPath();
 void setProtonPath(const std::string &path);
 
+std::string worldPublishedDate(int worldId);
+void setWorldPublishedDate(int worldId, const std::string &published);
+void removeWorldPublishedDate(int worldId);
+std::string lookupCachedArchiveMapDate(const std::string &worldName);
+
 } // namespace Settings

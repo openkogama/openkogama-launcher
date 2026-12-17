@@ -38,6 +38,7 @@ public:
     void refreshAfterImport(const QString &kind, int select);
     void setArchiveThumbnail(int world, const QUrl &url);
     void setHostedWorld(int world);
+    void setWorldLauncher(std::function<QProcess *(int world, const QString &name, const QString &published, const QString &mode)> launcher);
     void reject() override;
 
 signals:
@@ -130,6 +131,7 @@ private:
     int m_activeAvatars = 0;
     int m_avatarGeneration = 0;
     QList<QPair<QAction *, const char *>> m_actionTexts;
+    std::function<QProcess *(int world, const QString &name, const QString &published, const QString &mode)> m_worldLauncher;
 };
 
 #endif // WORLDSDIALOG_H

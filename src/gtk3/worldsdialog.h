@@ -26,7 +26,7 @@ public:
     GtkWidget *inventoryPage() const { return m_inventoryTab; }
 
     void setInstance(const std::string &path, const std::string &exe,
-                     const std::shared_ptr<ChildProcess> &server);
+                     const std::shared_ptr<ChildProcess> &server, bool reloadWorlds = true);
     void setHostedWorld(int world);
     bool hasRunningGames() const;
 
@@ -39,6 +39,9 @@ public:
     void stopServer();
 
     std::function<void(int world, const std::string &name, std::shared_ptr<ChildProcess> client)> onHostRequested;
+    std::function<std::shared_ptr<ChildProcess>(int world, const std::string &name,
+                                                const std::string &published, const std::string &mode)>
+        onLaunchWorldRequested;
 
 private:
     // Worlds
@@ -104,6 +107,7 @@ private:
     bool m_hasAvatarEditor = true;
     int m_hostedWorld = 0;
     int m_revision = -1;
+    std::unordered_map<int, std::string> m_worldPublished;
     std::vector<std::weak_ptr<ChildProcess>> m_clients;
 
     // Worlds tab widgets

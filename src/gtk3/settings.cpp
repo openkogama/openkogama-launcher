@@ -4,9 +4,12 @@
 #include "core/util.h"
 
 #include <glib.h>
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <sstream>
 
@@ -463,6 +466,107 @@ void setProtonPath(const std::string &path) {
     auto ini = loadIni();
     ini.setString("runtime", "protonPath", path);
     ini.save();
+}
+
+std::string worldPublishedDate(int worldId) {
+    if (worldId <= 0) return {};
+    return Util::trim(loadIni().getString("worldDates", std::to_string(worldId)));
+}
+
+void setWorldPublishedDate(int worldId, const std::string &published) {
+    if (worldId <= 0) return;
+    std::string trimmed = Util::trim(published);
+    if (trimmed.empty()) return;
+    auto ini = loadIni();
+    ini.setString("worldDates", std::to_string(worldId), trimmed);
+    ini.save();
+}
+
+void removeWorldPublishedDate(int worldId) {
+    if (worldId <= 0) return;
+    auto ini = loadIni();
+    auto sit = ini.sections.find("worldDates");
+    if (sit == ini.sections.end()) return;
+    if (sit->second.erase(std::to_string(worldId)) > 0) {
+        if (sit->second.empty()) ini.sections.erase(sit);
+        ini.save();
+    }
+}
+
+std::string lookupCachedArchiveMapDate(const std::string &worldName) {
+    auto normalizeName = [](const std::string &s) {
+        std::string out;
+        out.reserve(s.size());
+        bool prevSpace = true;
+        for (unsigned char c : s) {
+            if (std::isspace(c)) {
+                if (!prevSpace) {
+                    out.push_back(' ');
+                    prevSpace = true;
+                }
+            } else {
+                out.push_back(static_cast<char>(std::tolower(c)));
+                prevSpace = false;
+            }
+        }
+        if (!out.empty() && out.back() == ' ') out.pop_back();
+        return out;
+    };
+
+    std::string target = normalizeName(worldName);
+    if (target.empty()) return {};
+
+    std::string cacheDir = Paths::data() + "/cache/archive";
+    if (!Util::dirExists(cacheDir)) return {};
+
+    std::error_code ec;
+    std::vector<std::string> files;
+    for (const auto &entry : std::filesystem::directory_iterator(cacheDir, ec)) {
+        if (!entry.is_regular_file()) continue;
+        std::string fn = entry.path().filename().string();
+        if (Util::startsWith(fn, "maps-") && Util::endsWith(fn, "-index.json")) {
+            files.push_back(entry.path().string());
+        }
+    }
+    std::sort(files.begin(), files.end());
+
+    std::string fallbackDate;
+    for (const auto &file : files) {
+        bool ok = false;
+        std::string raw = Util::readFile(file, &ok);
+        if (!ok || raw.empty()) continue;
+        auto doc = nlohmann::json::parse(raw, nullptr, false);
+        if (!doc.is_object() || !doc.contains("fields") || !doc["fields"].is_array() ||
+            !doc.contains("rows") || !doc["rows"].is_array()) {
+            continue;
+        }
+        int nameIdx = -1;
+        int pubIdx = -1;
+        const auto &fields = doc["fields"];
+        for (size_t i = 0; i < fields.size(); ++i) {
+            if (!fields[i].is_string()) continue;
+            std::string f = fields[i].get<std::string>();
+            if (f == "name") nameIdx = static_cast<int>(i);
+            else if (f == "published") pubIdx = static_cast<int>(i);
+        }
+        if (nameIdx < 0 || pubIdx < 0) continue;
+
+        size_t need = static_cast<size_t>(std::max(nameIdx, pubIdx)) + 1;
+        for (const auto &row : doc["rows"]) {
+            if (!row.is_array() || row.size() < need) continue;
+            if (!row[static_cast<size_t>(nameIdx)].is_string() || !row[static_cast<size_t>(pubIdx)].is_string()) {
+                continue;
+            }
+            std::string pub = Util::trim(row[static_cast<size_t>(pubIdx)].get<std::string>());
+            if (pub.empty()) continue;
+            std::string rowName = row[static_cast<size_t>(nameIdx)].get<std::string>();
+            if (rowName == worldName) return pub;
+            if (fallbackDate.empty() && normalizeName(rowName) == target) {
+                fallbackDate = pub;
+            }
+        }
+    }
+    return fallbackDate;
 }
 
 } // namespace Settings

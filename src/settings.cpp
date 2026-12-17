@@ -3,6 +3,11 @@
 #include "tunnel.h"
 
 #include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QUrl>
 #include <QVersionNumber>
@@ -289,6 +294,69 @@ bool askMapClientVersion()
 void setAskMapClientVersion(bool enabled)
 {
     store().setValue("archive/askMapClientVersion", enabled);
+}
+
+QString worldPublishedDate(int worldId)
+{
+    if (worldId <= 0) return {};
+    return store().value("worldDates/" + QString::number(worldId)).toString().trimmed();
+}
+
+void setWorldPublishedDate(int worldId, const QString &published)
+{
+    const QString trimmed = published.trimmed();
+    if (worldId <= 0 || trimmed.isEmpty()) return;
+    store().setValue("worldDates/" + QString::number(worldId), trimmed);
+}
+
+void removeWorldPublishedDate(int worldId)
+{
+    if (worldId <= 0) return;
+    store().remove("worldDates/" + QString::number(worldId));
+}
+
+QString lookupCachedArchiveMapDate(const QString &worldName)
+{
+    auto normalizeName = [](const QString &s) {
+        return s.simplified().toLower();
+    };
+    const QString target = normalizeName(worldName);
+    if (target.isEmpty()) return {};
+
+    QDir dir(Paths::data() + "/cache/archive");
+    if (!dir.exists()) return {};
+
+    const QStringList files = dir.entryList({"maps-*-index.json"}, QDir::Files, QDir::Name);
+    QString fallbackDate;
+    for (const QString &fileName : files) {
+        QFile file(dir.filePath(fileName));
+        if (!file.open(QIODevice::ReadOnly)) continue;
+        const QJsonObject doc = QJsonDocument::fromJson(file.readAll()).object();
+        const QJsonArray fields = doc.value("fields").toArray();
+        const QJsonArray rows = doc.value("rows").toArray();
+        int nameIdx = -1;
+        int pubIdx = -1;
+        for (int i = 0; i < fields.size(); ++i) {
+            const QString f = fields.at(i).toString();
+            if (f == "name") nameIdx = i;
+            else if (f == "published") pubIdx = i;
+        }
+        if (nameIdx < 0 || pubIdx < 0) continue;
+
+        const int need = std::max(nameIdx, pubIdx) + 1;
+        for (const QJsonValue &rv : rows) {
+            const QJsonArray row = rv.toArray();
+            if (row.size() < need) continue;
+            const QString pub = row.at(pubIdx).toString().trimmed();
+            if (pub.isEmpty()) continue;
+            const QString rowName = row.at(nameIdx).toString();
+            if (rowName == worldName) return pub;
+            if (fallbackDate.isEmpty() && normalizeName(rowName) == target) {
+                fallbackDate = pub;
+            }
+        }
+    }
+    return fallbackDate;
 }
 
 }

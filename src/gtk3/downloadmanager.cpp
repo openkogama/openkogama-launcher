@@ -1,4 +1,5 @@
 #include "downloadmanager.h"
+#include "settings.h"
 #include "core/gtkutil.h"
 #include "core/i18n.h"
 #include "core/util.h"
@@ -204,6 +205,9 @@ void DownloadManager::startEntry(size_t idx) {
                     e.importedId = importedId;
                     completedKind = e.request.kind;
                     completedThumb = e.thumbnailUrl;
+                    if (e.request.kind == "map" && importedId > 0 && !e.request.published.empty()) {
+                        Settings::setWorldPublishedDate(importedId, e.request.published);
+                    }
                     wasCompleted = true;
                 } else {
                     e.state = DownloadEntry::Failed;

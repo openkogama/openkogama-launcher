@@ -5,6 +5,7 @@
 #include "paths.h"
 #include "playerprofile.h"
 #include "serverconfigdialog.h"
+#include "settings.h"
 #include "theme.h"
 #include "webplayerruntime.h"
 #include "core/gtkutil.h"
@@ -87,7 +88,7 @@ void WorldsDialog::stopServer() {
 }
 
 void WorldsDialog::setInstance(const std::string &path, const std::string &exe,
-                               const std::shared_ptr<ChildProcess> &server) {
+                               const std::shared_ptr<ChildProcess> &server, bool reloadWorlds) {
     m_path = path;
     m_exe = exe;
     if (server) m_server = server;
@@ -98,7 +99,7 @@ void WorldsDialog::setInstance(const std::string &path, const std::string &exe,
     std::string unity = meta.is_object() ? JsonUtil::get(meta, "unityVersion", "") : "";
     m_hasAvatarEditor = !(WebPlayerRuntime::isWebPlayerFile(exe) && Util::startsWith(unity, "3.4"));
     updateAvatarActions();
-    loadWorlds(0, false);
+    if (reloadWorlds) loadWorlds(0, false);
 }
 
 void WorldsDialog::setHostedWorld(int world) {
@@ -234,6 +235,7 @@ void WorldsDialog::loadWorlds(int selectId, bool refreshPictures) {
         }
 
         m_worldsGrid->clear();
+        m_worldPublished.clear();
         auto ph = ImageUtil::placeholder(TileGrid::WideImageW, TileGrid::WideImageH, Theme::dark());
 
         for (const auto &w : arr) {
@@ -241,6 +243,8 @@ void WorldsDialog::loadWorlds(int selectId, bool refreshPictures) {
             int id = JsonUtil::get(w, "id", 0);
             std::string name = JsonUtil::get(w, "name", "");
             bool plat = JsonUtil::get(w, "platformer", false);
+            std::string pubAt = JsonUtil::get(w, "publishedAt", "");
+            if (id > 0 && !pubAt.empty()) m_worldPublished[id] = pubAt;
 
             std::vector<std::string> tipLines = {name};
             auto addDate = [&](const char *key, const char *label) {
@@ -661,7 +665,11 @@ void WorldsDialog::deleteSelectedWorlds() {
         return;
     }
     std::vector<int> ids;
-    for (size_t i : sel) ids.push_back(m_worldsGrid->item(i).id);
+    for (size_t i : sel) {
+        int id = m_worldsGrid->item(i).id;
+        ids.push_back(id);
+        Settings::removeWorldPublishedDate(id);
+    }
     deleteBatch("/api/worlds/delete", ids, [this]() { loadWorlds(0, false); });
 }
 
@@ -1508,7 +1516,20 @@ void WorldsDialog::refreshAfterImport(const std::string &kind, int select) {
 }
 
 std::shared_ptr<ChildProcess> WorldsDialog::launch(const std::string &mode, int world) {
-    auto client = GameLauncher::start(m_path, m_exe, LocalServerUrl, mode, world, m_owner);
+    std::shared_ptr<ChildProcess> client;
+    if (mode != "avatar" && world > 0 && onLaunchWorldRequested) {
+        std::string worldName;
+        int idx = m_worldsGrid ? m_worldsGrid->findById(world) : -1;
+        if (idx >= 0) worldName = m_worldsGrid->item(static_cast<size_t>(idx)).title;
+        std::string published = Settings::worldPublishedDate(world);
+        if (published.empty()) {
+            auto pit = m_worldPublished.find(world);
+            if (pit != m_worldPublished.end()) published = pit->second;
+        }
+        client = onLaunchWorldRequested(world, worldName, published, mode);
+    } else {
+        client = GameLauncher::start(m_path, m_exe, LocalServerUrl, mode, world, m_owner);
+    }
     if (client) {
         m_clients.erase(std::remove_if(m_clients.begin(), m_clients.end(),
                                        [](const auto &w) { return w.expired(); }),

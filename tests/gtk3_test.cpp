@@ -1098,6 +1098,32 @@ void test_pluginsPageHandlesNullJsonErrorAndDestruction() {
 
 } // namespace
 
+void test_worldPublishedDateAndArchiveLookup() {
+    resetTestEnv();
+    CHECK(Settings::worldPublishedDate(7).empty());
+    Settings::setWorldPublishedDate(7, "2019-04-29");
+    CHECK_EQ(Settings::worldPublishedDate(7), std::string("2019-04-29"));
+    Settings::removeWorldPublishedDate(7);
+    CHECK(Settings::worldPublishedDate(7).empty());
+
+    std::string cacheDir = Paths::data() + "/cache/archive";
+    Util::ensureDir(cacheDir);
+    std::string idxJson = R"({
+        "fields": ["id", "name", "published"],
+        "rows": [
+            ["1", ">WAR 4<", "2025-11-24"],
+            ["2", "Granny - Horror Game [REMAKE]", "2018-05-12"],
+            ["3", "Empty Date Map", ""]
+        ]
+    })";
+    CHECK(Util::writeFileAtomic(cacheDir + "/maps-community-1-index.json", idxJson));
+
+    CHECK_EQ(Settings::lookupCachedArchiveMapDate(">WAR 4<"), std::string("2025-11-24"));
+    CHECK_EQ(Settings::lookupCachedArchiveMapDate("Granny - Horror Game  [REMAKE]"), std::string("2018-05-12"));
+    CHECK(Settings::lookupCachedArchiveMapDate("Empty Date Map").empty());
+    CHECK(Settings::lookupCachedArchiveMapDate("Unknown World").empty());
+}
+
 int main(int argc, char *argv[]) {
     // Self-reexec modes for mocking tunnel & game client
     if (argc >= 2 && std::string_view(argv[1]) == "tunnel") {
@@ -1151,6 +1177,7 @@ int main(int argc, char *argv[]) {
         {"v1104ArchiveItemsBrowseAndFilter", test_v1104ArchiveItemsBrowseAndFilter},
         {"linksSchemeRegistrationAndForwarding", test_linksSchemeRegistrationAndForwarding},
         {"pluginsPageHandlesNullJsonErrorAndDestruction", test_pluginsPageHandlesNullJsonErrorAndDestruction},
+        {"worldPublishedDateAndArchiveLookup", test_worldPublishedDateAndArchiveLookup},
     };
 
     for (const auto &c : cases) {
