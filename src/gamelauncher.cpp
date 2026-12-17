@@ -255,6 +255,10 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
 
     std::function<QStringList(const QString &)> arguments;
     if (WebPlayerRuntime::isWebPlayerFile(exe)) {
+        if ((local || viaCode) && !WebPlayerRuntime::ensurePolicyPort(parent)) {
+            client->deleteLater();
+            return nullptr;
+        }
         QFile meta(QDir(path).filePath("instance.json"));
         QJsonObject info;
         if (meta.open(QIODevice::ReadOnly)) info = QJsonDocument::fromJson(meta.readAll()).object();

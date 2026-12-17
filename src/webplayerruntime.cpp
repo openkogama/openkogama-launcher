@@ -11,9 +11,14 @@
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QProcess>
 #include <QProgressDialog>
+#include <QPushButton>
 #include <QSet>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QtCore/private/qzipreader_p.h>
+#include <memory>
 
 namespace {
 
@@ -151,6 +156,76 @@ bool install(const Piece &piece, QWidget *parent) {
     return true;
 }
 
+#ifndef Q_OS_WIN
+constexpr quint16 PolicyPort = 843;
+const QByteArray PolicyXml =
+    QByteArrayLiteral("<?xml version=\"1.0\"?><cross-domain-policy><allow-access-from domain=\"*\" to-ports=\"*\"/></cross-domain-policy>") + '\0';
+
+int unprivilegedPortStart() {
+    QFile f("/proc/sys/net/ipv4/ip_unprivileged_port_start");
+    if (!f.open(QIODevice::ReadOnly)) return 1024;
+    bool ok = false;
+    int v = QString::fromLatin1(f.readAll()).trimmed().toInt(&ok);
+    return ok ? v : 1024;
+}
+
+bool isPolicyPortListening() {
+    QTcpSocket probe;
+    probe.connectToHost(QHostAddress::LocalHost, PolicyPort);
+    const bool open = probe.waitForConnected(150);
+    probe.abort();
+    return open;
+}
+
+bool startFallbackPolicyServer() {
+    if (isPolicyPortListening()) return true;
+    static QList<QTcpServer *> servers;
+    auto bindOne = [](quint16 port) -> bool {
+        auto *srv = new QTcpServer(QCoreApplication::instance());
+        if (!srv->listen(QHostAddress::LocalHost, port)) {
+            srv->deleteLater();
+            return false;
+        }
+        QObject::connect(srv, &QTcpServer::newConnection, srv, [srv]() {
+            while (QTcpSocket *client = srv->nextPendingConnection()) {
+                QObject::connect(client, &QTcpSocket::disconnected, client, &QObject::deleteLater);
+                auto buf = std::make_shared<QByteArray>();
+                QObject::connect(client, &QTcpSocket::readyRead, client, [client, buf]() {
+                    buf->append(client->read(1024 - buf->size()));
+                    if (buf->contains('\0') || buf->size() >= 1024) {
+                        if (buf->startsWith("<policy-file-request/>"))
+                            client->write(PolicyXml);
+                        client->disconnectFromHost();
+                    }
+                });
+            }
+        });
+        servers.append(srv);
+        return true;
+    };
+    const bool ok = bindOne(PolicyPort);
+    if (ok) {
+        bindOne(844);
+        bindOne(845);
+    }
+    return ok;
+}
+
+bool enablePort843WithPkexec() {
+    QProcess proc;
+    proc.start("pkexec", {
+        "sh", "-c",
+        "printf 'net.ipv4.ip_unprivileged_port_start=843\\n' > /etc/sysctl.d/99-openkogama-webplayer.conf "
+        "&& sysctl -w net.ipv4.ip_unprivileged_port_start=843"
+    });
+    if (!proc.waitForStarted(3000)) return false;
+    QEventLoop loop;
+    QObject::connect(&proc, &QProcess::finished, &loop, &QEventLoop::quit);
+    if (proc.state() != QProcess::NotRunning) loop.exec();
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && unprivilegedPortStart() <= int(PolicyPort);
+}
+#endif
+
 }
 
 bool WebPlayerRuntime::isWebPlayerFile(const QString &name) {
@@ -163,4 +238,44 @@ bool WebPlayerRuntime::ensureInstalled(QWidget *parent, const QString &file) {
     if (engineFamily(file) == "5.x.x" && !installed(Unity5) && !install(Unity5, parent)) return false;
     registerRuntime();
     return true;
+}
+
+bool WebPlayerRuntime::ensurePolicyPort(QWidget *parent) {
+#ifdef Q_OS_WIN
+    Q_UNUSED(parent);
+    return true;
+#else
+    if (isPolicyPortListening()) return true;
+    if (unprivilegedPortStart() <= int(PolicyPort)) {
+        startFallbackPolicyServer();
+        return true;
+    }
+    QMessageBox box(parent);
+    box.setWindowTitle("Unity Web Player");
+    box.setIcon(QMessageBox::Question);
+    box.setText(QCoreApplication::translate("WebPlayerRuntime",
+        "Older Unity Web Player versions (such as 1.9.0.1) need TCP port 843 for their socket policy, "
+        "otherwise the game shows \"Connection Lost\".\n\n"
+        "Linux restricts ports below 1024 by default. Enable port 843 now? "
+        "(Standard system ports like 22, 80, and 443 stay protected.)"));
+    QPushButton *enableBtn = box.addButton(QCoreApplication::translate("WebPlayerRuntime", "Enable port 843"), QMessageBox::AcceptRole);
+    QPushButton *anywayBtn = box.addButton(QCoreApplication::translate("WebPlayerRuntime", "Launch anyway"), QMessageBox::ActionRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(enableBtn);
+    box.exec();
+
+    if (box.clickedButton() == anywayBtn) return true;
+    if (box.clickedButton() != enableBtn) return false;
+
+    if (!enablePort843WithPkexec()) {
+        Dialogs::warning(parent, "Unity Web Player", QCoreApplication::translate("WebPlayerRuntime",
+            "Could not enable port 843 automatically.\n\n"
+            "You can enable it manually in a terminal:\n"
+            "echo 'net.ipv4.ip_unprivileged_port_start=843' | sudo tee /etc/sysctl.d/99-openkogama-webplayer.conf\n"
+            "sudo sysctl --system"));
+        return false;
+    }
+    startFallbackPolicyServer();
+    return true;
+#endif
 }

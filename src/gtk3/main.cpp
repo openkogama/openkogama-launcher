@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "theme.h"
 #include "updater.h"
+#include "webplayerruntime.h"
 #include "core/http.h"
 #include "core/util.h"
 
@@ -41,6 +42,7 @@ int main(int argc, char *argv[]) {
     }
 
     gtk_main();
+    WebPlayerRuntime::stopPolicyServer();
     Links::stopListening();
     return 0;
 }

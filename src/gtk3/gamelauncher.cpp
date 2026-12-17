@@ -239,6 +239,9 @@ std::shared_ptr<ChildProcess> start(
             GtkUtil::infoBox(parent, title, I18n::tr("GameLauncher", "This version has no avatar editor."));
             return nullptr;
         }
+        if ((local || viaCode) && !WebPlayerRuntime::ensurePolicyPort(parent)) {
+            return nullptr;
+        }
         std::string webFile = path + "/" + exe;
         auto patchNotes = ClientPatches::applyWeb(webFile);
         notes.insert(notes.end(), patchNotes.begin(), patchNotes.end());
