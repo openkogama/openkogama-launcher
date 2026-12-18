@@ -181,6 +181,7 @@ else()
     set(LAUNCHER_ZLIB ZLIB::ZLIB)
 endif()
 
+target_include_directories(openkogama-launcher PRIVATE src)
 target_link_libraries(openkogama-launcher
     PRIVATE
         ${LAUNCHER_ZLIB}

@@ -1,4 +1,5 @@
 #include "sharebar.h"
+#include "account.h"
 #include "launchdialog.h"
 #include "serverconfigdialog.h"
 #include "settings.h"
@@ -87,6 +88,7 @@ ShareBar::ShareBar(QWidget *parent)
     connect(m_newCode, &QPushButton::clicked, this, &ShareBar::newCode);
     connect(m_settings, &QPushButton::clicked, this, &ShareBar::settingsRequested);
     connect(m_stop, &QPushButton::clicked, this, &ShareBar::stop);
+    connect(Account::events(), &AccountEvents::changed, this, &ShareBar::introduce);
     hide();
 }
 
@@ -209,6 +211,7 @@ void ShareBar::heard(const QString &word, const QString &rest)
     if (word == "code") {
         m_codeText = Tunnel::normalize(rest);
         m_slow->stop();
+        introduce();
         if (m_listed && !m_codeText.isEmpty()) {
             emit listed(Tunnel::address(m_codeText), m_title);
             sendThumbnail(UploadTries);
@@ -221,6 +224,27 @@ void ShareBar::heard(const QString &word, const QString &rest)
             : rest.startsWith("rendezvous") ? tr("the OpenKogama P2P servers can't be reached") : rest;
     }
     refresh();
+}
+
+void ShareBar::introduce()
+{
+    if (address().isEmpty() || Account::name().isEmpty()) return;
+    if (!m_net) m_net = new QNetworkAccessManager(this);
+    QNetworkRequest request{QUrl(Settings::accountsUrl() + "/ticket")};
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setTransferTimeout(8000);
+    const QJsonObject body{{"token", Account::session()}, {"server", address()}};
+    QNetworkReply *reply = m_net->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, code = m_codeText]() {
+        reply->deleteLater();
+        const QString ticket = QJsonDocument::fromJson(reply->readAll()).object().value("ticket").toString();
+        if (ticket.isEmpty() || code != m_codeText) return;
+        QNetworkRequest local{QUrl(LocalServerUrl + "/api/tunnel/host?code=" + code + "&ticket=" + QString::fromLatin1(QUrl::toPercentEncoding(ticket)))};
+        local.setHeader(QNetworkRequest::ContentTypeHeader, "text/plain");
+        local.setTransferTimeout(8000);
+        QNetworkReply *told = m_net->post(local, QByteArray());
+        connect(told, &QNetworkReply::finished, told, &QObject::deleteLater);
+    });
 }
 
 void ShareBar::sendThumbnail(int tries)

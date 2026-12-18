@@ -22,7 +22,7 @@ public:
     void open(qint64 chat);
     void setArea(const QRect &area, const QRect &column);
     int bubbleHeight() const { return m_bubbleHeight; }
-    int openWidth() const { return m_openWidth; }
+    QSize openSize() const { return m_openSize; }
 
 signals:
     void rearranged();
@@ -56,7 +56,7 @@ private:
     QRect m_rect;
     QRect m_column;
     int m_bubbleHeight = 0;
-    int m_openWidth = 0;
+    QSize m_openSize{0, 0};
     QList<Item> m_items;
     qint64 m_wanted = 0;
 };

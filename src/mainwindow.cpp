@@ -27,6 +27,7 @@
 #include "tunnel.h"
 #include "paths.h"
 #include "theme.h"
+#include "tilegrid.h"
 #include "updater.h"
 #include "webplayerruntime.h"
 #include <QAction>
@@ -39,6 +40,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFrame>
+#include <QScrollBar>
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QFileIconProvider>
@@ -86,6 +88,8 @@ static constexpr int VersionRole = Qt::UserRole + 2;
 static constexpr int UnityRole = Qt::UserRole + 3;
 static constexpr int NarrowBelow = 900;
 static constexpr int PanelGap = 12;
+static constexpr int RoomAboveChat = 170;
+static constexpr int ScrollGap = 4;
 static constexpr int ActionBarHeight = 48;
 static constexpr int NotificationMs = 8000;
 
@@ -344,6 +348,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->versionCombo, &QComboBox::currentIndexChanged, this, [this]() { onVersionChanged(); });
     connect(ui->mainTabs, &QTabWidget::currentChanged, this, [this]() {
         showAvatarsOrInventory();
+        placeSocial();
         if (ui->mainTabs->currentWidget() == m_archive)
             m_archive->load();
         updateInstanceActions();
@@ -827,6 +832,7 @@ bool MainWindow::launchInstance(const QString &path) {
         ui->versionCombo->setCurrentIndex(ui->versionCombo->findData(path));
     }
     ui->playStack->setCurrentWidget(ui->worldsPage);
+    placeSocial();
     updateInstanceActions();
     updatePlayPage();
     updateHostVersion();
@@ -1254,19 +1260,26 @@ void MainWindow::placeSocial() {
     const bool narrow = small || Settings::friendsCollapsed();
     const int panel = !shown ? 0 : narrow ? FriendsPanel::Narrow : FriendsPanel::Wide;
     const int edge = Theme::style() == "retro" ? 12 : 0;
+    const QRect area = ui->centralwidget->rect();
+    const int top = ui->mainTabs->y() + ui->mainTabs->tabBar()->height();
+    const QSize chat = m_chats->openSize();
+    const QList<TileList *> lists = ui->mainTabs->findChildren<TileList *>();
+    const QWidget *page = ui->mainTabs->currentWidget();
+    const bool around = !chat.isEmpty() && area.height() - top - ActionBarHeight - chat.height() >= RoomAboveChat
+        && std::any_of(lists.begin(), lists.end(), [page](TileList *list) { return list->isVisibleTo(page) && page->isAncestorOf(list); });
+    const int lane = around ? PanelGap + ui->verticalLayout->contentsMargins().right() + lists.first()->verticalScrollBar()->sizeHint().width() + ScrollGap : 0;
     if (auto *pages = ui->mainTabs->findChild<QStackedWidget *>("qt_tabwidget_stackedwidget"))
-        pages->setContentsMargins(edge, 0, (shown ? panel + PanelGap : edge) + m_chats->openWidth(), 0);
+        pages->setContentsMargins(edge, 0, (shown ? panel + PanelGap : edge) + (around ? 0 : chat.width()), 0);
+    for (TileList *list : lists) list->setChat(ui->centralwidget, around ? QSize(panel + lane + chat.width(), ActionBarHeight + chat.height()) : QSize(0, 0));
     m_showFriends->setVisible(m_social->available());
     m_showFriends->setText(Settings::friendsShown() ? tr("Hide friends list") : tr("Show friends list"));
     m_friends->setNarrow(narrow, !small);
     m_friends->setVisible(shown);
-    const QRect area = ui->centralwidget->rect();
-    const int top = ui->mainTabs->y() + ui->mainTabs->tabBar()->height();
     const QRect column = shown ? QRect(area.width() - panel, top, panel, area.height() - top)
                                : QRect(area.width() - FriendsPanel::Wide, top, FriendsPanel::Wide, area.height() - top - ActionBarHeight);
     m_friends->setGeometry(column);
     m_friends->setFoot(m_chats->bubbleHeight());
-    m_chats->setArea(QRect(0, top, area.width() - panel, area.height() - top), shown ? column.adjusted(0, 0, 0, -m_friends->meHeight()) : column);
+    m_chats->setArea(QRect(0, top, area.width() - panel - lane, area.height() - top - (around ? ActionBarHeight : 0)), shown ? column.adjusted(0, 0, 0, -m_friends->meHeight()) : column);
 }
 
 QString MainWindow::inviteAddress(QString *title) const {

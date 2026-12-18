@@ -20,6 +20,7 @@ public:
     static constexpr int OverlayGap = 10;
     static constexpr const char *OverlayProperty = "tileOverlay";
     static constexpr const char *DetailsProperty = "tileDetails";
+    static constexpr const char *PlacedProperty = "tilePlaced";
 
     void setBadgeRole(int role) { m_badgeRole = role; }
 
@@ -241,7 +242,7 @@ private:
         const int columns = std::max(1, view->viewport()->width() / grid.width());
         const int column = std::clamp(qRound(double(option.rect.left()) / grid.width()), 0, columns - 1);
         const int span = overlaid(option) ? view->viewport()->width() : columns * grid.width();
-        const int left = columns > 1 ? column * (span - tile) / (columns - 1) : 0;
+        const int left = view->property(PlacedProperty).toBool() ? option.rect.left() : columns > 1 ? column * (span - tile) / (columns - 1) : 0;
         fit.rect = QRect(left, option.rect.top(), tile, grid.height() - (overlaid(option) ? OverlayGap : Gap));
         return fit;
     }

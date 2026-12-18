@@ -483,7 +483,9 @@ QImage renderAvatar(const QByteArray &avatarJson, const QSize &size)
 
 QImage renderHead(const QByteArray &avatarJson, int size)
 {
-    return rasterize(avatarTriangles(avatarJson, "Head", 0.0f), {0.0f, 0.0f, 4.4f}, QSize(size, size), {0.35f, 0.75f, 0.85f}, HeadMargin);
+    std::vector<Triangle> triangles = avatarTriangles(avatarJson, "Head", 0.0f);
+    for (Triangle &triangle : triangles) triangle.light = {1.0f, 1.0f, 1.0f};
+    return rasterize(triangles, {0.0f, 0.0f, 4.4f}, QSize(size, size), {0.35f, 0.75f, 0.85f}, HeadMargin);
 }
 
 }

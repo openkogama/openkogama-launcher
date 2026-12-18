@@ -48,7 +48,7 @@ namespace {
 constexpr int HeaderHeight = 40;
 constexpr int InputHeight = 60;
 constexpr int MessagesMin = 200;
-constexpr int MessagesMax = 340;
+constexpr int MessagesMax = 292;
 constexpr int HeaderAvatar = 24;
 constexpr int TextLimit = 1000;
 constexpr int ReasonLimit = 300;
