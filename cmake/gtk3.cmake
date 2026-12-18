@@ -179,7 +179,7 @@ endif()
 include(GNUInstallDirs)
 file(RELATIVE_PATH _launcher_libdir "/${CMAKE_INSTALL_BINDIR}" "/${CMAKE_INSTALL_LIBDIR}")
 set_target_properties(openkogama-launcher PROPERTIES
-    INSTALL_RPATH "$ORIGIN:$ORIGIN/${_launcher_libdir}"
+    INSTALL_RPATH "$ORIGIN:$ORIGIN/lib:$ORIGIN/${_launcher_libdir}"
     BUILD_WITH_INSTALL_RPATH ON
 )
 target_link_options(openkogama-launcher PRIVATE "LINKER:--disable-new-dtags")
@@ -189,10 +189,19 @@ install(TARGETS openkogama-launcher
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
+add_executable(openkogama-launcher-dispatch tools/linux_ui_dispatch.cpp)
+target_link_libraries(openkogama-launcher-dispatch PRIVATE ${CMAKE_DL_LIBS})
+set_target_properties(openkogama-launcher-dispatch PROPERTIES
+    INSTALL_RPATH "$ORIGIN:$ORIGIN/lib:$ORIGIN/${_launcher_libdir}"
+    BUILD_WITH_INSTALL_RPATH ON
+)
+target_link_options(openkogama-launcher-dispatch PRIVATE "LINKER:--disable-new-dtags")
+
 option(BUILD_TESTING "Build launcher tests" OFF)
 include(CTest)
 if(BUILD_TESTING)
     add_executable(launcher-tests tests/gtk3_test.cpp)
     target_link_libraries(launcher-tests PRIVATE openkogama-core)
+    add_dependencies(launcher-tests openkogama-launcher-dispatch)
     add_test(NAME launcher-servers COMMAND launcher-tests)
 endif()

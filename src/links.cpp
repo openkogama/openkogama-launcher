@@ -234,6 +234,8 @@ void registerScheme()
 #else
     QString target = qEnvironmentVariable("APPIMAGE");
     if (target.isEmpty() || !QFileInfo::exists(target))
+        target = qEnvironmentVariable("OPENKOGAMA_LAUNCHER_EXE");
+    if (target.isEmpty() || !QFileInfo::exists(target))
         target = QCoreApplication::applicationFilePath();
     const QString applications = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
     if (target.isEmpty() || applications.isEmpty() || !QDir().mkpath(applications)) return;

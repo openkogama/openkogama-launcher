@@ -437,6 +437,9 @@ void registerSchemeFor(const std::string &execPath) {
 void registerScheme() {
     std::string target = Util::envOr("APPIMAGE");
     if (target.empty() || !Util::fileExists(target)) {
+        target = Util::envOr("OPENKOGAMA_LAUNCHER_EXE");
+    }
+    if (target.empty() || !Util::fileExists(target)) {
         target = Util::executablePath();
     }
     registerSchemeFor(target);

@@ -1124,6 +1124,69 @@ void test_worldPublishedDateAndArchiveLookup() {
     CHECK(Settings::lookupCachedArchiveMapDate("Unknown World").empty());
 }
 
+void test_linuxUiDispatcherSelectsBackend() {
+    resetTestEnv();
+    std::string buildDir = fs::path(Util::executablePath()).parent_path().string();
+    std::string dispatchSrc = buildDir + "/openkogama-launcher-dispatch";
+    CHECK(Util::fileExists(dispatchSrc));
+
+    std::string stage = Paths::data() + "/dispatch-stage";
+    Util::ensureDir(stage);
+    std::string wrapper = stage + "/openkogama-launcher";
+    std::error_code ec;
+    fs::copy_file(dispatchSrc, wrapper, fs::copy_options::overwrite_existing, ec);
+    CHECK(!ec);
+    chmod(wrapper.c_str(), 0755);
+
+    std::string gtk3Stub = stage + "/openkogama-launcher-gtk3";
+    std::string qt6Stub = stage + "/openkogama-launcher-qt6";
+    CHECK(Util::writeFileAtomic(gtk3Stub, "#!/bin/sh\necho \"GTK3|$OPENKOGAMA_LAUNCHER_EXE|$*\"\n", 0755));
+    CHECK(Util::writeFileAtomic(qt6Stub, "#!/bin/sh\necho \"QT6|$OPENKOGAMA_LAUNCHER_EXE|$*\"\n", 0755));
+
+    auto runCase = [&](const std::vector<std::string> &args,
+                       const std::map<std::string, std::string> &env) -> std::string {
+        ChildProcess p;
+        p.setProgram(wrapper);
+        p.setArguments(args);
+        auto e = ChildProcess::currentEnvironment();
+        e.erase("OPENKOGAMA_UI");
+        e.erase("OPENKOGAMA_TEST_NO_GTK3");
+        e.erase("OPENKOGAMA_LAUNCHER_EXE");
+        e.erase("APPIMAGE");
+        e.erase("XDG_CURRENT_DESKTOP");
+        e.erase("DESKTOP_SESSION");
+        for (const auto &[k, v] : env) e[k] = v;
+        p.setEnvironment(e);
+        auto r = p.runSync(5000);
+        if (r.exitCode != 0) return "EXIT=" + std::to_string(r.exitCode);
+        return Util::trim(r.output);
+    };
+
+    // XFCE / GNOME desktop -> GTK3
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "XFCE"}, {"DESKTOP_SESSION", "xfce"}}),
+             std::string("gtk3"));
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "ubuntu:GNOME"}, {"DESKTOP_SESSION", "ubuntu"}}),
+             std::string("gtk3"));
+
+    // KDE Plasma / LXQt desktop -> Qt6
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "KDE"}, {"DESKTOP_SESSION", "plasma"}}),
+             std::string("qt6"));
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "LXQt"}, {"DESKTOP_SESSION", "lxqt"}}),
+             std::string("qt6"));
+
+    // Explicit overrides (--ui and OPENKOGAMA_UI)
+    CHECK_EQ(runCase({"--ui=qt6", "--print-ui"}, {{"XDG_CURRENT_DESKTOP", "XFCE"}}), std::string("qt6"));
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "KDE"}, {"OPENKOGAMA_UI", "gtk3"}}), std::string("gtk3"));
+
+    // Missing GTK3 runtime -> automatic fallback to bundled Qt6
+    CHECK_EQ(runCase({"--print-ui"}, {{"XDG_CURRENT_DESKTOP", "XFCE"}, {"OPENKOGAMA_TEST_NO_GTK3", "1"}}),
+             std::string("qt6"));
+
+    // Real execv forwards arguments (stripping --ui) and exports OPENKOGAMA_LAUNCHER_EXE
+    std::string out = runCase({"--ui=gtk3", "openkogama://join?server=example.org"}, {{"XDG_CURRENT_DESKTOP", "KDE"}});
+    CHECK_EQ(out, "GTK3|" + wrapper + "|openkogama://join?server=example.org");
+}
+
 int main(int argc, char *argv[]) {
     // Self-reexec modes for mocking tunnel & game client
     if (argc >= 2 && std::string_view(argv[1]) == "tunnel") {
@@ -1178,6 +1241,7 @@ int main(int argc, char *argv[]) {
         {"linksSchemeRegistrationAndForwarding", test_linksSchemeRegistrationAndForwarding},
         {"pluginsPageHandlesNullJsonErrorAndDestruction", test_pluginsPageHandlesNullJsonErrorAndDestruction},
         {"worldPublishedDateAndArchiveLookup", test_worldPublishedDateAndArchiveLookup},
+        {"linuxUiDispatcherSelectsBackend", test_linuxUiDispatcherSelectsBackend},
     };
 
     for (const auto &c : cases) {

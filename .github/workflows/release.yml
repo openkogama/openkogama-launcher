@@ -156,7 +156,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build libxcb-cursor0
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config libxcb-cursor0 \
+            libgtk-3-dev libcurl4-openssl-dev libzip-dev zlib1g-dev \
+            nlohmann-json3-dev
 
       - name: server
         run: dotnet publish openkogama-server/openkogama-server.csproj -c Release -r linux-x64 --self-contained -o dist/server
@@ -167,20 +172,45 @@ jobs:
 
       - name: launcher
         run: |
-          cmake -S openkogama-launcher -B build/launcher -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=qt6 -DCMAKE_INSTALL_BINDIR=.
-          cmake --build build/launcher
-          cmake --install build/launcher --prefix "$PWD/dist"
+          # 1. Build and install Qt6 backend (bundled Qt6 + plugins)
+          cmake -S openkogama-launcher -B build/launcher-qt6 -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=qt6 -DCMAKE_INSTALL_BINDIR=.
+          cmake --build build/launcher-qt6
+          cmake --install build/launcher-qt6 --prefix "$PWD/dist"
+          mv dist/openkogama-launcher dist/openkogama-launcher-qt6
           cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 dist/lib/
-          if ! readelf -d dist/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
+
+          # 2. Build native GTK3 backend + runtime auto-dispatcher
+          cmake -S openkogama-launcher -B build/launcher-gtk3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=gtk3 -DCMAKE_INSTALL_BINDIR=.
+          cmake --build build/launcher-gtk3 --target openkogama-launcher openkogama-launcher-dispatch
+          cp build/launcher-gtk3/openkogama-launcher dist/openkogama-launcher-gtk3
+          cp build/launcher-gtk3/openkogama-launcher-dispatch dist/openkogama-launcher
+          chmod +x dist/openkogama-launcher dist/openkogama-launcher-gtk3 dist/openkogama-launcher-qt6
+
+          # Bundle libzip alongside Qt libs so GTK3 runs across Ubuntu 22/24/26, Debian, Fedora, Arch, SteamOS
+          libzip_path=$(ldd dist/openkogama-launcher-gtk3 | awk '/libzip\.so/{print $3; exit}')
+          if [ -n "$libzip_path" ] && [ -f "$libzip_path" ]; then
+            cp -L "$libzip_path" "dist/lib/$(basename "$libzip_path")"
+          fi
+
+          # 3. Verify DT_RPATH, dynamic libs, and GLIBC <= 2.35 on all three ELF binaries
+          for bin in dist/openkogama-launcher dist/openkogama-launcher-qt6 dist/openkogama-launcher-gtk3; do
+            if ! readelf -d "$bin" | grep -q '(RPATH)'; then echo "$bin must use DT_RPATH"; exit 1; fi
+          done
           if [ ! -d dist/plugins ]; then echo "no Qt plugins deployed"; exit 1; fi
-          for f in dist/openkogama-launcher dist/plugins/*/*.so; do
+          for f in dist/openkogama-launcher-qt6 dist/plugins/*/*.so; do
             [ -f "$f" ] || continue
             if env -u LD_LIBRARY_PATH ldd "$f" | grep -E "not found|=> /usr/lib[^ ]*/libQt6"; then
               echo "unresolved or host Qt library in $f"
               exit 1
             fi
           done
-          if objdump -T dist/openkogama-launcher dist/lib/*.so* dist/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
+          for f in dist/openkogama-launcher dist/openkogama-launcher-gtk3; do
+            if env -u LD_LIBRARY_PATH ldd "$f" | grep -Ei "not found|libQt"; then
+              echo "unresolved or unexpected Qt library in $f"
+              exit 1
+            fi
+          done
+          if objdump -T dist/openkogama-launcher dist/openkogama-launcher-qt6 dist/openkogama-launcher-gtk3 dist/lib/*.so* dist/plugins/*/*.so | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
 
       - name: package
         env:
@@ -207,72 +237,3 @@ jobs:
           pre=()
           if [[ "$TAG" == *-* ]]; then pre=(--pre); fi
           vpk upload github --channel linux --repoUrl "$REPO_URL" --token "$GH_TOKEN" -o releases --merge --publish --releaseName "$TAG" --tag "$TAG" --targetCommitish "$GITHUB_SHA" "${pre[@]}"
-
-  linux-gtk3:
-    needs: linux
-    runs-on: ubuntu-22.04
-    env:
-      TAG: ${{ inputs.tag }}
-      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: openkogama-launcher
-      - uses: actions/checkout@v4
-        with:
-          repository: openkogama/openkogama-server
-          path: openkogama-server
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential cmake ninja-build pkg-config \
-            libgtk-3-dev libcurl4-openssl-dev libzip-dev zlib1g-dev \
-            nlohmann-json3-dev
-
-      - name: server
-        run: dotnet publish openkogama-server/openkogama-server.csproj -c Release -r linux-x64 --self-contained -o dist/server
-      - uses: actions/download-artifact@v4
-        with:
-          name: wine
-          path: dist
-
-      - name: launcher
-        run: |
-          cmake -S openkogama-launcher -B build/launcher -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_UI=gtk3 -DCMAKE_INSTALL_BINDIR=.
-          cmake --build build/launcher
-          cmake --install build/launcher --prefix "$PWD/dist"
-          if ! readelf -d dist/openkogama-launcher | grep -q '(RPATH)'; then echo "openkogama-launcher must use DT_RPATH"; exit 1; fi
-          if env -u LD_LIBRARY_PATH ldd dist/openkogama-launcher | grep -Ei "not found|libQt"; then
-            echo "unresolved or unexpected Qt library in GTK3 build"
-            exit 1
-          fi
-          if objdump -T dist/openkogama-launcher | grep -E "GLIBC_2\.(3[6-9]|[4-9][0-9])"; then exit 1; fi
-
-      - name: package
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp openkogama-launcher/LICENSE dist/LICENSE.txt
-          dotnet tool install -g vpk --version 1.2.161
-          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
-          export PATH="$HOME/.dotnet/tools:$PATH"
-          version="${TAG#v}"
-          pre=()
-          if [[ "$version" == *-* ]]; then pre=(--pre); fi
-          vpk download github --channel linux-gtk3 --repoUrl "$REPO_URL" --token "$GH_TOKEN" -o releases "${pre[@]}"
-          vpk pack --channel linux-gtk3 --packId OpenKogamaLauncher --packVersion "$version" --packDir dist --mainExe openkogama-launcher --packTitle "OpenKogama Launcher" --packAuthors OpenKogama --icon openkogama-launcher/resources/logo.png --categories Game -o releases
-      - uses: actions/upload-artifact@v4
-        with:
-          name: releases-linux-gtk3
-          path: releases
-      - name: release
-        if: inputs.publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          pre=()
-          if [[ "$TAG" == *-* ]]; then pre=(--pre); fi
-          vpk upload github --channel linux-gtk3 --repoUrl "$REPO_URL" --token "$GH_TOKEN" -o releases --merge --publish --releaseName "$TAG" --tag "$TAG" --targetCommitish "$GITHUB_SHA" "${pre[@]}"
