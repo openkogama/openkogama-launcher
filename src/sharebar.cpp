@@ -276,6 +276,11 @@ void ShareBar::ended()
     emit hostedWorldChanged(0);
 }
 
+QString ShareBar::address() const
+{
+    return m_tunnel && !m_codeText.isEmpty() ? Tunnel::address(m_codeText) : QString();
+}
+
 void ShareBar::refresh()
 {
     const bool live = m_tunnel && !m_codeText.isEmpty();

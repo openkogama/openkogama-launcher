@@ -1,4 +1,5 @@
 #include "archivebrowser.h"
+#include "account.h"
 #include "dialogs.h"
 #include "centereddelegate.h"
 #include "paths.h"
@@ -1041,10 +1042,15 @@ void ArchiveBrowser::showContextMenu(const QPoint &pos)
     QAction *copyName = nullptr;
     QAction *byAuthor = nullptr;
     QAction *openWeb = nullptr;
+    QAction *share = nullptr;
     if (single && validEntry) {
         const Entry &e = m_entries[entryIdx];
         if (m_kind == Maps && e.published.size() >= 4)
             downloadClient = menu.addAction(tr("Download matching client (%1)...").arg(e.published.left(4)));
+        if (!Account::name().isEmpty()) {
+            share = menu.addAction(tr("Send to a friend..."));
+            share->setEnabled(!m_importing);
+        }
         menu.addSeparator();
         copyName = menu.addAction(tr("Copy name"));
         if (m_kind == Maps && !e.author.isEmpty())
@@ -1056,6 +1062,8 @@ void ArchiveBrowser::showContextMenu(const QPoint &pos)
     if (!chosen) return;
     if (chosen == add) {
         requestImportSelection();
+    } else if (chosen == share) {
+        requestImportEntries({entryIdx}, true);
     } else if (chosen == downloadClient && validEntry) {
         const Entry &e = m_entries[entryIdx];
         emit clientForYearRequested(e.published, e.name);
@@ -1100,7 +1108,7 @@ void ArchiveBrowser::requestImportSelection()
         requestImportEntries(indices);
 }
 
-void ArchiveBrowser::requestImportEntries(const QVector<int> &entryIndices)
+void ArchiveBrowser::requestImportEntries(const QVector<int> &entryIndices, bool share)
 {
     if (entryIndices.isEmpty()) return;
 
@@ -1108,7 +1116,7 @@ void ArchiveBrowser::requestImportEntries(const QVector<int> &entryIndices)
         QVector<Entry> maps;
         maps.reserve(entryIndices.size());
         for (int idx : entryIndices) maps.append(m_entries[idx]);
-        requestMapDetails(maps);
+        requestMapDetails(maps, share);
         return;
     }
 
@@ -1123,11 +1131,12 @@ void ArchiveBrowser::requestImportEntries(const QVector<int> &entryIndices)
         if (m_kind == Models && e.scale > 0.0f)
             req.scale = QString::number(e.scale);
         req.urls = {m_buildUrl.resolved(QUrl("packs/" + hexChunk(e.pack) + ".bin"))};
-        emit importRequested(req, thumbnailUrlFor(e));
+        if (share) emit shareRequested(req);
+        else emit importRequested(req, thumbnailUrlFor(e));
     }
 }
 
-void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries)
+void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries, bool share)
 {
     QSet<int> missingChunks;
     for (const Entry &e : entries) {
@@ -1136,7 +1145,7 @@ void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries)
             missingChunks.insert(chunk);
     }
 
-    auto emitAll = [this, entries]() {
+    auto emitAll = [this, entries, share]() {
         int missingLinks = 0;
         for (const Entry &e : entries) {
             const int chunk = e.position / m_detailsPerFile;
@@ -1171,7 +1180,8 @@ void ArchiveBrowser::requestMapDetails(const QVector<Entry> &entries)
                 missingLinks++;
                 continue;
             }
-            emit importRequested(req, thumbnailUrlFor(e));
+            if (share) emit shareRequested(req);
+            else emit importRequested(req, thumbnailUrlFor(e));
         }
         if (missingLinks > 0 && entries.size() == 1)
             Dialogs::warning(this, tr("Import"), tr("No download links are available for this map."));

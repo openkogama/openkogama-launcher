@@ -13,6 +13,7 @@ namespace Theme {
 void apply(QApplication &app);
 void use(const QString &style, const QString &theme);
 bool dark();
+QString color(const QString &name);
 QIcon icon(const QString &path);
 QStringList styles();
 QString style();

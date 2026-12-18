@@ -14,6 +14,7 @@
 namespace {
 const QString Scheme = "openkogama";
 constexpr int LinkLimit = 16384;
+constexpr int ShareLimit = 2000;
 constexpr int ConnectTimeoutMs = 500;
 constexpr int WriteTimeoutMs = 1000;
 const QStringList ArchiveHosts = {"openkogama.org", "archive.org"};
@@ -95,6 +96,26 @@ std::optional<ImportRequest> importOf(const QString &link)
     const qint64 length = query.queryItemValue("length", QUrl::FullyDecoded).toLongLong(&ok);
     if (ok && length > 0) request.length = length;
     return request;
+}
+
+QString importLink(const ImportRequest &request)
+{
+    QUrlQuery query;
+    auto add = [&query](const QString &key, const QString &value) {
+        if (!value.isEmpty()) query.addQueryItem(key, QString::fromLatin1(QUrl::toPercentEncoding(value)));
+    };
+    add("kind", request.kind);
+    add("name", request.name);
+    add("sha256", request.sha256);
+    add("scale", request.scale);
+    if (request.offset >= 0) add("offset", QString::number(request.offset));
+    if (request.length > 0) add("length", QString::number(request.length));
+    QString link = Scheme + "://import?" + query.toString(QUrl::FullyEncoded);
+    for (const QUrl &source : request.urls) {
+        const QString part = "&url=" + QString::fromLatin1(QUrl::toPercentEncoding(source.toString(QUrl::FullyEncoded)));
+        if (fromArchive(source) && link.size() + part.size() <= ShareLimit) link += part;
+    }
+    return importOf(link) ? link : QString();
 }
 
 bool forward(const QString &link)

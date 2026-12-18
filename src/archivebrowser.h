@@ -40,6 +40,7 @@ public:
 
 signals:
     void importRequested(const ImportRequest &request, const QUrl &thumbnailUrl);
+    void shareRequested(const ImportRequest &request);
     void clientForYearRequested(const QString &published, const QString &mapName);
 
 protected:
@@ -88,8 +89,8 @@ private:
     void updateActions();
     void showContextMenu(const QPoint &pos);
     void requestImportSelection();
-    void requestImportEntries(const QVector<int> &entryIndices);
-    void requestMapDetails(const QVector<Entry> &entries);
+    void requestImportEntries(const QVector<int> &entryIndices, bool share = false);
+    void requestMapDetails(const QVector<Entry> &entries, bool share = false);
     void fetchNextThumbnail();
     void loadThumbnailFor(QListWidgetItem *item);
     QUrl thumbnailUrlFor(const Entry &entry) const;

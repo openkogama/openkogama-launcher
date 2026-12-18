@@ -28,10 +28,13 @@ struct Game
     QString details;
     QString state;
     qint64 start;
+    QString kind;
     QString join;
+    QString title;
 };
 
 QList<Game> games;
+std::function<void()> changed;
 QLocalSocket *socket = nullptr;
 QByteArray received;
 bool ready = false;
@@ -135,9 +138,9 @@ void openPipe()
 }
 }
 
-void DiscordPresence::show(QProcess *client, const QString &details, const QString &state)
+void DiscordPresence::show(QProcess *client, const QString &details, const QString &state, const QString &kind)
 {
-    games.append({client, details, state, QDateTime::currentSecsSinceEpoch(), {}});
+    games.append({client, details, state, QDateTime::currentSecsSinceEpoch(), kind, {}, {}});
     QObject::connect(client, &QProcess::finished, client, refresh);
     refresh();
 }
@@ -147,6 +150,7 @@ void DiscordPresence::join(QProcess *client, const QString &address, const QStri
     for (Game &game : games) {
         if (game.client != client) continue;
         game.join = address;
+        game.title = title;
         if (!title.isEmpty()) game.details = QStringLiteral("Playing %1").arg(title);
     }
     refresh();
@@ -155,10 +159,23 @@ void DiscordPresence::join(QProcess *client, const QString &address, const QStri
 void DiscordPresence::refresh()
 {
     games.removeIf([](const Game &game) { return !game.client || game.client->state() == QProcess::NotRunning; });
+    if (changed) changed();
     if (games.isEmpty() || !Settings::discordPresence()) {
         closePipe();
         return;
     }
     if (socket) sendActivity();
     else openPipe();
+}
+
+DiscordPresence::Playing DiscordPresence::playing()
+{
+    if (games.isEmpty()) return {};
+    const Game &game = games.last();
+    return {game.kind, game.title, game.join};
+}
+
+void DiscordPresence::onChange(std::function<void()> then)
+{
+    changed = std::move(then);
 }

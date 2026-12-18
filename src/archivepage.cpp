@@ -26,6 +26,7 @@ ArchivePage::ArchivePage(QWidget *parent)
         m_stack->addWidget(browser);
         m_kinds->addTab(QString());
         connect(browser, &ArchiveBrowser::importRequested, this, &ArchivePage::importRequested);
+        connect(browser, &ArchiveBrowser::shareRequested, this, &ArchivePage::shareRequested);
         connect(browser, &ArchiveBrowser::clientForYearRequested, this, &ArchivePage::clientForYearRequested);
     }
     retranslate();

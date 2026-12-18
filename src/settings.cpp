@@ -3,6 +3,10 @@
 #include "tunnel.h"
 
 #include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QHash>
+#include <QSaveFile>
 #include <QSettings>
 #include <QUrl>
 #include <QVersionNumber>
@@ -20,6 +24,42 @@ QString digest(const QString &text)
     return QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex());
 }
 
+QHash<QString, QByteArray> &pictures()
+{
+    static QHash<QString, QByteArray> read;
+    return read;
+}
+
+QString picturePath(const QString &address)
+{
+    return Paths::data() + "/cache/servers/" + digest(address) + ".png";
+}
+
+QByteArray picture(const QString &address)
+{
+    const auto known = pictures().constFind(address);
+    if (known != pictures().constEnd()) return *known;
+    QFile file(picturePath(address));
+    const QByteArray bytes = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    pictures().insert(address, bytes);
+    return bytes;
+}
+
+void keepPicture(const QString &address, const QByteArray &bytes)
+{
+    if (picture(address) == bytes) return;
+    pictures().insert(address, bytes);
+    if (bytes.isEmpty()) {
+        QFile::remove(picturePath(address));
+        return;
+    }
+    QDir().mkpath(Paths::data() + "/cache/servers");
+    QSaveFile file(picturePath(address));
+    if (!file.open(QIODevice::WriteOnly)) return;
+    file.write(bytes);
+    file.commit();
+}
+
 }
 
 namespace Settings {
@@ -28,13 +68,20 @@ QList<GameServer> servers()
 {
     QSettings settings = store();
     QList<GameServer> list;
+    bool stored = false;
+    const auto thumbnail = [&settings, &stored](const QString &address) {
+        const QByteArray bytes = settings.value("thumbnail").toByteArray();
+        if (bytes.isEmpty()) return picture(address);
+        stored = true;
+        return bytes;
+    };
     int count = settings.beginReadArray("servers");
     for (int i = 0; i < count; ++i) {
         settings.setArrayIndex(i);
         const QString address = settings.value("address").toString().trimmed();
         if (Tunnel::isAddress(address)) {
-            list.append({settings.value("name").toString(), Tunnel::address(Tunnel::code(address)),
-                settings.value("title").toString(), settings.value("thumbnail").toByteArray(), settings.value("clients").toStringList()});
+            const QString code = Tunnel::address(Tunnel::code(address));
+            list.append({settings.value("name").toString(), code, settings.value("title").toString(), thumbnail(code), settings.value("clients").toStringList()});
             continue;
         }
         QUrl url(address.contains("://") ? address : "http://" + address);
@@ -43,10 +90,11 @@ QList<GameServer> servers()
             || (!url.path().isEmpty() && url.path() != "/")) continue;
         if (!address.contains("://") && url.port() == -1) url.setPort(8080);
         if (url.path() == "/") url.setPath(QString());
-        list.append({settings.value("name").toString(), url.toString(QUrl::StripTrailingSlash),
-            settings.value("title").toString(), settings.value("thumbnail").toByteArray(), settings.value("clients").toStringList()});
+        const QString clean = url.toString(QUrl::StripTrailingSlash);
+        list.append({settings.value("name").toString(), clean, settings.value("title").toString(), thumbnail(clean), settings.value("clients").toStringList()});
     }
     settings.endArray();
+    if (stored) setServers(list);
     return list;
 }
 
@@ -60,7 +108,7 @@ void setServers(const QList<GameServer> &servers)
         settings.setValue("name", servers[i].name);
         settings.setValue("address", servers[i].address);
         settings.setValue("title", servers[i].title);
-        settings.setValue("thumbnail", servers[i].thumbnail);
+        keepPicture(servers[i].address, servers[i].thumbnail);
         settings.setValue("clients", servers[i].clients);
     }
     settings.endArray();
@@ -229,6 +277,61 @@ bool discordPresence()
 void setDiscordPresence(bool enabled)
 {
     store().setValue("discord/presence", enabled);
+}
+
+QString socialStatus()
+{
+    const QString status = store().value("social/status").toString();
+    return status == "away" || status == "invisible" ? status : QStringLiteral("online");
+}
+
+void setSocialStatus(const QString &status)
+{
+    store().setValue("social/status", status);
+}
+
+bool socialNotifications()
+{
+    return store().value("social/notifications", true).toBool();
+}
+
+void setSocialNotifications(bool enabled)
+{
+    store().setValue("social/notifications", enabled);
+}
+
+bool socialMuted(const QString &who)
+{
+    return store().value("social/muted").toStringList().contains(who);
+}
+
+void setSocialMuted(const QString &who, bool muted)
+{
+    QSettings settings = store();
+    QStringList list = settings.value("social/muted").toStringList();
+    list.removeAll(who);
+    if (muted) list.append(who);
+    settings.setValue("social/muted", list);
+}
+
+bool friendsShown()
+{
+    return store().value("social/shown", true).toBool();
+}
+
+void setFriendsShown(bool shown)
+{
+    store().setValue("social/shown", shown);
+}
+
+bool friendsCollapsed()
+{
+    return store().value("social/collapsed", false).toBool();
+}
+
+void setFriendsCollapsed(bool collapsed)
+{
+    store().setValue("social/collapsed", collapsed);
 }
 
 bool clientPatch(const QString &id)

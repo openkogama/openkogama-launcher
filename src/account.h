@@ -27,6 +27,7 @@ struct Reply
 
 AccountEvents *events();
 QString name();
+QString session();
 QUrl signInPage();
 Reply finishSignIn(const QString &code);
 Reply ticket(const QString &server);

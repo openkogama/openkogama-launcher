@@ -154,7 +154,7 @@ void LaunchDialog::startServer() {
     QStringList arguments{"--http", QString::number(LocalHttpPort), "--photon", QString::number(LocalPhotonPort)};
     if (m_offline) arguments.append("--offline");
     m_exitCode = 0;
-    m_server = new QProcess(parentWidget());
+    m_server = new QProcess(parentWidget()->window());
     m_server->setProgram(GameRuntime::serverProgram());
     m_server->setWorkingDirectory(Paths::serverData());
     m_server->setArguments(arguments);
