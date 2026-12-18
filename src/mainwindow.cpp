@@ -66,6 +66,9 @@
 #include <QVBoxLayout>
 #include <QFormLayout>
 #include <QDialogButtonBox>
+#include <QHeaderView>
+#include <QLabel>
+#include <QTreeWidget>
 #include <QVersionNumber>
 #include <QProgressDialog>
 #include <algorithm>
@@ -766,9 +769,15 @@ bool MainWindow::launchInstance(const QString &path) {
 
     if (!m_worlds) {
         m_worlds = new WorldsDialog(path, exe, server, this);
+        m_worlds->setWorldLauncher([this](int world, const QString &name, const QString &published, const QString &mode) {
+            return launchWorldWithPicker(world, name, published, mode);
+        });
         connect(m_worlds, &WorldsDialog::hostRequested, this, [this](int world, const QString &name, QProcess *client) {
             m_hostClient = client;
-            m_share->share(world, name, clientVersion(instances->item(ui->versionCombo->currentIndex())));
+            const QString ver = !m_lastWorldVersion.isEmpty()
+                ? m_lastWorldVersion
+                : clientVersion(instances->item(ui->versionCombo->currentIndex()));
+            m_share->share(world, name, ver);
         });
         connect(m_share, &ShareBar::hostedWorldChanged, m_worlds, &WorldsDialog::setHostedWorld);
         m_worlds->setHostedWorld(m_share->hostedWorld());
@@ -1051,6 +1060,259 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
         }
     }
     return true;
+}
+
+QProcess *MainWindow::launchWorldWithPicker(int worldId, const QString &worldName, const QString &published, const QString &mode) {
+    QString publishedDate = published.trimmed();
+    if (publishedDate.isEmpty())
+        publishedDate = Settings::worldPublishedDate(worldId);
+    if (publishedDate.isEmpty() && !worldName.isEmpty()) {
+        publishedDate = Settings::lookupCachedArchiveMapDate(worldName);
+        if (!publishedDate.isEmpty())
+            Settings::setWorldPublishedDate(worldId, publishedDate);
+    }
+
+    const QList<Version> catalog = InstallDialog::parse(m_versionsJson);
+    const std::optional<Version> best = publishedDate.isEmpty() ? std::nullopt : InstallDialog::bestForDate(catalog, publishedDate);
+    const int bestYear = best ? InstallDialog::yearOf(*best) : 0;
+    bool yearOk = false;
+    int mapYear = publishedDate.left(4).toInt(&yearOk);
+    if (!yearOk || mapYear < 2011 || mapYear > 2100) mapYear = bestYear;
+
+    QHash<QString, int> versionYears;
+    for (const Version &v : catalog) {
+        if (!v.version.isEmpty() && v.timestamp > 0 && !versionYears.contains(v.version))
+            versionYears.insert(v.version, InstallDialog::yearOf(v));
+    }
+
+    struct PickerRow {
+        bool downloadable = false;
+        QString path;
+        QString version;
+        QString title;
+        QString unity;
+        QString status;
+        QIcon icon;
+        bool recommended = false;
+        bool current = false;
+    };
+
+    bool hasInstalledRecommended = false;
+    QString installedRecommendedVersion;
+    if (best) {
+        for (int row = 0; row < instances->rowCount(); ++row) {
+            const QModelIndex idx = instances->index(row, 0);
+            const QString ver = idx.data(VersionRole).toString();
+            const int yr = versionYears.value(ver, 0);
+            const bool exact = (ver == best->version);
+            const bool sameYear = (bestYear > 0 && yr == bestYear);
+            if (exact || sameYear) {
+                hasInstalledRecommended = true;
+                if (exact || installedRecommendedVersion.isEmpty())
+                    installedRecommendedVersion = ver;
+            }
+        }
+    }
+
+    QList<PickerRow> rows;
+    if (best && !hasInstalledRecommended) {
+        PickerRow r;
+        r.downloadable = true;
+        r.version = best->version;
+        r.title = tr("KoGaMa %1").arg(best->version);
+        r.unity = best->unity;
+        r.status = tr("Recommended (Download)");
+        r.icon = Theme::icon(":/install.png");
+        r.recommended = true;
+        rows.append(std::move(r));
+    }
+
+    QList<PickerRow> installedRows;
+    for (int row = instances->rowCount() - 1; row >= 0; --row) {
+        const QModelIndex idx = instances->index(row, 0);
+        PickerRow r;
+        r.path = idx.data(Qt::UserRole).toString();
+        r.version = idx.data(VersionRole).toString();
+        r.title = versionTitle(idx.data(NameRole).toString(), r.version);
+        r.unity = idx.data(UnityRole).toString();
+        r.icon = idx.data(Qt::DecorationRole).value<QIcon>();
+        r.current = (r.path == m_activePath);
+        if (best) {
+            const int yr = versionYears.value(r.version, 0);
+            r.recommended = (r.version == best->version) || (bestYear > 0 && yr == bestYear);
+        }
+        if (r.recommended && r.current)
+            r.status = tr("Recommended") + QStringLiteral(" \u2022 ") + tr("Current");
+        else if (r.recommended)
+            r.status = tr("Recommended");
+        else if (r.current)
+            r.status = tr("Current");
+        else
+            r.status = tr("Installed");
+        installedRows.append(std::move(r));
+    }
+
+    std::stable_sort(installedRows.begin(), installedRows.end(), [&best](const PickerRow &a, const PickerRow &b) {
+        const bool aExact = best && a.version == best->version;
+        const bool bExact = best && b.version == best->version;
+        if (aExact != bExact) return aExact;
+        if (a.recommended != b.recommended) return a.recommended;
+        if (a.current != b.current) return a.current;
+        return false;
+    });
+
+    for (PickerRow &r : installedRows)
+        rows.append(std::move(r));
+    if (rows.isEmpty()) return nullptr;
+
+    const bool isEdit = (mode == "edit");
+    const QString primaryLaunch = isEdit ? tr("Build") : tr("Play");
+    const QString primaryDownload = isEdit ? tr("Download & Build") : tr("Download & Play");
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Choose version"));
+    dlg.setWindowIcon(Theme::icon(":/launch.png"));
+    dlg.resize(520, 340);
+
+    auto *layout = new QVBoxLayout(&dlg);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(10);
+
+    const QString displayWorld = worldName.isEmpty() ? QStringLiteral("#%1").arg(worldId) : worldName;
+    QString headerText;
+    if (best) {
+        const QString recVer = !installedRecommendedVersion.isEmpty() ? installedRecommendedVersion : best->version;
+        headerText = mapYear > 0
+            ? tr("Recommended for \"%1\" (%2): KoGaMa %3").arg(displayWorld, QString::number(mapYear), recVer)
+            : tr("Recommended for \"%1\": KoGaMa %2").arg(displayWorld, recVer);
+    } else {
+        headerText = tr("Choose a KoGaMa version for \"%1\":").arg(displayWorld);
+    }
+    auto *header = new QLabel(headerText, &dlg);
+    header->setWordWrap(true);
+    QFont boldFont = header->font();
+    boldFont.setBold(true);
+    header->setFont(boldFont);
+    layout->addWidget(header);
+
+    auto *tree = new QTreeWidget(&dlg);
+    tree->setRootIsDecorated(false);
+    tree->setUniformRowHeights(true);
+    tree->setAllColumnsShowFocus(true);
+    tree->setColumnCount(3);
+    tree->setHeaderLabels({tr("Version"), QStringLiteral("Unity"), tr("Status")});
+    tree->header()->setStretchLastSection(false);
+    tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+
+    for (int i = 0; i < rows.size(); ++i) {
+        const PickerRow &r = rows[i];
+        auto *item = new QTreeWidgetItem(tree, {r.title, r.unity, r.status});
+        item->setIcon(0, r.icon);
+        item->setData(0, Qt::UserRole, i);
+        if (r.recommended) {
+            QFont f = item->font(0);
+            f.setBold(true);
+            item->setFont(0, f);
+            item->setFont(2, f);
+        }
+    }
+    layout->addWidget(tree, 1);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, &dlg);
+    auto *okBtn = buttons->addButton(primaryLaunch, QDialogButtonBox::AcceptRole);
+    okBtn->setProperty("primary", true);
+    okBtn->setDefault(true);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    layout->addWidget(buttons);
+
+    auto updateOk = [&]() {
+        QTreeWidgetItem *cur = tree->currentItem();
+        if (!cur) {
+            okBtn->setEnabled(false);
+            return;
+        }
+        const int idx = cur->data(0, Qt::UserRole).toInt();
+        const bool valid = idx >= 0 && idx < rows.size();
+        okBtn->setEnabled(valid);
+        if (valid)
+            okBtn->setText(rows[idx].downloadable ? primaryDownload : primaryLaunch);
+    };
+    connect(tree, &QTreeWidget::currentItemChanged, &dlg, [&](QTreeWidgetItem *, QTreeWidgetItem *) { updateOk(); });
+    connect(tree, &QTreeWidget::itemActivated, &dlg, [&](QTreeWidgetItem *, int) { dlg.accept(); });
+
+    tree->setCurrentItem(tree->topLevelItem(0));
+    updateOk();
+
+    if (dlg.exec() != QDialog::Accepted || !tree->currentItem())
+        return nullptr;
+
+    const int selectedIdx = tree->currentItem()->data(0, Qt::UserRole).toInt();
+    if (selectedIdx < 0 || selectedIdx >= rows.size())
+        return nullptr;
+
+    const PickerRow chosen = rows[selectedIdx];
+    QString chosenPath;
+    if (chosen.downloadable) {
+        if (!best || m_installing) return nullptr;
+        m_installing = true;
+        ui->actionInstall->setEnabled(false);
+        ui->addVersionButton->setEnabled(false);
+        ui->firstVersionButton->setEnabled(false);
+        ui->noVersionsButton->setEnabled(false);
+
+        InstallProgressDialog progress(*best, best->version, this);
+        const bool ok = progress.exec() == QDialog::Accepted;
+
+        m_installing = false;
+        ui->actionInstall->setEnabled(true);
+        ui->addVersionButton->setEnabled(true);
+        ui->firstVersionButton->setEnabled(true);
+        ui->noVersionsButton->setEnabled(true);
+
+        if (!ok || progress.installedPath().isEmpty()) return nullptr;
+        chosenPath = progress.installedPath();
+        const bool keepActive = (m_worlds && m_worlds->hasRunningGames()) || hasRemoteGames();
+        loadInstances(keepActive ? m_activePath : chosenPath);
+    } else {
+        chosenPath = chosen.path;
+    }
+
+    QString exe;
+    if (!prepareInstance(chosenPath, &exe)) return nullptr;
+
+    const QString verKey = AssetInstaller::versionOf(chosenPath);
+    QProcess *server = nullptr;
+    if ((!m_localReady || !m_checkedVersions.contains(verKey)) && !startLocalServer(verKey, &server))
+        return nullptr;
+
+    QString chosenVer = chosen.version;
+    for (int row = 0; row < instances->rowCount(); ++row) {
+        if (instances->index(row, 0).data(Qt::UserRole).toString() == chosenPath) {
+            chosenVer = clientVersion(instances->item(row));
+            break;
+        }
+    }
+    m_lastWorldVersion = chosenVer;
+
+    const bool anyRunning = (m_worlds && m_worlds->hasRunningGames()) || hasRemoteGames();
+    if (!anyRunning && chosenPath != m_activePath) {
+        m_activePath = chosenPath;
+        Settings::setLastInstance(chosenPath);
+        for (int row = 0; row < ui->versionCombo->count(); ++row) {
+            if (ui->versionCombo->itemData(row).toString() == chosenPath) {
+                QSignalBlocker blocker(ui->versionCombo);
+                ui->versionCombo->setCurrentIndex(row);
+                break;
+            }
+        }
+        if (m_worlds) m_worlds->setInstance(chosenPath, exe, server);
+        m_share->setVersion(chosenVer);
+    }
+
+    return GameLauncher::start(chosenPath, exe, LocalServerUrl, mode, worldId, this, m_worlds);
 }
 
 void MainWindow::openImport(const ImportRequest &request, bool confirm, const QUrl &thumbnailUrl) {

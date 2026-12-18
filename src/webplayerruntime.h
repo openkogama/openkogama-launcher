@@ -9,6 +9,7 @@ namespace WebPlayerRuntime {
 
 bool isWebPlayerFile(const QString &name);
 bool ensureInstalled(QWidget *parent, const QString &file);
+bool ensurePolicyPort(QWidget *parent);
 
 }
 

@@ -77,6 +77,7 @@ private:
     void joinCode(const QString &address);
     void openImport(const ImportRequest &request, bool confirm = true, const QUrl &thumbnailUrl = {});
     bool offerMapClient(const QString &published, const QString &mapName, bool explicitRequest, bool *cancelled = nullptr);
+    QProcess *launchWorldWithPicker(int worldId, const QString &worldName, const QString &published, const QString &mode);
     void updateDownloadsButton();
     void offerVersion(const QStringList &clients, const QString &title, std::function<void()> then);
     void updateHostVersion();
@@ -113,6 +114,7 @@ private:
     QList<QPointer<QProcess>> m_remoteClients;
     QPointer<QProcess> m_hostClient;
     QString m_activePath;
+    QString m_lastWorldVersion;
     bool m_installing = false;
     bool m_localReady = false;
     bool m_autoLaunch = true;

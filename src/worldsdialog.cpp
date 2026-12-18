@@ -41,6 +41,7 @@ static bool isGameItem(const QListWidgetItem *item)
 }
 static constexpr int ActiveRole = Qt::UserRole + 3;
 static constexpr int PlatformerRole = Qt::UserRole + 4;
+static constexpr int PublishedRole = Qt::UserRole + 5;
 static constexpr int PluginsTimeout = 120000;
 static constexpr int MaxConcurrentModels = 4;
 static const QUrl MapsArchive("https://cdn.openkogama.org/maps/v1/");
@@ -613,6 +614,7 @@ void WorldsDialog::loadWorlds(int select, bool refreshPictures) {
             if (item->toolTip() != tip)
                 item->setToolTip(tip);
             item->setData(PlatformerRole, world["platformer"].toBool());
+            item->setData(PublishedRole, world["publishedAt"].isString() ? world["publishedAt"].toString() : QString());
             if (ids[i] == select)
                 ui->worldsList->setCurrentItem(item);
             if (refreshPictures || item->data(ImageRole).toByteArray().isEmpty())
@@ -926,6 +928,9 @@ void WorldsDialog::deleteWorld() {
     auto answer = Dialogs::question(this, tr("Delete world"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes) return;
+
+    for (int id : ids)
+        Settings::removeWorldPublishedDate(id);
 
     deleteBatch("/api/worlds/delete", ids, tr("Delete world"),
         tr("Some worlds could not be deleted because they are open in the game. Close them first."),
@@ -1758,12 +1763,26 @@ void WorldsDialog::setHostedWorld(int world) {
     updateWorldActions();
 }
 
+void WorldsDialog::setWorldLauncher(std::function<QProcess *(int world, const QString &name, const QString &published, const QString &mode)> launcher) {
+    m_worldLauncher = std::move(launcher);
+}
+
 QProcess *WorldsDialog::launch(const QString &mode, int world) {
     if (mode != "avatar" && world == 0) {
         Dialogs::information(this, tr("Worlds"), tr("Select a world first"));
         return nullptr;
     }
-    QProcess *client = GameLauncher::start(m_path, m_exe, LocalServerUrl, mode, world, m_owner, this);
+    QProcess *client = nullptr;
+    if (mode != "avatar" && world > 0 && m_worldLauncher) {
+        QListWidgetItem *item = findItemById(ui->worldsList, world);
+        const QString name = item ? item->data(NameRole).toString() : QString();
+        QString published = Settings::worldPublishedDate(world);
+        if (published.isEmpty() && item)
+            published = item->data(PublishedRole).toString();
+        client = m_worldLauncher(world, name, published, mode);
+    } else {
+        client = GameLauncher::start(m_path, m_exe, LocalServerUrl, mode, world, m_owner, this);
+    }
     if (!client) return nullptr;
     m_clients.append(client);
     connect(client, &QProcess::finished, this, [this, client]() { m_clients.removeAll(client); });
