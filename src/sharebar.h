@@ -40,6 +40,7 @@ private:
     void heard(const QString &word, const QString &rest);
     void ended();
     void refresh();
+    void introduce();
     void sendThumbnail(int tries);
     static QByteArray smallJpeg(const QByteArray &bytes);
 

@@ -233,20 +233,22 @@ void ChatDock::place()
     }
 
     right = m_rect.right() + 1;
+    int tallest = 0;
     for (const Item &item : std::as_const(m_items)) {
         if (item.open) {
             item.window->setLimit(m_rect.height());
             item.window->move(right - ChatWindow::Width, m_rect.bottom() + 1 - item.window->height());
             item.window->raise();
+            tallest = std::max(tallest, item.window->height());
             right -= ChatWindow::Width + Gap;
         }
         item.window->setVisible(item.open);
     }
 
     const int used = m_column.bottom() + 1 - top;
-    const int taken = m_rect.right() + 1 - right;
-    if (used == m_bubbleHeight && taken == m_openWidth) return;
+    const QSize taken(m_rect.right() + 1 - right, tallest);
+    if (used == m_bubbleHeight && taken == m_openSize) return;
     m_bubbleHeight = used;
-    m_openWidth = taken;
+    m_openSize = taken;
     emit rearranged();
 }

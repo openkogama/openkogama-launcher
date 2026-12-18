@@ -108,7 +108,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QListWidget" name="worldsList">
+        <widget class="TileList" name="worldsList">
          <property name="accessibleName">
           <string>Your worlds</string>
          </property>
@@ -284,7 +284,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QListWidget" name="avatarsList">
+        <widget class="TileList" name="avatarsList">
          <property name="accessibleName">
           <string>Your avatars</string>
          </property>
@@ -444,7 +444,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QListWidget" name="inventoryList">
+        <widget class="TileList" name="inventoryList">
          <property name="accessibleName">
           <string>Your inventory</string>
          </property>
@@ -519,6 +519,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>TileList</class>
+   <extends>QListWidget</extends>
+   <header>tilegrid.h</header>
+  </customwidget>
+ </customwidgets>
  <resources />
  <connections />
 </ui>

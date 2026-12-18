@@ -2,11 +2,33 @@
 
 #include <QColor>
 #include <QIcon>
+#include <QListWidget>
 #include <QPixmap>
 #include <QSize>
 
-class QListWidget;
 class QObject;
+
+class TileList : public QListWidget
+{
+    Q_OBJECT
+
+public:
+    using QListWidget::QListWidget;
+    void setChat(QWidget *area, const QSize &corner);
+    QSize covered() const;
+    void setRows(int wide, int wideColumns, int columns, int shown);
+
+protected:
+    void doItemsLayout() override;
+
+private:
+    QWidget *m_area = nullptr;
+    QSize m_corner{0, 0};
+    int m_wide = 0;
+    int m_wideColumns = 0;
+    int m_columns = 0;
+    int m_shown = 0;
+};
 
 namespace TileGrid {
 

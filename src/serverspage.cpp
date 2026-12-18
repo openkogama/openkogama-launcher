@@ -143,7 +143,7 @@ QByteArray normalizedThumbnail(QByteArray bytes)
 }
 
 ServersPage::ServersPage(QWidget *parent)
-    : QWidget(parent), m_net(new QNetworkAccessManager(this)), m_view(new QTabBar(this)), m_list(new QListWidget(this)),
+    : QWidget(parent), m_net(new QNetworkAccessManager(this)), m_view(new QTabBar(this)), m_list(new TileList(this)),
       m_search(new QLineEdit(this)), m_empty(new QLabel(this)), m_selected(new QLabel(this)),
       m_address(new QLabel(this)), m_more(new QToolButton(this)), m_join(new QPushButton(this)),
       m_joinCode(new QPushButton(this)), m_add(new QPushButton(this))
