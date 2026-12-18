@@ -44,6 +44,14 @@ qt_add_executable(openkogama-launcher
     src/languages.h src/languages.cpp
     src/settingsdialog.h src/settingsdialog.cpp src/settingsdialog.ui
     src/account.h src/account.cpp
+    src/social.h src/social.cpp
+    src/personrow.h src/personrow.cpp
+    src/friendspanel.h src/friendspanel.cpp
+    src/chatinput.h src/chatinput.cpp
+    src/chatwindow.h src/chatwindow.cpp
+    src/emotepicker.h src/emotepicker.cpp
+    src/emotes.h src/emotes.cpp
+    src/chatdock.h src/chatdock.cpp
     src/consolewindow.h src/consolewindow.cpp
     src/centereddelegate.h
     src/creditsdialog.h src/creditsdialog.cpp
@@ -75,6 +83,37 @@ qt_add_resources(openkogama-launcher "resources"
         resources/retro.qss
         resources/icons/book.svg
         resources/icons/cog.svg
+        resources/icons/compress.svg
+        resources/icons/emote.svg
+        resources/icons/ban.svg
+        resources/icons/bell.svg
+        resources/icons/bell-off.svg
+        resources/icons/check.svg
+        resources/icons/comment.svg
+        resources/icons/copy.svg
+        resources/icons/flag.svg
+        resources/icons/map-marker.svg
+        resources/icons/pencil.svg
+        resources/icons/send.svg
+        resources/icons/sign-out.svg
+        resources/icons/times.svg
+        resources/icons/trash.svg
+        resources/icons/user-times.svg
+        resources/icons/users.svg
+        resources/icons/fold.svg
+        resources/emotes/angry.png
+        resources/emotes/cool.png
+        resources/emotes/fire.png
+        resources/emotes/gamecoin.png
+        resources/emotes/heart.png
+        resources/emotes/lol.png
+        resources/emotes/love.png
+        resources/emotes/sad.png
+        resources/emotes/scared.png
+        resources/emotes/smile.png
+        resources/emotes/sob.png
+        resources/emotes/star.png
+        resources/icons/unfold.svg
         resources/icons/file.svg
         resources/icons/heart.svg
         resources/icons/lock.svg
@@ -92,6 +131,7 @@ qt_add_resources(openkogama-launcher "resources"
         resources/icons/star.svg
         resources/icons/tags.svg
         resources/icons/user.svg
+        resources/icons/user-plus.svg
         resources/icons/wrench.svg
         resources/arrow-down.svg
         resources/check.svg

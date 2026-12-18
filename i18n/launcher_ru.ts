@@ -395,15 +395,15 @@
     </message>
     <message>
         <source>Add to my worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить в мои миры</translation>
     </message>
     <message>
         <source>Add to my avatars</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить в мои аватары</translation>
     </message>
     <message>
         <source>Add to my inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить в инвентарь</translation>
     </message>
     <message numerus="yes">
         <source>%n selected</source>
@@ -452,6 +452,10 @@
     <message>
         <source>Download matching client (%1)...</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send to a friend...</source>
+        <translation>Отправить другу...</translation>
     </message>
     <message>
         <source>Copy name</source>
@@ -511,6 +515,157 @@
     <message>
         <source>Browse and download archived KoGaMa items</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatWindow</name>
+    <message>
+        <source>Options</source>
+        <translation>Параметры</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>Свернуть</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Write a message</source>
+        <translation>Напишите сообщение</translation>
+    </message>
+    <message>
+        <source>Emotes</source>
+        <translation>Эмодзи</translation>
+    </message>
+    <message>
+        <source>Add reaction</source>
+        <translation>Добавить реакцию</translation>
+    </message>
+    <message>
+        <source>Join the game</source>
+        <translation>Войти в игру</translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Войти: %1</translation>
+    </message>
+    <message>
+        <source>Message deleted</source>
+        <translation>Сообщение удалено</translation>
+    </message>
+    <message>
+        <source>This invite does not work</source>
+        <translation>Это приглашение не работает</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playing now</source>
+        <translation>
+            <numerusform>Сейчас играет: %n</numerusform>
+            <numerusform>Сейчас играет: %n</numerusform>
+            <numerusform>Сейчас играет: %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>invites you to play</source>
+        <translation>приглашает в игру</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Войти</translation>
+    </message>
+    <message>
+        <source>This cannot be added</source>
+        <translation>Это нельзя добавить</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Карта</translation>
+    </message>
+    <message>
+        <source>Avatar</source>
+        <translation>Аватар</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Предмет</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Модель</translation>
+    </message>
+    <message>
+        <source>Add to my worlds</source>
+        <translation>Добавить в мои миры</translation>
+    </message>
+    <message>
+        <source>Add to my avatars</source>
+        <translation>Добавить в мои аватары</translation>
+    </message>
+    <message>
+        <source>Add to my inventory</source>
+        <translation>Добавить в инвентарь</translation>
+    </message>
+    <message>
+        <source>sends you something</source>
+        <translation>отправляет вам кое-что</translation>
+    </message>
+    <message>
+        <source>Show older messages</source>
+        <translation>Показать старые сообщения</translation>
+    </message>
+    <message>
+        <source>Say hi, or invite them to your game from the options above.</source>
+        <translation>Поздоровайтесь или пригласите в свою игру через параметры выше.</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Сегодня</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Вчера</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Новые сообщения</translation>
+    </message>
+    <message>
+        <source>Deleted player</source>
+        <translation>Удалённый игрок</translation>
+    </message>
+    <message>
+        <source>A message can have up to %1 characters, this one has %2.</source>
+        <translation>В сообщении может быть до %1 символов, в этом %2.</translation>
+    </message>
+    <message>
+        <source>Report message</source>
+        <translation>Пожаловаться на сообщение</translation>
+    </message>
+    <message>
+        <source>The message goes to the OpenKogama team. What is wrong with it?</source>
+        <translation>Сообщение увидит команда OpenKogama. Что с ним не так?</translation>
+    </message>
+    <message>
+        <source>Reported, thank you.</source>
+        <translation>Жалоба отправлена, спасибо.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Copy message</source>
+        <translation>Копировать сообщение</translation>
+    </message>
+    <message>
+        <source>Delete message</source>
+        <translation>Удалить сообщение</translation>
+    </message>
+    <message>
+        <source>Report message...</source>
+        <translation>Пожаловаться на сообщение...</translation>
     </message>
 </context>
 <context>
@@ -853,19 +1008,19 @@
     <name>DownloadManager</name>
     <message>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Карта</translation>
     </message>
     <message>
         <source>Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Аватар</translation>
     </message>
     <message>
         <source>Item</source>
-        <translation type="unfinished"></translation>
+        <translation>Предмет</translation>
     </message>
     <message>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель</translation>
     </message>
 </context>
 <context>
@@ -1124,7 +1279,7 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Sign in</source>
-        <translation type="unfinished">Войти</translation>
+        <translation>Войти</translation>
     </message>
     <message>
         <source>Send your map...</source>
@@ -1133,6 +1288,253 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Open the thread</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend...</source>
+        <translation>Добавить друга...</translation>
+    </message>
+    <message>
+        <source>New crew...</source>
+        <translation>Новая команда...</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Подключение...</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Отошёл</translation>
+    </message>
+    <message>
+        <source>Invisible</source>
+        <translation>Невидимый</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>В сети</translation>
+    </message>
+    <message>
+        <source>Add a friend or start a crew</source>
+        <translation>Добавьте друга или создайте команду</translation>
+    </message>
+    <message>
+        <source>Add a friend by their name to see what they play and join them.</source>
+        <translation>Добавьте друга по имени, чтобы видеть, во что он играет, и заходить к нему.</translation>
+    </message>
+    <message>
+        <source>Sign in to see what your friends play, join them and chat.</source>
+        <translation>Войдите, чтобы видеть, во что играют друзья, заходить к ним и переписываться.</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Войти</translation>
+    </message>
+    <message>
+        <source>Ask</source>
+        <translation>Отправить</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Пропустить</translation>
+    </message>
+    <message>
+        <source>You added %1 in the game on %2. Send the friend request?</source>
+        <translation>Вы добавили %1 в игре на %2. Отправить запрос в друзья?</translation>
+    </message>
+    <message>
+        <source>Never ask from this server</source>
+        <translation>Не спрашивать с этого сервера</translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation>Отменить запрос</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Принять</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Отклонить</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Заблокировать</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n игрок</numerusform>
+            <numerusform>%n игрока</numerusform>
+            <numerusform>%n игроков</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Войти: %1</translation>
+    </message>
+    <message>
+        <source>Building</source>
+        <translation>Строит</translation>
+    </message>
+    <message>
+        <source>Editing an avatar</source>
+        <translation>Редактирует аватар</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>Играет</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Не в сети</translation>
+    </message>
+    <message>
+        <source>Friends</source>
+        <translation>Друзья</translation>
+    </message>
+    <message>
+        <source>Expand</source>
+        <translation>Развернуть</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Свернуть</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Чат</translation>
+    </message>
+    <message>
+        <source>Add a friend</source>
+        <translation>Добавить друга</translation>
+    </message>
+    <message>
+        <source>The name of their OpenKogama account:</source>
+        <translation>Имя аккаунта OpenKogama:</translation>
+    </message>
+    <message>
+        <source>New crew</source>
+        <translation>Новая команда</translation>
+    </message>
+    <message>
+        <source>Name of the crew:</source>
+        <translation>Название команды:</translation>
+    </message>
+    <message>
+        <source>Blocked players</source>
+        <translation>Заблокированные игроки</translation>
+    </message>
+    <message>
+        <source>Unblock:</source>
+        <translation>Разблокировать:</translation>
+    </message>
+    <message>
+        <source>Blocked players...</source>
+        <translation>Заблокированные игроки...</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Войти</translation>
+    </message>
+    <message>
+        <source>Invite to your game</source>
+        <translation>Пригласить в свою игру</translation>
+    </message>
+    <message>
+        <source>Add to crew</source>
+        <translation>Добавить в команду</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Без уведомлений</translation>
+    </message>
+    <message>
+        <source>Remove friend...</source>
+        <translation>Удалить из друзей...</translation>
+    </message>
+    <message>
+        <source>Your status and picture</source>
+        <translation>Твой статус и фото</translation>
+    </message>
+    <message>
+        <source>Picture from your avatar</source>
+        <translation>Фото с твоего аватара</translation>
+    </message>
+    <message>
+        <source>Remove picture</source>
+        <translation>Убрать фото</translation>
+    </message>
+    <message>
+        <source>Turn off notifications</source>
+        <translation>Отключить уведомления</translation>
+    </message>
+    <message>
+        <source>Turn on notifications</source>
+        <translation>Включить уведомления</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Фото</translation>
+    </message>
+    <message>
+        <source>Remove friend</source>
+        <translation>Удалить из друзей</translation>
+    </message>
+    <message>
+        <source>Remove %1 from your friends?</source>
+        <translation>Удалить %1 из друзей?</translation>
+    </message>
+    <message>
+        <source>Block...</source>
+        <translation>Заблокировать...</translation>
+    </message>
+    <message>
+        <source>Block %1? They will not be able to add you or write to you.</source>
+        <translation>Заблокировать %1? Этот игрок не сможет добавлять вас и писать вам.</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>Включить уведомления</translation>
+    </message>
+    <message>
+        <source>Make your game the crew&apos;s place</source>
+        <translation>Сделать свою игру местом команды</translation>
+    </message>
+    <message>
+        <source>Clear the crew&apos;s place</source>
+        <translation>Убрать место команды</translation>
+    </message>
+    <message>
+        <source>Players</source>
+        <translation>Игроки</translation>
+    </message>
+    <message>
+        <source>Remove from the crew</source>
+        <translation>Убрать из команды</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Переименовать...</translation>
+    </message>
+    <message>
+        <source>Rename crew</source>
+        <translation>Переименовать команду</translation>
+    </message>
+    <message>
+        <source>Leave...</source>
+        <translation>Покинуть...</translation>
+    </message>
+    <message>
+        <source>Leave crew</source>
+        <translation>Покинуть команду</translation>
+    </message>
+    <message>
+        <source>Leave %1?</source>
+        <translation>Покинуть %1?</translation>
     </message>
 </context>
 <context>
@@ -1231,7 +1633,7 @@ If it is yours, sign in. Otherwise pick another nickname.</source>
     </message>
     <message>
         <source>Join</source>
-        <translation type="unfinished">Присоединиться</translation>
+        <translation>Войти</translation>
     </message>
     <message>
         <source>Loading the server&apos;s plugins...</source>
@@ -1873,6 +2275,34 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation>Перезапустить сервер сейчас? Во время игры происходит разрыв соединения. В остальном настройки применяются при следующем запуске.</translation>
     </message>
     <message>
+        <source>New message</source>
+        <translation>Новое сообщение</translation>
+    </message>
+    <message>
+        <source>Started playing</source>
+        <translation>Начинает играть</translation>
+    </message>
+    <message>
+        <source>Plays %1</source>
+        <translation>Играет в %1</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Send to a friend</source>
+        <translation>Отправить другу</translation>
+    </message>
+    <message>
+        <source>This one cannot be sent.</source>
+        <translation>Это нельзя отправить.</translation>
+    </message>
+    <message>
+        <source>Add a friend first.</source>
+        <translation>Сначала добавьте друга.</translation>
+    </message>
+    <message>
         <source>Close launcher</source>
         <translation>Закрыть лаунчер</translation>
     </message>
@@ -1927,6 +2357,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>Privacy Policy</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide friends list</source>
+        <translation>Скрыть список друзей</translation>
+    </message>
+    <message>
+        <source>Show friends list</source>
+        <translation>Показать список друзей</translation>
     </message>
     <message>
         <source>Import</source>
@@ -2655,6 +3093,77 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
 </context>
 <context>
+    <name>Social</name>
+    <message>
+        <source>nobody has that name</source>
+        <translation>игрока с таким именем нет</translation>
+    </message>
+    <message>
+        <source>that is you</source>
+        <translation>это вы</translation>
+    </message>
+    <message>
+        <source>you are friends already</source>
+        <translation>вы уже друзья</translation>
+    </message>
+    <message>
+        <source>you asked already, wait for an answer</source>
+        <translation>запрос уже отправлен, дождитесь ответа</translation>
+    </message>
+    <message>
+        <source>your friend list is full</source>
+        <translation>ваш список друзей заполнен</translation>
+    </message>
+    <message>
+        <source>too many requests wait for an answer</source>
+        <translation>слишком много запросов ждут ответа</translation>
+    </message>
+    <message>
+        <source>that request is gone</source>
+        <translation>этого запроса больше нет</translation>
+    </message>
+    <message>
+        <source>you can only write to friends</source>
+        <translation>писать можно только друзьям</translation>
+    </message>
+    <message>
+        <source>you can only add friends</source>
+        <translation>добавлять можно только друзей</translation>
+    </message>
+    <message>
+        <source>slow down a bit</source>
+        <translation>помедленнее</translation>
+    </message>
+    <message>
+        <source>that chat is gone</source>
+        <translation>этого чата больше нет</translation>
+    </message>
+    <message>
+        <source>a crew has at most 10 players</source>
+        <translation>в команде не больше 10 игроков</translation>
+    </message>
+    <message>
+        <source>that player cannot join this crew</source>
+        <translation>этот игрок не может войти в эту команду</translation>
+    </message>
+    <message>
+        <source>that player is in too many crews</source>
+        <translation>этот игрок состоит в слишком многих командах</translation>
+    </message>
+    <message>
+        <source>you are in too many crews</source>
+        <translation>вы состоите в слишком многих командах</translation>
+    </message>
+    <message>
+        <source>only the crew&apos;s owner can do that</source>
+        <translation>это может только владелец команды</translation>
+    </message>
+    <message>
+        <source>too many tries, wait a bit</source>
+        <translation>слишком много попыток, подождите немного</translation>
+    </message>
+</context>
+<context>
     <name>Tunnel</name>
     <message>
         <source>Could not start %1</source>
@@ -2943,6 +3452,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation>Перейти в 3Д</translation>
     </message>
     <message>
+        <source>Set as profile picture</source>
+        <translation>Сделать фото профиля</translation>
+    </message>
+    <message>
         <source>Scale...</source>
         <translation>Размер...</translation>
     </message>
@@ -3122,6 +3635,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>Some worlds could not be deleted because they are open in the game. Close them first.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile picture</source>
+        <translation>Фото профиля</translation>
+    </message>
+    <message>
+        <source>This avatar has no head to show.</source>
+        <translation>У этого аватара нет головы для показа.</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)? This can&apos;t be undone.</source>

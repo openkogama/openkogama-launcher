@@ -2,7 +2,10 @@
 #include "dialogs.h"
 #include "account.h"
 #include "archivepage.h"
+#include "chatdock.h"
 #include "eventpage.h"
+#include "friendspanel.h"
+#include "social.h"
 #include "ui_mainwindow.h"
 #include "installdialog.h"
 #include "installprogressdialog.h"
@@ -62,6 +65,12 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <QStyle>
+#include <QCursor>
+#include <QThreadPool>
+#include <QPainter>
+#include <QImage>
+#include <QGridLayout>
+#include <QSystemTrayIcon>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QFormLayout>
@@ -75,6 +84,10 @@
 static constexpr int NameRole = Qt::UserRole + 1;
 static constexpr int VersionRole = Qt::UserRole + 2;
 static constexpr int UnityRole = Qt::UserRole + 3;
+static constexpr int NarrowBelow = 900;
+static constexpr int PanelGap = 12;
+static constexpr int ActionBarHeight = 48;
+static constexpr int NotificationMs = 8000;
 
 static QString clientVersion(const QStandardItem *item) {
     if (!item) return {};
@@ -140,6 +153,16 @@ static bool copyInstance(const QString &source, const QString &dest) {
         }
     }
     return true;
+}
+
+static void warmFonts(QFont font) {
+    font.setBold(true);
+    QThreadPool::globalInstance()->start([font]() {
+        QImage canvas(64, 32, QImage::Format_ARGB32_Premultiplied);
+        QPainter painter(&canvas);
+        painter.setFont(font);
+        painter.drawText(canvas.rect(), Qt::AlignCenter, QString::fromUtf16(u"\u2267\u25e1\u2122\u65e5\U0001f3ae"));
+    });
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -219,6 +242,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_tabStrip->setObjectName("tabStrip");
     m_tabStrip->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_tabStrip->lower();
+    addSocial();
     fitStyle();
     ui->centralwidget->installEventFilter(this);
     ui->mainTabs->installEventFilter(this);
@@ -255,11 +279,13 @@ MainWindow::MainWindow(QWidget *parent)
         m_versionsWindow->activateWindow();
     });
     ui->menuFile->insertAction(ui->actionLaunch, m_versions);
+    ui->menuFile->addAction(m_showFriends);
     retranslate();
     Theme::decorate(ui->actionLaunch, "play");
     Theme::decorate(ui->actionInstall, "plus");
     Theme::decorate(ui->actionSettings, "cog");
     Theme::decorate(m_serverSettings, "server");
+    Theme::decorate(m_showFriends, "users");
     Theme::decorate(m_versions, "tags");
     Theme::decorate(ui->actionDiscord, ":/discord.png");
     Theme::decorate(m_guide, "book");
@@ -330,9 +356,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() { loadInstances(); });
     fetchVersions();
     m_event->load();
+    warmFonts(font());
     if (ui->versionCombo->currentIndex() >= 0)
         QTimer::singleShot(0, this, [this]() {
-            if (m_autoLaunch) onLaunchTriggered();
+            if (m_autoLaunch) startInBackground();
         });
 }
 
@@ -355,6 +382,7 @@ void MainWindow::retranslate() {
     m_about->setText(tr("OpenKogama %1").arg(version.isEmpty() ? QStringLiteral("dev") : version));
     m_serverSettings->setText(tr("Server and plugins..."));
     m_versions->setText(tr("Versions..."));
+    m_showFriends->setText(Settings::friendsShown() ? tr("Hide friends list") : tr("Show friends list"));
     m_versionsWindow->setWindowTitle(tr("Versions"));
 }
 
@@ -530,6 +558,8 @@ void MainWindow::onVersionChanged() {
 
 MainWindow::~MainWindow()
 {
+    DiscordPresence::onChange({});
+    if (m_starting) m_starting->disconnect(this);
     if (m_worlds) m_worlds->reject();
     delete ui;
 }
@@ -763,9 +793,13 @@ bool MainWindow::launchInstance(const QString &path) {
     QProcess *server = nullptr;
     if ((!m_localReady || !m_checkedVersions.contains(version)) && !startLocalServer(version, &server))
         return false;
+    if (m_worlds && path == m_activePath) return true;
+    if (!server) server = std::exchange(m_startedServer, nullptr);
 
     if (!m_worlds) {
         m_worlds = new WorldsDialog(path, exe, server, this);
+        m_worlds->setHeads([this]() { return m_social->connected() && m_friends->isVisible(); });
+        connect(m_worlds, &WorldsDialog::headChosen, m_friends, &FriendsPanel::setPicture);
         connect(m_worlds, &WorldsDialog::hostRequested, this, [this](int world, const QString &name, QProcess *client) {
             m_hostClient = client;
             m_share->share(world, name, clientVersion(instances->item(ui->versionCombo->currentIndex())));
@@ -800,12 +834,57 @@ bool MainWindow::launchInstance(const QString &path) {
 }
 
 bool MainWindow::startLocalServer(const QString &version, QProcess **server) {
+    if (m_starting) {
+        m_starting->setProperty("embedded", false);
+        m_starting->style()->unpolish(m_starting);
+        m_starting->style()->polish(m_starting);
+        m_starting->setParent(this, Qt::Dialog);
+        if (m_starting->exec() != QDialog::Accepted) return false;
+        if (m_checkedVersions.contains(version)) return true;
+    }
     LaunchDialog launch(version, this);
     if (launch.exec() != QDialog::Accepted) return false;
     *server = launch.server();
     m_checkedVersions.insert(version);
     m_localReady = true;
     return true;
+}
+
+void MainWindow::startInBackground() {
+    const QString path = ui->versionCombo->currentData().toString();
+    QString exe;
+    if (path.isEmpty() || m_starting || m_worlds || !prepareInstance(path, &exe)) return;
+    const QString version = AssetInstaller::versionOf(path);
+    m_startingPage = new QWidget(ui->playStack);
+    auto *layout = new QGridLayout(m_startingPage);
+    m_starting = new LaunchDialog(version, m_startingPage);
+    m_starting->setWindowFlags(Qt::Widget);
+    m_starting->setProperty("embedded", true);
+    layout->addWidget(m_starting, 0, 0, Qt::AlignCenter);
+    m_starting->show();
+    ui->playStack->addWidget(m_startingPage);
+    ui->playStack->setCurrentWidget(m_startingPage);
+    connect(m_starting, &QDialog::finished, this, [this, version](int result) {
+        if (result == QDialog::Accepted) {
+            m_startedServer = m_starting->server();
+            m_checkedVersions.insert(version);
+            m_localReady = true;
+        }
+        started(result);
+    });
+}
+
+void MainWindow::started(int result) {
+    const bool waited = m_starting->isModal();
+    m_starting->deleteLater();
+    m_starting = nullptr;
+    m_startingPage->deleteLater();
+    m_startingPage = nullptr;
+    ui->playStack->setCurrentIndex(0);
+    if (result != QDialog::Accepted || waited) return;
+    const QString path = ui->versionCombo->currentData().toString();
+    if (!m_checkedVersions.contains(AssetInstaller::versionOf(path))) startInBackground();
+    else launchInstance(path);
 }
 
 bool MainWindow::hasRemoteGames() const {
@@ -848,6 +927,7 @@ void MainWindow::joinServer(const QString &address) {
         m_servers->reportPlaying(client, address);
     }
     client->setProperty("instancePath", path);
+    client->setProperty("joined", address);
     m_remoteClients.append(client);
     connect(client, &QProcess::finished, this, [this, client]() {
         m_remoteClients.removeAll(client);
@@ -1126,8 +1206,128 @@ void MainWindow::fitStyle() {
     margins.setRight(12 - edge);
     margins.setTop(edge ? 0 : 4);
     ui->verticalLayout->setContentsMargins(margins);
+    placeSocial();
+}
+
+void MainWindow::addSocial() {
+    m_social = new Social(this);
+    m_friends = new FriendsPanel(m_social, ui->centralwidget);
+    m_friends->setInvite([this](QString *title) { return inviteAddress(title); });
+    m_chats = new ChatDock(m_social, m_friends, [this](const QString &address) {
+        return ChatWindow::Place{m_servers->pictureOf(address), m_servers->playersOf(address)};
+    }, ui->centralwidget);
+    m_showFriends = new QAction(this);
+    connect(m_showFriends, &QAction::triggered, this, [this]() {
+        Settings::setFriendsShown(!Settings::friendsShown());
+        placeSocial();
+    });
+    connect(m_social, &Social::changed, this, &MainWindow::placeSocial);
+    connect(m_chats, &ChatDock::rearranged, this, &MainWindow::placeSocial);
+    m_friends->setHeadReady([this]() { return m_worlds && m_worlds->hasActiveAvatar(); });
+    connect(m_friends, &FriendsPanel::headRequested, this, [this]() {
+        if (m_worlds) m_worlds->chooseHead();
+    });
+    connect(m_friends, &FriendsPanel::foldRequested, this, [this]() {
+        Settings::setFriendsCollapsed(!Settings::friendsCollapsed());
+        placeSocial();
+    });
+    connect(m_friends, &FriendsPanel::chatRequested, m_chats, &ChatDock::open);
+    connect(m_friends, &FriendsPanel::joinRequested, this, &MainWindow::joinFriend);
+    connect(m_chats, &ChatDock::joinRequested, this, &MainWindow::joinFriend);
+    connect(m_chats, &ChatDock::importRequested, this, [this](const ImportRequest &request) { openImport(request); });
+    connect(m_chats, &ChatDock::unreadMessage, this, [this](qint64, const QString &name) { notify(name, tr("New message")); });
+    connect(m_social, &Social::startedPlaying, this, [this](qint64 id) {
+        const Friend *person = m_social->friendOf(id);
+        if (!person || isActiveWindow() || Settings::socialMuted(QStringLiteral("friend-%1").arg(id))) return;
+        notify(person->name, person->title.isEmpty() ? tr("Started playing") : tr("Plays %1").arg(person->title));
+    });
+    connect(m_archive, &ArchivePage::shareRequested, this, &MainWindow::shareWithFriend);
+    DiscordPresence::onChange([this]() {
+        const DiscordPresence::Playing playing = DiscordPresence::playing();
+        m_social->setActivity(playing.kind, playing.title, playing.address);
+    });
+}
+
+void MainWindow::placeSocial() {
+    const bool shown = m_social->available() && Settings::friendsShown();
+    const bool small = width() < NarrowBelow;
+    const bool narrow = small || Settings::friendsCollapsed();
+    const int panel = !shown ? 0 : narrow ? FriendsPanel::Narrow : FriendsPanel::Wide;
+    const int edge = Theme::style() == "retro" ? 12 : 0;
     if (auto *pages = ui->mainTabs->findChild<QStackedWidget *>("qt_tabwidget_stackedwidget"))
-        pages->setContentsMargins(edge, 0, edge, 0);
+        pages->setContentsMargins(edge, 0, (shown ? panel + PanelGap : edge) + m_chats->openWidth(), 0);
+    m_showFriends->setVisible(m_social->available());
+    m_showFriends->setText(Settings::friendsShown() ? tr("Hide friends list") : tr("Show friends list"));
+    m_friends->setNarrow(narrow, !small);
+    m_friends->setVisible(shown);
+    const QRect area = ui->centralwidget->rect();
+    const int top = ui->mainTabs->y() + ui->mainTabs->tabBar()->height();
+    const QRect column = shown ? QRect(area.width() - panel, top, panel, area.height() - top)
+                               : QRect(area.width() - FriendsPanel::Wide, top, FriendsPanel::Wide, area.height() - top - ActionBarHeight);
+    m_friends->setGeometry(column);
+    m_friends->setFoot(m_chats->bubbleHeight());
+    m_chats->setArea(QRect(0, top, area.width() - panel, area.height() - top), shown ? column.adjusted(0, 0, 0, -m_friends->meHeight()) : column);
+}
+
+QString MainWindow::inviteAddress(QString *title) const {
+    for (auto client = m_remoteClients.crbegin(); client != m_remoteClients.crend(); ++client) {
+        if (!*client || (*client)->state() == QProcess::NotRunning) continue;
+        const QString address = (*client)->property("joined").toString();
+        *title = m_servers->titleOf(address);
+        return address;
+    }
+    *title = m_share->title();
+    return m_share->address();
+}
+
+void MainWindow::joinFriend(const QString &address, const QString &title) {
+    if (address.isEmpty()) return;
+    const QString host = Tunnel::isAddress(address) ? Tunnel::display(Tunnel::code(address)) : QUrl(address).host();
+    const QString shown = title.isEmpty() ? host : tr("%1 (%2)").arg(title, host);
+    if (!m_servers->isPublic(address)
+        && Dialogs::question(this, tr("Join"), tr("Join %1?").arg(shown.toHtmlEscaped())) != QMessageBox::Yes)
+        return;
+    joinServer(address);
+}
+
+void MainWindow::shareWithFriend(const ImportRequest &request) {
+    const QString link = Links::importLink(request);
+    if (link.isEmpty()) {
+        Dialogs::information(this, tr("Send to a friend"), tr("This one cannot be sent."));
+        return;
+    }
+    QMenu menu(this);
+    for (const Crew &crew : m_social->crews()) {
+        const qint64 chat = crew.chat;
+        Theme::decorate(menu.addAction(QString(crew.name).replace('&', "&&"), this, [this, chat, request, link]() { m_friends->share(0, chat, request.name, link); }), "users");
+    }
+    for (const Friend &person : m_social->friends()) {
+        const qint64 id = person.id;
+        Theme::decorate(menu.addAction(QString(person.name).replace('&', "&&"), this, [this, id, request, link]() { m_friends->share(id, 0, request.name, link); }), "user");
+    }
+    if (menu.isEmpty()) {
+        Dialogs::information(this, tr("Send to a friend"), tr("Add a friend first."));
+        return;
+    }
+    menu.exec(QCursor::pos());
+}
+
+void MainWindow::notify(const QString &title, const QString &text) {
+    if (!Settings::socialNotifications() || !QSystemTrayIcon::supportsMessages()) return;
+    if (!m_tray) {
+        m_tray = new QSystemTrayIcon(windowIcon(), this);
+        auto show = [this]() {
+            if (isMinimized()) showNormal();
+            raise();
+            activateWindow();
+        };
+        connect(m_tray, &QSystemTrayIcon::messageClicked, this, show);
+        connect(m_tray, &QSystemTrayIcon::activated, this, show);
+    }
+    m_tray->setToolTip(windowTitle());
+    m_tray->show();
+    m_tray->showMessage(title, text, windowIcon(), NotificationMs);
+    QTimer::singleShot(NotificationMs * 2, m_tray, &QSystemTrayIcon::hide);
 }
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
@@ -1147,6 +1347,7 @@ void MainWindow::placeTabStrip() {
     const int top = m_share->isVisible() && Theme::style() != "retro" ? ui->mainTabs->y() : 0;
     const int bottom = ui->mainTabs->y() + ui->mainTabs->tabBar()->height();
     m_tabStrip->setGeometry(0, top, ui->centralwidget->width(), bottom - top);
+    placeSocial();
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
@@ -1204,6 +1405,7 @@ void MainWindow::joinCode(const QString &address) {
         }
         m_servers->probeThrough(address, "http://127.0.0.1:" + QString::number(trip->port), trip->world);
         client->setProperty("instancePath", trip->path);
+        client->setProperty("joined", address);
         m_remoteClients.append(client);
         connect(client, &QProcess::finished, this, [this, client, tunnel]() {
             m_remoteClients.removeAll(client);

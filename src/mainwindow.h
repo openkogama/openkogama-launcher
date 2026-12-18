@@ -13,6 +13,11 @@
 #include <QUrl>
 
 class WorldsDialog;
+class LaunchDialog;
+class ChatDock;
+class FriendsPanel;
+class QSystemTrayIcon;
+class Social;
 class ShareBar;
 class DownloadManager;
 class DownloadsPopup;
@@ -63,6 +68,12 @@ private:
     void retranslate();
     void placeTabStrip();
     void fitStyle();
+    void addSocial();
+    void placeSocial();
+    QString inviteAddress(QString *title) const;
+    void joinFriend(const QString &address, const QString &title);
+    void shareWithFriend(const ImportRequest &request);
+    void notify(const QString &title, const QString &text);
     void loadInstances(const QString &selectPath = {});
     void updateInstanceActions();
     void filterInstances();
@@ -84,6 +95,8 @@ private:
     void waitForServerToStop(int attempts);
     bool hasRemoteGames() const;
     bool startLocalServer(const QString &version, QProcess **server);
+    void startInBackground();
+    void started(int result);
 
     Ui::MainWindow *ui;
     QStandardItemModel *instances;
@@ -110,11 +123,19 @@ private:
     ArchivePage *m_archive;
     EventPage *m_event;
     QFrame *m_tabStrip;
+    Social *m_social = nullptr;
+    FriendsPanel *m_friends = nullptr;
+    ChatDock *m_chats = nullptr;
+    QAction *m_showFriends = nullptr;
+    QSystemTrayIcon *m_tray = nullptr;
     QList<QPointer<QProcess>> m_remoteClients;
     QPointer<QProcess> m_hostClient;
     QString m_activePath;
     bool m_installing = false;
     bool m_localReady = false;
+    LaunchDialog *m_starting = nullptr;
+    QWidget *m_startingPage = nullptr;
+    QPointer<QProcess> m_startedServer;
     bool m_autoLaunch = true;
     QSet<QString> m_checkedVersions;
     QSet<int> m_skippedClientYears;

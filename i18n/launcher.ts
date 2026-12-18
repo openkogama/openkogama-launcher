@@ -442,6 +442,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send to a friend...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Copy name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -498,6 +502,155 @@
     </message>
     <message>
         <source>Browse and download archived KoGaMa items</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatWindow</name>
+    <message>
+        <source>Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write a message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add reaction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join the game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This invite does not work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playing now</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>invites you to play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This cannot be added</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avatar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to my worlds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to my avatars</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to my inventory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>sends you something</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show older messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say hi, or invite them to your game from the options above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleted player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A message can have up to %1 characters, this one has %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The message goes to the OpenKogama team. What is wrong with it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reported, thank you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report message...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1110,6 +1263,251 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Open the thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New crew...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invisible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a friend or start a crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a friend by their name to see what they play and join them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in to see what your friends play, join them and chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You added %1 in the game on %2. Send the friend request?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never ask from this server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Building</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing an avatar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Friends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a friend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name of their OpenKogama account:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the crew:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blocked players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unblock:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blocked players...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invite to your game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove friend...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your status and picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture from your avatar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove friend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1 from your friends?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block %1? They will not be able to add you or write to you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make your game the crew&apos;s place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the crew&apos;s place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from the crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave %1?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1840,6 +2238,34 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Started playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send to a friend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This one cannot be sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a friend first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Close launcher</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1893,6 +2319,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Privacy Policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide friends list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show friends list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2616,6 +3050,77 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
 </context>
 <context>
+    <name>Social</name>
+    <message>
+        <source>nobody has that name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that is you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>you are friends already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>you asked already, wait for an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>your friend list is full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>too many requests wait for an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that request is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>you can only write to friends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>you can only add friends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>slow down a bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that chat is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a crew has at most 10 players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that player cannot join this crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that player is in too many crews</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>you are in too many crews</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>only the crew&apos;s owner can do that</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>too many tries, wait a bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Tunnel</name>
     <message>
         <source>Could not start %1</source>
@@ -2903,6 +3408,10 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Set as profile picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Scale...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3070,6 +3579,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>Some worlds could not be deleted because they are open in the game. Close them first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This avatar has no head to show.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">

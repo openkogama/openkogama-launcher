@@ -21,6 +21,7 @@ public:
 
 signals:
     void importRequested(const ImportRequest &request, const QUrl &thumbnailUrl);
+    void shareRequested(const ImportRequest &request);
     void clientForYearRequested(const QString &published, const QString &mapName);
 
 protected:

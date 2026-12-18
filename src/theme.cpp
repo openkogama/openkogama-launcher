@@ -45,6 +45,17 @@ public:
 };
 
 const QHash<QString, QString> DarkColors = {
+    {"chat", "#262626"},
+    {"chat-border", "#111111"},
+    {"chat-text", "#d6d6d6"},
+    {"chat-muted", "#8f8f8f"},
+    {"chat-name", "#6cc5cc"},
+    {"chat-mine", "#ffffff"},
+    {"chat-card", "#333333"},
+    {"chat-input", "#1c1c1c"},
+    {"chat-new", "#ff8a00"},
+    {"side", "#1a1a1a"},
+    {"side-border", "#383838"},
     {"window", "#222222"},
     {"text", "#ffffff"},
     {"muted", "#9d9d9d"},
@@ -68,6 +79,17 @@ const QHash<QString, QString> DarkColors = {
 };
 
 const QHash<QString, QString> LightColors = {
+    {"chat", "#ffffff"},
+    {"chat-border", "#c4c4c4"},
+    {"chat-text", "#2e2e2e"},
+    {"chat-muted", "#767676"},
+    {"chat-name", "#2c6f76"},
+    {"chat-mine", "#1b1b1b"},
+    {"chat-card", "#eef1f2"},
+    {"chat-input", "#ffffff"},
+    {"chat-new", "#b35900"},
+    {"side", "#eaecee"},
+    {"side-border", "#d4d4d4"},
     {"window", "#f7f7f7"},
     {"text", "#1b1b1b"},
     {"muted", "#666666"},
@@ -91,6 +113,17 @@ const QHash<QString, QString> LightColors = {
 };
 
 const QHash<QString, QString> RetroColors = {
+    {"chat", "#1b2329"},
+    {"chat-border", "#0b0e11"},
+    {"chat-text", "#d3d9de"},
+    {"chat-muted", "#7f8b95"},
+    {"chat-name", "#6cc5cc"},
+    {"chat-mine", "#ffffff"},
+    {"chat-card", "#2a353e"},
+    {"chat-input", "#11161a"},
+    {"chat-new", "#ff8a00"},
+    {"side", "rgba(0, 0, 0, 85)"},
+    {"side-border", "rgba(0, 0, 0, 140)"},
     {"window", "#1d252c"},
     {"text", "#e8e8e8"},
     {"muted", "#8a959e"},
@@ -348,6 +381,11 @@ QIcon Theme::icon(const QString &path) {
     return QIcon(pixmap);
 }
 
+QString Theme::color(const QString &name) {
+    const Style &look = current();
+    return (!look.lightColors || dark() ? *look.darkColors : *look.lightColors).value(name);
+}
+
 bool Theme::dark() {
     if (chosenTheme == "dark") return true;
     if (chosenTheme == "light") return false;
@@ -367,6 +405,7 @@ void Theme::decorate(QTabBar *tabs, const QStringList &icons, bool main) {
 }
 
 void Theme::decorate(QAction *action, const QString &icon) {
+    menuIcons.removeIf([](const auto &entry) { return !entry.first; });
     menuIcons.append({action, icon});
     setMenuIcon(action, icon);
 }

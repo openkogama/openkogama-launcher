@@ -59,6 +59,17 @@ void setConsoleOnCrash(bool enabled);
 bool discordPresence();
 void setDiscordPresence(bool enabled);
 
+QString socialStatus();
+void setSocialStatus(const QString &status);
+bool socialNotifications();
+void setSocialNotifications(bool enabled);
+bool socialMuted(const QString &who);
+void setSocialMuted(const QString &who, bool muted);
+bool friendsShown();
+void setFriendsShown(bool shown);
+bool friendsCollapsed();
+void setFriendsCollapsed(bool collapsed);
+
 bool clientPatch(const QString &id);
 void setClientPatch(const QString &id, bool enabled);
 

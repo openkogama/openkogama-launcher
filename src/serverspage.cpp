@@ -5,6 +5,7 @@
 #include "tilegrid.h"
 #include "settings.h"
 #include "tunnel.h"
+#include <QThreadPool>
 #include <QBuffer>
 #include <QFrame>
 #include <QToolButton>
@@ -311,7 +312,7 @@ void ServersPage::load(const QString &select)
     if (m_showPublic) {
         for (const PublicServer &server : std::as_const(m_public)) {
             const QString title = server.title.isEmpty() ? shortAddress(server.address) : server.title;
-            auto *item = new QListWidgetItem(imageTile(m_thumbnails.value(server.address), palette().color(QPalette::Button)), title, m_list);
+            auto *item = new QListWidgetItem(tile(m_thumbnails.value(server.address)), title, m_list);
             item->setData(Qt::UserRole, server.address);
             item->setData(TitleRole, title);
             item->setData(ClientsRole, server.clients);
@@ -325,7 +326,7 @@ void ServersPage::load(const QString &select)
     for (const GameServer &server : Settings::servers()) {
         const QString title = titleText(server.title.isEmpty()
             ? (server.name.isEmpty() ? server.address : server.name) : server.title);
-        auto *item = new QListWidgetItem(imageTile(server.thumbnail, palette().color(QPalette::Button)), title, m_list);
+        auto *item = new QListWidgetItem(tile(server.thumbnail), title, m_list);
         item->setData(Qt::UserRole, server.address);
         item->setData(TitleRole, title);
         item->setData(ClientsRole, server.clients);
@@ -490,6 +491,13 @@ bool ServersPage::isPublic(const QString &address) const
     return std::any_of(m_public.cbegin(), m_public.cend(), [&](const PublicServer &s) { return s.address == address; });
 }
 
+int ServersPage::playersOf(const QString &address) const
+{
+    for (const PublicServer &server : m_public)
+        if (server.address == address) return server.players;
+    return -1;
+}
+
 QString ServersPage::titleOf(const QString &address) const
 {
     for (const PublicServer &server : m_public)
@@ -620,17 +628,38 @@ void ServersPage::fetchThumbnail(const QString &address, const QString &url)
 {
     get(url, DownloadLimit, [this, address](int status, const QByteArray &data) {
         if (status != 200) return;
-        const QByteArray thumbnail = normalizedThumbnail(data);
-        if (thumbnail.isEmpty()) return;
-        m_thumbnails.insert(address, thumbnail);
-        auto servers = Settings::servers();
-        auto it = std::find_if(servers.begin(), servers.end(), [&](const GameServer &s) { return s.address == address; });
-        if (it != servers.end()) {
-            it->thumbnail = thumbnail;
-            Settings::setServers(servers);
-        }
-        if (auto *item = find(address)) item->setIcon(imageTile(thumbnail, palette().color(QPalette::Button)));
+        QThreadPool::globalInstance()->start([page = QPointer<ServersPage>(this), address, data]() {
+            const QByteArray thumbnail = normalizedThumbnail(data);
+            if (thumbnail.isEmpty()) return;
+            QMetaObject::invokeMethod(QCoreApplication::instance(), [page, address, thumbnail]() {
+                if (page) page->showThumbnail(address, thumbnail);
+            });
+        });
     });
+}
+
+QIcon ServersPage::tile(const QByteArray &thumbnail)
+{
+    const QColor background = palette().color(QPalette::Button);
+    const QString style = Theme::style() + background.name();
+    if (m_tileStyle != style) {
+        m_tiles.clear();
+        m_tileStyle = style;
+    }
+    const auto known = m_tiles.constFind(thumbnail);
+    return known != m_tiles.constEnd() ? *known : *m_tiles.insert(thumbnail, imageTile(thumbnail, background));
+}
+
+void ServersPage::showThumbnail(const QString &address, const QByteArray &thumbnail)
+{
+    m_thumbnails.insert(address, thumbnail);
+    auto servers = Settings::servers();
+    auto it = std::find_if(servers.begin(), servers.end(), [&](const GameServer &s) { return s.address == address; });
+    if (it != servers.end() && it->thumbnail != thumbnail) {
+        it->thumbnail = thumbnail;
+        Settings::setServers(servers);
+    }
+    if (auto *item = find(address)) item->setIcon(tile(thumbnail));
 }
 
 void ServersPage::addServer()

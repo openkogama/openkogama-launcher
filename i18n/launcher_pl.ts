@@ -454,6 +454,10 @@
         <translation>Pobierz pasującego klienta (%1)...</translation>
     </message>
     <message>
+        <source>Send to a friend...</source>
+        <translation>Wyślij znajomemu...</translation>
+    </message>
+    <message>
         <source>Copy name</source>
         <translation>Kopiuj nazwę</translation>
     </message>
@@ -511,6 +515,157 @@
     <message>
         <source>Browse and download archived KoGaMa items</source>
         <translation>Przeglądaj i pobieraj przedmioty KoGaMy z archiwum</translation>
+    </message>
+</context>
+<context>
+    <name>ChatWindow</name>
+    <message>
+        <source>Options</source>
+        <translation>Opcje</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>Zwiń</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Zamknij</translation>
+    </message>
+    <message>
+        <source>Write a message</source>
+        <translation>Napisz wiadomość</translation>
+    </message>
+    <message>
+        <source>Emotes</source>
+        <translation>Emotki</translation>
+    </message>
+    <message>
+        <source>Add reaction</source>
+        <translation>Dodaj reakcję</translation>
+    </message>
+    <message>
+        <source>Join the game</source>
+        <translation>Dołącz do gry</translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Dołącz: %1</translation>
+    </message>
+    <message>
+        <source>Message deleted</source>
+        <translation>Wiadomość usunięta</translation>
+    </message>
+    <message>
+        <source>This invite does not work</source>
+        <translation>To zaproszenie nie działa</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playing now</source>
+        <translation>
+            <numerusform>%n gracz teraz</numerusform>
+            <numerusform>%n graczy teraz</numerusform>
+            <numerusform>%n graczy teraz</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>invites you to play</source>
+        <translation>zaprasza do gry</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Dołącz</translation>
+    </message>
+    <message>
+        <source>This cannot be added</source>
+        <translation>Tego nie da się dodać</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Mapa</translation>
+    </message>
+    <message>
+        <source>Avatar</source>
+        <translation>Awatar</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Przedmiot</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>Add to my worlds</source>
+        <translation>Dodaj do moich światów</translation>
+    </message>
+    <message>
+        <source>Add to my avatars</source>
+        <translation>Dodaj do moich awatarów</translation>
+    </message>
+    <message>
+        <source>Add to my inventory</source>
+        <translation>Dodaj do ekwipunku</translation>
+    </message>
+    <message>
+        <source>sends you something</source>
+        <translation>coś Ci przesyła</translation>
+    </message>
+    <message>
+        <source>Show older messages</source>
+        <translation>Pokaż starsze wiadomości</translation>
+    </message>
+    <message>
+        <source>Say hi, or invite them to your game from the options above.</source>
+        <translation>Przywitaj się albo zaproś do swojej gry z opcji powyżej.</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Dzisiaj</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Wczoraj</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Nowe wiadomości</translation>
+    </message>
+    <message>
+        <source>Deleted player</source>
+        <translation>Usunięty gracz</translation>
+    </message>
+    <message>
+        <source>A message can have up to %1 characters, this one has %2.</source>
+        <translation>Wiadomość może mieć do %1 znaków, ta ma %2.</translation>
+    </message>
+    <message>
+        <source>Report message</source>
+        <translation>Zgłoś wiadomość</translation>
+    </message>
+    <message>
+        <source>The message goes to the OpenKogama team. What is wrong with it?</source>
+        <translation>Wiadomość trafi do zespołu OpenKogama. Co jest z nią nie tak?</translation>
+    </message>
+    <message>
+        <source>Reported, thank you.</source>
+        <translation>Zgłoszone, dziękujemy.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopiuj</translation>
+    </message>
+    <message>
+        <source>Copy message</source>
+        <translation>Kopiuj wiadomość</translation>
+    </message>
+    <message>
+        <source>Delete message</source>
+        <translation>Usuń wiadomość</translation>
+    </message>
+    <message>
+        <source>Report message...</source>
+        <translation>Zgłoś wiadomość...</translation>
     </message>
 </context>
 <context>
@@ -1135,6 +1290,253 @@ Zaloguj się albo załóż darmowe konto w przeglądarce, a potem znowu naciśni
     <message>
         <source>Open the thread</source>
         <translation>Otwórz wątek</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend...</source>
+        <translation>Dodaj znajomego...</translation>
+    </message>
+    <message>
+        <source>New crew...</source>
+        <translation>Nowa ekipa...</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Łączenie...</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Zaraz wracam</translation>
+    </message>
+    <message>
+        <source>Invisible</source>
+        <translation>Niewidoczny</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Online</translation>
+    </message>
+    <message>
+        <source>Add a friend or start a crew</source>
+        <translation>Dodaj znajomego albo załóż ekipę</translation>
+    </message>
+    <message>
+        <source>Add a friend by their name to see what they play and join them.</source>
+        <translation>Dodaj znajomego po nicku, żeby widzieć, w co gra, i do niego dołączyć.</translation>
+    </message>
+    <message>
+        <source>Sign in to see what your friends play, join them and chat.</source>
+        <translation>Zaloguj się, żeby widzieć, w co grają znajomi, dołączać do nich i pisać.</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Zaloguj się</translation>
+    </message>
+    <message>
+        <source>Ask</source>
+        <translation>Zaproś</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Pomiń</translation>
+    </message>
+    <message>
+        <source>You added %1 in the game on %2. Send the friend request?</source>
+        <translation>%1: zaproszenie z gry na %2. Wysłać do znajomych?</translation>
+    </message>
+    <message>
+        <source>Never ask from this server</source>
+        <translation>Nie pytaj z tego serwera</translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation>Cofnij zaproszenie</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Przyjmij</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Odrzuć</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Zablokuj</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n gracz</numerusform>
+            <numerusform>%n graczy</numerusform>
+            <numerusform>%n graczy</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Dołącz: %1</translation>
+    </message>
+    <message>
+        <source>Building</source>
+        <translation>Buduje</translation>
+    </message>
+    <message>
+        <source>Editing an avatar</source>
+        <translation>Edytuje awatar</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>Gra</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Offline</translation>
+    </message>
+    <message>
+        <source>Friends</source>
+        <translation>Znajomi</translation>
+    </message>
+    <message>
+        <source>Expand</source>
+        <translation>Rozwiń</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Zwiń</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Czat</translation>
+    </message>
+    <message>
+        <source>Add a friend</source>
+        <translation>Dodaj znajomego</translation>
+    </message>
+    <message>
+        <source>The name of their OpenKogama account:</source>
+        <translation>Nazwa konta OpenKogama:</translation>
+    </message>
+    <message>
+        <source>New crew</source>
+        <translation>Nowa ekipa</translation>
+    </message>
+    <message>
+        <source>Name of the crew:</source>
+        <translation>Nazwa ekipy:</translation>
+    </message>
+    <message>
+        <source>Blocked players</source>
+        <translation>Zablokowani gracze</translation>
+    </message>
+    <message>
+        <source>Unblock:</source>
+        <translation>Odblokuj:</translation>
+    </message>
+    <message>
+        <source>Blocked players...</source>
+        <translation>Zablokowani gracze...</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Dołącz</translation>
+    </message>
+    <message>
+        <source>Invite to your game</source>
+        <translation>Zaproś do swojej gry</translation>
+    </message>
+    <message>
+        <source>Add to crew</source>
+        <translation>Dodaj do ekipy</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Wycisz</translation>
+    </message>
+    <message>
+        <source>Remove friend...</source>
+        <translation>Usuń ze znajomych...</translation>
+    </message>
+    <message>
+        <source>Your status and picture</source>
+        <translation>Twój status i zdjęcie</translation>
+    </message>
+    <message>
+        <source>Picture from your avatar</source>
+        <translation>Zdjęcie z twojego awatara</translation>
+    </message>
+    <message>
+        <source>Remove picture</source>
+        <translation>Usuń zdjęcie</translation>
+    </message>
+    <message>
+        <source>Turn off notifications</source>
+        <translation>Wyłącz powiadomienia</translation>
+    </message>
+    <message>
+        <source>Turn on notifications</source>
+        <translation>Włącz powiadomienia</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Zdjęcie</translation>
+    </message>
+    <message>
+        <source>Remove friend</source>
+        <translation>Usuń ze znajomych</translation>
+    </message>
+    <message>
+        <source>Remove %1 from your friends?</source>
+        <translation>Usunąć %1 ze znajomych?</translation>
+    </message>
+    <message>
+        <source>Block...</source>
+        <translation>Zablokuj...</translation>
+    </message>
+    <message>
+        <source>Block %1? They will not be able to add you or write to you.</source>
+        <translation>Zablokować %1? To konto nie będzie mogło Cię dodać ani do Ciebie pisać.</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>Wyłącz wyciszenie</translation>
+    </message>
+    <message>
+        <source>Make your game the crew&apos;s place</source>
+        <translation>Ustaw swoją grę jako miejsce ekipy</translation>
+    </message>
+    <message>
+        <source>Clear the crew&apos;s place</source>
+        <translation>Usuń miejsce ekipy</translation>
+    </message>
+    <message>
+        <source>Players</source>
+        <translation>Gracze</translation>
+    </message>
+    <message>
+        <source>Remove from the crew</source>
+        <translation>Usuń z ekipy</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Zmień nazwę...</translation>
+    </message>
+    <message>
+        <source>Rename crew</source>
+        <translation>Zmień nazwę ekipy</translation>
+    </message>
+    <message>
+        <source>Leave...</source>
+        <translation>Opuść...</translation>
+    </message>
+    <message>
+        <source>Leave crew</source>
+        <translation>Opuść ekipę</translation>
+    </message>
+    <message>
+        <source>Leave %1?</source>
+        <translation>Opuścić ekipę %1?</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +2283,34 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Uruchomić serwer ponownie teraz? Gry na nim zostaną rozłączone. W przeciwnym razie ustawienia zadziałają przy jego następnym uruchomieniu.</translation>
     </message>
     <message>
+        <source>New message</source>
+        <translation>Nowa wiadomość</translation>
+    </message>
+    <message>
+        <source>Started playing</source>
+        <translation>Zaczyna grać</translation>
+    </message>
+    <message>
+        <source>Plays %1</source>
+        <translation>Gra w %1</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Send to a friend</source>
+        <translation>Wyślij znajomemu</translation>
+    </message>
+    <message>
+        <source>This one cannot be sent.</source>
+        <translation>Tego nie da się wysłać.</translation>
+    </message>
+    <message>
+        <source>Add a friend first.</source>
+        <translation>Najpierw dodaj znajomego.</translation>
+    </message>
+    <message>
         <source>Close launcher</source>
         <translation>Zamknij launcher</translation>
     </message>
@@ -1935,6 +2365,14 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>Privacy Policy</source>
         <translation>Polityka prywatności</translation>
+    </message>
+    <message>
+        <source>Hide friends list</source>
+        <translation>Ukryj listę znajomych</translation>
+    </message>
+    <message>
+        <source>Show friends list</source>
+        <translation>Pokaż listę znajomych</translation>
     </message>
     <message>
         <source>Import</source>
@@ -2663,6 +3101,77 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     </message>
 </context>
 <context>
+    <name>Social</name>
+    <message>
+        <source>nobody has that name</source>
+        <translation>nikt nie ma takiego nicku</translation>
+    </message>
+    <message>
+        <source>that is you</source>
+        <translation>to Twój nick</translation>
+    </message>
+    <message>
+        <source>you are friends already</source>
+        <translation>już jesteście znajomymi</translation>
+    </message>
+    <message>
+        <source>you asked already, wait for an answer</source>
+        <translation>zaproszenie już wysłane, poczekaj na odpowiedź</translation>
+    </message>
+    <message>
+        <source>your friend list is full</source>
+        <translation>Twoja lista znajomych jest pełna</translation>
+    </message>
+    <message>
+        <source>too many requests wait for an answer</source>
+        <translation>za dużo zaproszeń czeka na odpowiedź</translation>
+    </message>
+    <message>
+        <source>that request is gone</source>
+        <translation>tego zaproszenia już nie ma</translation>
+    </message>
+    <message>
+        <source>you can only write to friends</source>
+        <translation>pisać można tylko do znajomych</translation>
+    </message>
+    <message>
+        <source>you can only add friends</source>
+        <translation>dodać można tylko znajomych</translation>
+    </message>
+    <message>
+        <source>slow down a bit</source>
+        <translation>zwolnij trochę</translation>
+    </message>
+    <message>
+        <source>that chat is gone</source>
+        <translation>tego czatu już nie ma</translation>
+    </message>
+    <message>
+        <source>a crew has at most 10 players</source>
+        <translation>ekipa ma najwyżej 10 graczy</translation>
+    </message>
+    <message>
+        <source>that player cannot join this crew</source>
+        <translation>ten gracz nie może dołączyć do tej ekipy</translation>
+    </message>
+    <message>
+        <source>that player is in too many crews</source>
+        <translation>ten gracz jest w zbyt wielu ekipach</translation>
+    </message>
+    <message>
+        <source>you are in too many crews</source>
+        <translation>jesteś w zbyt wielu ekipach</translation>
+    </message>
+    <message>
+        <source>only the crew&apos;s owner can do that</source>
+        <translation>może to zrobić tylko właściciel ekipy</translation>
+    </message>
+    <message>
+        <source>too many tries, wait a bit</source>
+        <translation>za dużo prób, poczekaj chwilę</translation>
+    </message>
+</context>
+<context>
     <name>Tunnel</name>
     <message>
         <source>Could not start %1</source>
@@ -2951,6 +3460,10 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
         <translation>Zmień na 3D</translation>
     </message>
     <message>
+        <source>Set as profile picture</source>
+        <translation>Ustaw jako zdjęcie profilowe</translation>
+    </message>
+    <message>
         <source>Scale...</source>
         <translation>Skala...</translation>
     </message>
@@ -3129,6 +3642,14 @@ Pobrać też najbliższego klienta KoGaMy %3 (%4, %5)?</translation>
     <message>
         <source>Some worlds could not be deleted because they are open in the game. Close them first.</source>
         <translation>Nie udało się usunąć części światów, bo są otwarte w grze. Najpierw je zamknij.</translation>
+    </message>
+    <message>
+        <source>Profile picture</source>
+        <translation>Zdjęcie profilowe</translation>
+    </message>
+    <message>
+        <source>This avatar has no head to show.</source>
+        <translation>Ten awatar nie ma głowy, którą można pokazać.</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)? This can&apos;t be undone.</source>

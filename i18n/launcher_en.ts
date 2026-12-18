@@ -47,6 +47,16 @@
     </message>
 </context>
 <context>
+    <name>ChatWindow</name>
+    <message numerus="yes">
+        <source>%n playing now</source>
+        <translation>
+            <numerusform>%n playing now</numerusform>
+            <numerusform>%n playing now</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ClientPatches</name>
     <message numerus="yes">
         <source>added %n server sound(s) to the Sound Emitter list in data.unity3d</source>
@@ -84,6 +94,16 @@
         <translation>
             <numerusform>%n day left, entries close %1</numerusform>
             <numerusform>%n days left, entries close %1</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FriendsPanel</name>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n player</numerusform>
+            <numerusform>%n players</numerusform>
         </translation>
     </message>
 </context>

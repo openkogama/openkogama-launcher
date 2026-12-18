@@ -105,6 +105,8 @@ QMenuBar::item:selected, QMenuBar::item:pressed { background: @button@; }
 QMenu { background: @field@; border: 1px solid @border@; padding: 4px; }
 QMenu::item { padding: 5px 20px 5px 10px; border-radius: 4px; }
 QMenu::item:selected { background: #3a7a80; color: #ffffff; }
+QMenu#statusMenu::item:checked { background: rgba(128, 128, 128, 60); }
+QMenu#statusMenu::item:checked:selected { background: #3a7a80; }
 QMenu::item:disabled { color: @disabled-text@; }
 QMenu::separator { height: 1px; background: @separator@; margin: 4px 8px; }
 
@@ -136,3 +138,36 @@ QProgressBar#downloadProgress { border: none; border-radius: 2px; background: @b
 QProgressBar#downloadProgress::chunk { border-radius: 2px; }
 QPushButton#downloadsButton[active="true"] { border-color: #3a7a80; color: @text@; font-weight: bold; padding: 0 8px; }
 QLabel#serverConfigError, QLabel#serverStatus { color: #e05d5d; }
+QWidget#friendsPanel { background: @side@; border-left: 1px solid @side-border@; }
+QWidget#friendsMeBar { background: transparent; border-top: 1px solid @side-border@; }
+QScrollArea#friendsScroll, QWidget#friendsList { background: transparent; }
+QToolButton#friendsAdd { background: transparent; border: none; font-size: 16px; padding: 0 4px; min-height: 26px; }
+QToolButton#friendsFold { background: transparent; border: none; padding: 0 4px; min-height: 26px; }
+QToolButton#friendsAdd:hover, QToolButton#friendsFold:hover { background: rgba(128, 128, 128, 50); }
+QToolButton#friendsAdd::menu-indicator { image: none; width: 0; }
+QLabel#friendsNote { color: @muted@; }
+QFrame#chatWindow { background: @chat@; border: 1px solid @chat-border@; border-bottom: none; border-radius: 0; }
+QFrame#chatHeader { background: #0b0c0f; border: none; }
+QFrame#chatHeader[blink="true"] { background: #3a7a80; }
+QFrame#chatHeader QLabel#chatName { color: #ededed; font-size: 14px; font-weight: bold; background: transparent; }
+QFrame#chatHeader QToolButton { color: #d0d0d0; background: transparent; border: none; border-radius: 0; padding: 0; min-width: 22px; max-width: 22px; min-height: 24px; max-height: 24px; }
+QFrame#chatHeader QToolButton#chatClose { font-size: 22px; font-weight: bold; padding-bottom: 4px; }
+QFrame#chatHeader QToolButton:hover { background: rgba(255, 255, 255, 40); color: #ffffff; border: none; }
+QFrame#chatHeader QToolButton:pressed { background: rgba(255, 255, 255, 65); color: #ffffff; border: none; }
+QPushButton#chatJoin { background: #2c5e63; color: #ffffff; border: none; border-radius: 0; font-size: 12px; font-weight: normal; text-align: left; padding: 0 10px; min-height: 24px; max-height: 24px; }
+QPushButton#chatJoin:hover { background: #3a7a80; border: none; }
+QPushButton#chatJoin:pressed { background: #234b4f; border: none; }
+QToolButton#chatEmote { background: transparent; border: none; border-radius: 0; padding: 0; min-height: 0; }
+QToolButton#chatEmote:hover { background: rgba(128, 128, 128, 60); }
+QToolButton#chatEmote:pressed { background: rgba(128, 128, 128, 95); }
+QToolButton#chatReact { background: @chat-card@; border: 1px solid @chat-border@; border-radius: 0; padding: 0; min-height: 0; }
+QToolButton#chatReact:hover { border-color: #3a7a80; }
+QFrame#emotePicker { background: @chat-input@; border: none; border-top: 1px solid @chat-border@; border-radius: 0; }
+QFrame#emotePicker QToolButton { background: transparent; border: none; border-radius: 0; padding: 0; min-width: 42px; max-width: 42px; min-height: 42px; max-height: 42px; }
+QFrame#emotePicker QToolButton[current="true"] { background: rgba(128, 128, 128, 70); }
+QFrame#emotePicker QToolButton:pressed { background: rgba(128, 128, 128, 110); }
+QLabel#emoteName { color: @chat-muted@; font-size: 12px; background: transparent; }
+QTextBrowser#chatMessages { background: @chat@; color: @chat-text@; border: none; border-radius: 0; font-size: 13px; padding: 0; }
+QLabel#chatError { background: @chat@; color: #e0776b; padding: 2px 10px 4px 10px; }
+QTextEdit#chatInput, QTextEdit#chatInput:focus { background: @chat-input@; color: @chat-text@; border: none; border-top: 1px solid @chat-border@; border-radius: 0; font-size: 13px; padding: 4px 6px; }
+QDialog#LaunchDialog[embedded="true"] { background: transparent; }

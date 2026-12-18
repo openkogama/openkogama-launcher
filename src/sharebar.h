@@ -20,6 +20,8 @@ public:
     void stop();
     void restart();
     int players() const { return m_players; }
+    QString address() const;
+    QString title() const { return m_title.isEmpty() ? m_name : m_title; }
     int hostedWorld() const { return m_tunnel ? m_world : 0; }
 
 signals:

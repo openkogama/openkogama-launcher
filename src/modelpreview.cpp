@@ -25,6 +25,7 @@ constexpr float Occlusion = 0.5f;
 constexpr float FieldOfView = 35.0f;
 constexpr float Turn = 225.0f;
 constexpr float Margin = 0.08f;
+constexpr float HeadMargin = 0.04f;
 
 constexpr std::array<uchar, 8> Identity = {20, 120, 124, 24, 4, 104, 100, 0};
 
@@ -313,7 +314,7 @@ bool triangulatePart(const Cubes &cubes, float partScale, const BonePose &pose, 
     return true;
 }
 
-QImage rasterize(const std::vector<Triangle> &triangles, const Vec &eye, const QSize &size, const Vec &lightDir)
+QImage rasterize(const std::vector<Triangle> &triangles, const Vec &eye, const QSize &size, const Vec &lightDir, float margin = Margin)
 {
     if (size.isEmpty() || triangles.empty()) return {};
 
@@ -351,7 +352,7 @@ QImage rasterize(const std::vector<Triangle> &triangles, const Vec &eye, const Q
     const int width = size.width() * Supersample;
     const int height = size.height() * Supersample;
     const float span = std::max(maxX - minX, maxY - minY);
-    const float scale = std::min(width, height) * (1 - 2 * Margin) / (span > 0 ? span : 1);
+    const float scale = std::min(width, height) * (1 - 2 * margin) / (span > 0 ? span : 1);
     const float offsetX = width / 2.0f - (minX + maxX) / 2 * scale;
     const float offsetY = height / 2.0f + (minY + maxY) / 2 * scale;
 
@@ -447,17 +448,16 @@ QImage render(const QByteArray &file, const QSize &size)
     return rasterize(triangles, {2.4f, 2.6f, -3.8f}, size, yaw(pitch({0, 0, 1}, 50), -30) * -1);
 }
 
-QImage renderAvatar(const QByteArray &avatarJson, const QSize &size)
+static std::vector<Triangle> avatarTriangles(const QByteArray &avatarJson, const QString &only, float spinDegrees)
 {
-    if (size.isEmpty() || avatarJson.isEmpty()) return {};
     const QJsonDocument doc = QJsonDocument::fromJson(avatarJson);
     const QJsonArray parts = doc.isArray() ? doc.array() : doc.object().value("parts").toArray();
-    if (parts.isEmpty()) return {};
 
     std::vector<Triangle> triangles;
     for (const QJsonValue &val : parts) {
         const QJsonObject part = val.toObject();
         const QString boneName = part.value("bone").toString();
+        if (!only.isEmpty() && boneName != only) continue;
         const BonePose *pose = nullptr;
         for (const BonePose &candidate : AvatarBones) {
             if (boneName == QLatin1String(candidate.name)) {
@@ -471,9 +471,19 @@ QImage renderAvatar(const QByteArray &avatarJson, const QSize &size)
         const QByteArray cubesData = QByteArray::fromBase64(part.value("cubes").toString().toLatin1());
         Cubes cubes;
         if (!parse(cubesData, cubes)) continue;
-        if (!triangulatePart(cubes, partScale, *pose, -25.0f, triangles)) return {};
+        if (!triangulatePart(cubes, partScale, *pose, spinDegrees, triangles)) return {};
     }
-    return rasterize(triangles, {0.0f, 1.1f, 4.4f}, size, {0.35f, 0.75f, 0.85f});
+    return triangles;
+}
+
+QImage renderAvatar(const QByteArray &avatarJson, const QSize &size)
+{
+    return rasterize(avatarTriangles(avatarJson, {}, -25.0f), {0.0f, 1.1f, 4.4f}, size, {0.35f, 0.75f, 0.85f});
+}
+
+QImage renderHead(const QByteArray &avatarJson, int size)
+{
+    return rasterize(avatarTriangles(avatarJson, "Head", 0.0f), {0.0f, 0.0f, 4.4f}, QSize(size, size), {0.35f, 0.75f, 0.85f}, HeadMargin);
 }
 
 }

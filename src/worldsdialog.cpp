@@ -10,6 +10,7 @@
 #include "webplayerruntime.h"
 #include "consolewindow.h"
 #include "modelpreview.h"
+#include "social.h"
 #include "serverconfigdialog.h"
 #include "settings.h"
 #include "theme.h"
@@ -305,7 +306,9 @@ WorldsDialog::WorldsDialog(const QString &path, const QString &exe, QProcess *se
     auto *avatarMenu = new QMenu(this);
     addMenuAction(avatarMenu, QT_TR_NOOP("Export..."), [this]() { exportAvatar(); });
     QAction *renameAvatarAction = addMenuAction(avatarMenu, QT_TR_NOOP("Rename"), [this]() { renameAvatar(); });
-    connect(avatarMenu, &QMenu::aboutToShow, this, [this, renameAvatarAction]() {
+    QAction *headAction = addMenuAction(avatarMenu, QT_TR_NOOP("Set as profile picture"), [this]() { chooseHead(selectedAvatar()); });
+    connect(avatarMenu, &QMenu::aboutToShow, this, [this, renameAvatarAction, headAction]() {
+        headAction->setVisible(m_headsAllowed && m_headsAllowed() && visibleSelected(ui->avatarsList).size() == 1);
         renameAvatarAction->setEnabled(visibleSelected(ui->avatarsList).size() == 1);
     });
     avatarMenu->addSeparator();
@@ -1142,6 +1145,26 @@ void WorldsDialog::renderAvatarPreview(int avatar) {
     });
 }
 
+int WorldsDialog::activeAvatar() const {
+    for (int i = 0; i < ui->avatarsList->count(); ++i)
+        if (ui->avatarsList->item(i)->data(ActiveRole).toBool()) return ui->avatarsList->item(i)->data(Qt::UserRole).toInt();
+    return 0;
+}
+
+void WorldsDialog::chooseHead(int avatar) {
+    QUrl url(LocalServerUrl + "/api/avatars/export");
+    QUrlQuery query;
+    query.addQueryItem("id", QString::number(avatar ? avatar : activeAvatar()));
+    url.setQuery(query);
+    QNetworkReply *reply = m_net->get(QNetworkRequest(url));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const QImage head = reply->error() == QNetworkReply::NoError ? ModelPreview::renderHead(reply->readAll(), Social::PictureSize) : QImage();
+        if (head.isNull()) Dialogs::warning(this, tr("Profile picture"), tr("This avatar has no head to show."));
+        else emit headChosen(head);
+    });
+}
+
 void WorldsDialog::useAvatar() {
     int avatar = selectedAvatar();
     if (avatar != 0) activateAvatar(avatar, {});
@@ -1321,6 +1344,10 @@ void WorldsDialog::showAvatarMenu(const QPoint &pos) {
     if (single) {
         use = menu.addAction(tr("Use"));
         use->setEnabled(ui->useAvatarButton->isEnabled());
+        if (m_headsAllowed && m_headsAllowed()) {
+            const int avatar = item->data(Qt::UserRole).toInt();
+            menu.addAction(tr("Set as profile picture"), this, [this, avatar]() { chooseHead(avatar); });
+        }
         menu.addSeparator();
     }
     QAction *exported = menu.addAction(single ? tr("Export...") : tr("Export %n avatar(s)...", nullptr, int(sel.size())));

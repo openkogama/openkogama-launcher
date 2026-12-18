@@ -26,6 +26,7 @@ QString serverOf(const QString &link);
 QString signInCodeOf(const QString &link);
 bool fromArchive(const QUrl &url);
 std::optional<ImportRequest> importOf(const QString &link);
+QString importLink(const ImportRequest &request);
 bool forward(const QString &link);
 void listen(QObject *owner, std::function<void(const QString &)> open);
 void registerScheme();

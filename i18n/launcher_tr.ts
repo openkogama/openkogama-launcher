@@ -442,6 +442,10 @@
         <translation>Uygun istemciyi indir (%1)...</translation>
     </message>
     <message>
+        <source>Send to a friend...</source>
+        <translation>Arkadaşına gönder...</translation>
+    </message>
+    <message>
         <source>Copy name</source>
         <translation>Adı kopyala</translation>
     </message>
@@ -499,6 +503,155 @@
     <message>
         <source>Browse and download archived KoGaMa items</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatWindow</name>
+    <message>
+        <source>Options</source>
+        <translation>Seçenekler</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>Küçült</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <source>Write a message</source>
+        <translation>Mesaj yaz</translation>
+    </message>
+    <message>
+        <source>Emotes</source>
+        <translation>Emotlar</translation>
+    </message>
+    <message>
+        <source>Add reaction</source>
+        <translation>Tepki ekle</translation>
+    </message>
+    <message>
+        <source>Join the game</source>
+        <translation>Oyuna katıl</translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Katıl: %1</translation>
+    </message>
+    <message>
+        <source>Message deleted</source>
+        <translation>Mesaj silindi</translation>
+    </message>
+    <message>
+        <source>This invite does not work</source>
+        <translation>Bu davet çalışmıyor</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playing now</source>
+        <translation>
+            <numerusform>Şu an %n oyuncu</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>invites you to play</source>
+        <translation>seni oyuna davet ediyor</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Katıl</translation>
+    </message>
+    <message>
+        <source>This cannot be added</source>
+        <translation>Bu eklenemiyor</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Harita</translation>
+    </message>
+    <message>
+        <source>Avatar</source>
+        <translation>Avatar</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Eşya</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>Add to my worlds</source>
+        <translation>Dünyalarıma ekle</translation>
+    </message>
+    <message>
+        <source>Add to my avatars</source>
+        <translation>Avatarlarıma ekle</translation>
+    </message>
+    <message>
+        <source>Add to my inventory</source>
+        <translation>Envanterime ekle</translation>
+    </message>
+    <message>
+        <source>sends you something</source>
+        <translation>sana bir şey gönderdi</translation>
+    </message>
+    <message>
+        <source>Show older messages</source>
+        <translation>Eski mesajları göster</translation>
+    </message>
+    <message>
+        <source>Say hi, or invite them to your game from the options above.</source>
+        <translation>Selam ver ya da yukarıdaki seçeneklerden oyununa davet et.</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Bugün</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Dün</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Yeni mesajlar</translation>
+    </message>
+    <message>
+        <source>Deleted player</source>
+        <translation>Silinmiş oyuncu</translation>
+    </message>
+    <message>
+        <source>A message can have up to %1 characters, this one has %2.</source>
+        <translation>Bir mesaj en fazla %1 karakter olabilir, bunda %2 var.</translation>
+    </message>
+    <message>
+        <source>Report message</source>
+        <translation>Mesajı bildir</translation>
+    </message>
+    <message>
+        <source>The message goes to the OpenKogama team. What is wrong with it?</source>
+        <translation>Mesaj OpenKogama ekibine gidecek. Sorun nedir?</translation>
+    </message>
+    <message>
+        <source>Reported, thank you.</source>
+        <translation>Bildirildi, teşekkürler.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
+    </message>
+    <message>
+        <source>Copy message</source>
+        <translation>Mesajı kopyala</translation>
+    </message>
+    <message>
+        <source>Delete message</source>
+        <translation>Mesajı sil</translation>
+    </message>
+    <message>
+        <source>Report message...</source>
+        <translation>Mesajı bildir...</translation>
     </message>
 </context>
 <context>
@@ -841,7 +994,7 @@
     </message>
     <message>
         <source>Item</source>
-        <translation type="unfinished"></translation>
+        <translation>Eşya</translation>
     </message>
     <message>
         <source>Model</source>
@@ -1102,7 +1255,7 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Sign in</source>
-        <translation type="unfinished">Giriş yap</translation>
+        <translation>Giriş yap</translation>
     </message>
     <message>
         <source>Send your map...</source>
@@ -1111,6 +1264,251 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Open the thread</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend...</source>
+        <translation>Arkadaş ekle...</translation>
+    </message>
+    <message>
+        <source>New crew...</source>
+        <translation>Yeni ekip...</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Bağlanıyor...</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Uzakta</translation>
+    </message>
+    <message>
+        <source>Invisible</source>
+        <translation>Görünmez</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Çevrimiçi</translation>
+    </message>
+    <message>
+        <source>Add a friend or start a crew</source>
+        <translation>Arkadaş ekle ya da ekip kur</translation>
+    </message>
+    <message>
+        <source>Add a friend by their name to see what they play and join them.</source>
+        <translation>Ne oynadığını görmek ve katılmak için arkadaşını adıyla ekle.</translation>
+    </message>
+    <message>
+        <source>Sign in to see what your friends play, join them and chat.</source>
+        <translation>Arkadaşlarının ne oynadığını görmek, katılmak ve sohbet etmek için giriş yap.</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Giriş yap</translation>
+    </message>
+    <message>
+        <source>Ask</source>
+        <translation>Gönder</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Yok say</translation>
+    </message>
+    <message>
+        <source>You added %1 in the game on %2. Send the friend request?</source>
+        <translation>%2 üzerinde oyunda %1 adlı oyuncuyu ekledin. Arkadaşlık isteği gönderilsin mi?</translation>
+    </message>
+    <message>
+        <source>Never ask from this server</source>
+        <translation>Bu sunucudan bir daha sorma</translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation>İsteği iptal et</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Kabul et</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Reddet</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Engelle</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n oyuncu</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Join %1</source>
+        <translation>Katıl: %1</translation>
+    </message>
+    <message>
+        <source>Building</source>
+        <translation>İnşa ediyor</translation>
+    </message>
+    <message>
+        <source>Editing an avatar</source>
+        <translation>Avatar düzenliyor</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>Oynuyor</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Çevrimdışı</translation>
+    </message>
+    <message>
+        <source>Friends</source>
+        <translation>Arkadaşlar</translation>
+    </message>
+    <message>
+        <source>Expand</source>
+        <translation>Genişlet</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Daralt</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Sohbet</translation>
+    </message>
+    <message>
+        <source>Add a friend</source>
+        <translation>Arkadaş ekle</translation>
+    </message>
+    <message>
+        <source>The name of their OpenKogama account:</source>
+        <translation>OpenKogama hesabının adı:</translation>
+    </message>
+    <message>
+        <source>New crew</source>
+        <translation>Yeni ekip</translation>
+    </message>
+    <message>
+        <source>Name of the crew:</source>
+        <translation>Ekibin adı:</translation>
+    </message>
+    <message>
+        <source>Blocked players</source>
+        <translation>Engellenen oyuncular</translation>
+    </message>
+    <message>
+        <source>Unblock:</source>
+        <translation>Engeli kaldır:</translation>
+    </message>
+    <message>
+        <source>Blocked players...</source>
+        <translation>Engellenen oyuncular...</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Katıl</translation>
+    </message>
+    <message>
+        <source>Invite to your game</source>
+        <translation>Oyununa davet et</translation>
+    </message>
+    <message>
+        <source>Add to crew</source>
+        <translation>Ekibe ekle</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Sessize al</translation>
+    </message>
+    <message>
+        <source>Remove friend...</source>
+        <translation>Arkadaşlıktan çıkar...</translation>
+    </message>
+    <message>
+        <source>Your status and picture</source>
+        <translation>Durumun ve resmin</translation>
+    </message>
+    <message>
+        <source>Picture from your avatar</source>
+        <translation>Avatarından resim</translation>
+    </message>
+    <message>
+        <source>Remove picture</source>
+        <translation>Resmi kaldır</translation>
+    </message>
+    <message>
+        <source>Turn off notifications</source>
+        <translation>Bildirimleri kapat</translation>
+    </message>
+    <message>
+        <source>Turn on notifications</source>
+        <translation>Bildirimleri aç</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Resim</translation>
+    </message>
+    <message>
+        <source>Remove friend</source>
+        <translation>Arkadaşlıktan çıkar</translation>
+    </message>
+    <message>
+        <source>Remove %1 from your friends?</source>
+        <translation>%1 arkadaşlarından çıkarılsın mı?</translation>
+    </message>
+    <message>
+        <source>Block...</source>
+        <translation>Engelle...</translation>
+    </message>
+    <message>
+        <source>Block %1? They will not be able to add you or write to you.</source>
+        <translation>%1 engellensin mi? Seni ekleyemez ve sana yazamaz.</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>Sessizden çıkar</translation>
+    </message>
+    <message>
+        <source>Make your game the crew&apos;s place</source>
+        <translation>Oyununu ekibin yeri yap</translation>
+    </message>
+    <message>
+        <source>Clear the crew&apos;s place</source>
+        <translation>Ekibin yerini kaldır</translation>
+    </message>
+    <message>
+        <source>Players</source>
+        <translation>Oyuncular</translation>
+    </message>
+    <message>
+        <source>Remove from the crew</source>
+        <translation>Ekipten çıkar</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Yeniden adlandır...</translation>
+    </message>
+    <message>
+        <source>Rename crew</source>
+        <translation>Ekibi yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>Leave...</source>
+        <translation>Ayrıl...</translation>
+    </message>
+    <message>
+        <source>Leave crew</source>
+        <translation>Ekipten ayrıl</translation>
+    </message>
+    <message>
+        <source>Leave %1?</source>
+        <translation>%1 ekibinden ayrılınsın mı?</translation>
     </message>
 </context>
 <context>
@@ -1871,6 +2269,34 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
         <translation>Bu model envanterine eklensin mi?</translation>
     </message>
     <message>
+        <source>New message</source>
+        <translation>Yeni mesaj</translation>
+    </message>
+    <message>
+        <source>Started playing</source>
+        <translation>Oynamaya başladı</translation>
+    </message>
+    <message>
+        <source>Plays %1</source>
+        <translation>%1 oynuyor</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Send to a friend</source>
+        <translation>Arkadaşına gönder</translation>
+    </message>
+    <message>
+        <source>This one cannot be sent.</source>
+        <translation>Bu gönderilemiyor.</translation>
+    </message>
+    <message>
+        <source>Add a friend first.</source>
+        <translation>Önce bir arkadaş ekle.</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
@@ -1881,6 +2307,14 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>OpenKogama %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide friends list</source>
+        <translation>Arkadaş listesini gizle</translation>
+    </message>
+    <message>
+        <source>Show friends list</source>
+        <translation>Arkadaş listesini göster</translation>
     </message>
     <message>
         <source>Restart the server now? Games on it get disconnected. Otherwise the settings apply the next time it starts.</source>
@@ -2627,6 +3061,77 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     </message>
 </context>
 <context>
+    <name>Social</name>
+    <message>
+        <source>nobody has that name</source>
+        <translation>bu ada sahip kimse yok</translation>
+    </message>
+    <message>
+        <source>that is you</source>
+        <translation>bu sensin</translation>
+    </message>
+    <message>
+        <source>you are friends already</source>
+        <translation>zaten arkadaşsınız</translation>
+    </message>
+    <message>
+        <source>you asked already, wait for an answer</source>
+        <translation>zaten istek gönderdin, yanıtı bekle</translation>
+    </message>
+    <message>
+        <source>your friend list is full</source>
+        <translation>arkadaş listen dolu</translation>
+    </message>
+    <message>
+        <source>too many requests wait for an answer</source>
+        <translation>yanıt bekleyen çok fazla istek var</translation>
+    </message>
+    <message>
+        <source>that request is gone</source>
+        <translation>bu istek artık yok</translation>
+    </message>
+    <message>
+        <source>you can only write to friends</source>
+        <translation>yalnızca arkadaşlarına yazabilirsin</translation>
+    </message>
+    <message>
+        <source>you can only add friends</source>
+        <translation>yalnızca arkadaşlarını ekleyebilirsin</translation>
+    </message>
+    <message>
+        <source>slow down a bit</source>
+        <translation>biraz yavaşla</translation>
+    </message>
+    <message>
+        <source>that chat is gone</source>
+        <translation>bu sohbet artık yok</translation>
+    </message>
+    <message>
+        <source>a crew has at most 10 players</source>
+        <translation>bir ekipte en fazla 10 oyuncu olur</translation>
+    </message>
+    <message>
+        <source>that player cannot join this crew</source>
+        <translation>bu oyuncu bu ekibe katılamaz</translation>
+    </message>
+    <message>
+        <source>that player is in too many crews</source>
+        <translation>bu oyuncu çok fazla ekipte</translation>
+    </message>
+    <message>
+        <source>you are in too many crews</source>
+        <translation>çok fazla ekiptesin</translation>
+    </message>
+    <message>
+        <source>only the crew&apos;s owner can do that</source>
+        <translation>bunu yalnızca ekibin sahibi yapabilir</translation>
+    </message>
+    <message>
+        <source>too many tries, wait a bit</source>
+        <translation>çok fazla deneme, biraz bekle</translation>
+    </message>
+</context>
+<context>
     <name>Tunnel</name>
     <message>
         <source>Could not start %1</source>
@@ -2911,6 +3416,10 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
         <translation>Sil...</translation>
     </message>
     <message>
+        <source>Set as profile picture</source>
+        <translation>Profil resmi yap</translation>
+    </message>
+    <message>
         <source>Scale...</source>
         <translation>Ölçek...</translation>
     </message>
@@ -3083,6 +3592,14 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>Some worlds could not be deleted because they are open in the game. Close them first.</source>
         <translation>Bazı dünyalar oyunda açık olduğu için silinemedi. Önce onları kapat.</translation>
+    </message>
+    <message>
+        <source>Profile picture</source>
+        <translation>Profil resmi</translation>
+    </message>
+    <message>
+        <source>This avatar has no head to show.</source>
+        <translation>Bu avatarın gösterilecek kafası yok.</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n avatar(s)? This can&apos;t be undone.</source>

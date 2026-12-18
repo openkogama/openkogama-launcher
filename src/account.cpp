@@ -137,6 +137,11 @@ QString name()
     return token().isEmpty() ? QString() : Settings::accountName();
 }
 
+QString session()
+{
+    return token();
+}
+
 QUrl signInPage()
 {
     QByteArray random(VerifierBytes, Qt::Uninitialized);

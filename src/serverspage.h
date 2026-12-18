@@ -31,6 +31,8 @@ public:
     void probeThrough(const QString &address, const QString &base, int world = 0);
     bool isPublic(const QString &address) const;
     QString titleOf(const QString &address) const;
+    QByteArray pictureOf(const QString &address) const { return m_thumbnails.value(address); }
+    int playersOf(const QString &address) const;
     QStringList clientsOf(const QString &address) const;
     void reportPlaying(QObject *game, const QString &address);
 
@@ -63,6 +65,8 @@ private:
     void resolve(QStringList candidates, std::function<void(const QString &)> done);
     void keepServer(const QString &address, const QString &name);
     void saveServer();
+    QIcon tile(const QByteArray &thumbnail);
+    void showThumbnail(const QString &address, const QByteArray &thumbnail);
     void fetchThumbnail(const QString &address, const QString &url);
     void setStatus(const QString &address, const QString &status);
     void updateActions();
@@ -94,6 +98,8 @@ private:
     QSet<QString> m_pending;
     QList<PublicServer> m_public;
     QHash<QString, QByteArray> m_thumbnails;
+    QHash<QByteArray, QIcon> m_tiles;
+    QString m_tileStyle;
     bool m_showPublic = true;
     bool m_publicLoaded = false;
     bool m_publicFailed = false;

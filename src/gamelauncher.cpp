@@ -362,7 +362,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
             QCoreApplication::translate("GameLauncher", "Could not start %1").arg(exe));
         return nullptr;
     }
-    DiscordPresence::show(client, presenceDetails(url, mode), title);
+    DiscordPresence::show(client, presenceDetails(url, mode), title, mode == "play" || mode == "avatar" ? mode : QStringLiteral("build"));
     if (Settings::consoleOnLaunch())
         console->show();
     return client;

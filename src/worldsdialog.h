@@ -3,6 +3,7 @@
 
 #include <QDialog>
 #include <QIcon>
+#include <QImage>
 #include <QListWidgetItem>
 #include <QNetworkAccessManager>
 #include <QPointer>
@@ -40,8 +41,13 @@ public:
     void setHostedWorld(int world);
     void reject() override;
 
+    void setHeads(std::function<bool()> allowed) { m_headsAllowed = std::move(allowed); }
+    bool hasActiveAvatar() const { return activeAvatar() != 0; }
+    void chooseHead(int avatar = 0);
+
 signals:
     void hostRequested(int world, const QString &name, QProcess *client);
+    void headChosen(const QImage &head);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -79,6 +85,8 @@ private:
     void enqueueAvatarPreview(int avatar);
     void fetchNextAvatarPreview();
     void renderAvatarPreview(int avatar);
+    int activeAvatar() const;
+    std::function<bool()> m_headsAllowed;
     void useAvatar();
     void editAvatar();
     void activateAvatar(int avatar, std::function<void()> done);
