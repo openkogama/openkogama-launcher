@@ -17,8 +17,9 @@ jobs:
       - name: lupdate
         run: |
           lupdate=/usr/lib/qt6/bin/lupdate
-          $lupdate -no-obsolete -locations none src -ts i18n/launcher.ts $(ls i18n/launcher_*.ts | grep -v '/launcher_en.ts$')
-          $lupdate -no-obsolete -locations none -pluralonly src -ts i18n/launcher_en.ts
+          qt_sources=(src/*.cpp src/*.h src/*.ui)
+          $lupdate -no-obsolete -locations none "${qt_sources[@]}" -ts i18n/launcher.ts $(ls i18n/launcher_*.ts | grep -v '/launcher_en.ts$')
+          $lupdate -no-obsolete -locations none -pluralonly "${qt_sources[@]}" -ts i18n/launcher_en.ts
       - name: commit
         run: |
           git diff --quiet -- i18n && exit 0
