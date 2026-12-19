@@ -656,6 +656,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>getting into a vehicle no longer stops halfway with your avatar left outside</source>
+        <translation>посадка в транспорт больше не обрывается на полпути и не оставляет ваш аватар снаружи</translation>
+    </message>
+    <message>
         <source>Closes the lock that keeps a game version to one window, so another window can start. On versions with a kogama_Data/boot.config it also takes the single-instance line out of it, so a game left running in the background cannot keep the next one from starting. The original stays as boot.config.original and comes back when this is off.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -690,6 +694,14 @@
     <message>
         <source>Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. The original stays as .original next to it and comes back when this is off.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vehicle seat fix</source>
+        <translation>Исправление посадки в транспорт</translation>
+    </message>
+    <message>
+        <source>Keeps you from driving a vehicle while your avatar stands outside, which 3.5 does when someone got out of that vehicle before. Makes AvatarModifierPackages.RemoveModifierPackage in GameAssembly.dll return when there is nothing left to remove instead of failing. The original stays as .original next to it and comes back when this is off.</source>
+        <translation>Не даёт вам управлять транспортом, пока ваш аватар стоит снаружи. В 3.5 так бывает, если кто-то раньше вышел из этого транспорта. AvatarModifierPackages.RemoveModifierPackage в GameAssembly.dll теперь спокойно завершается, когда убирать уже нечего, а не выдаёт ошибку. Оригинал остаётся рядом как .original и возвращается, когда эта опция выключена.</translation>
     </message>
     <message>
         <source>Mods</source>

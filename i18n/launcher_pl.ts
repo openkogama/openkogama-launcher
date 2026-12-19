@@ -656,6 +656,10 @@
         <translation>gra nie zamyka się już, gdy chowa ikonę E interfejsu, którego już nie ma</translation>
     </message>
     <message>
+        <source>getting into a vehicle no longer stops halfway with your avatar left outside</source>
+        <translation>wsiadanie do pojazdu nie urywa się już w połowie i nie zostawia twojego awatara na zewnątrz</translation>
+    </message>
+    <message>
         <source>Closes the lock that keeps a game version to one window, so another window can start. On versions with a kogama_Data/boot.config it also takes the single-instance line out of it, so a game left running in the background cannot keep the next one from starting. The original stays as boot.config.original and comes back when this is off.</source>
         <translation>Zdejmuje blokadę, która trzyma wersję gry w jednym oknie, żeby mogło się otworzyć kolejne. W wersjach z kogama_Data/boot.config usuwa z niego też linię single-instance, żeby gra pozostawiona w tle nie blokowała startu następnej. Oryginał zostaje jako boot.config.original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
@@ -690,6 +694,14 @@
     <message>
         <source>Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. The original stays as .original next to it and comes back when this is off.</source>
         <translation>Nie pozwala grze się zamknąć, gdy próbuje schować ikonę E po zniknięciu interfejsu, do którego ta ikona należy. Wersja 3.5 robi to na ekranie śmierci w każdej klatce, aż się podda i wczyta od nowa. Sprawia, że DesktopPlayModeController.HideEUseIcon pomija ikonę, której już nie ma, w GameAssembly.dll, albo opakowuje tę metodę w blok try w kogama_Data/Managed/Assembly-CSharp.dll. Oryginał zostaje obok jako .original i wraca, gdy ta opcja jest wyłączona.</translation>
+    </message>
+    <message>
+        <source>Vehicle seat fix</source>
+        <translation>Poprawka wsiadania do pojazdów</translation>
+    </message>
+    <message>
+        <source>Keeps you from driving a vehicle while your avatar stands outside, which 3.5 does when someone got out of that vehicle before. Makes AvatarModifierPackages.RemoveModifierPackage in GameAssembly.dll return when there is nothing left to remove instead of failing. The original stays as .original next to it and comes back when this is off.</source>
+        <translation>Nie pozwala na to, że prowadzisz pojazd, a twój awatar stoi obok. W wersji 3.5 dzieje się tak, gdy ktoś wcześniej wysiadł z tego pojazdu. Sprawia, że AvatarModifierPackages.RemoveModifierPackage w GameAssembly.dll kończy się spokojnie, gdy nie ma już czego usuwać, zamiast zgłaszać błąd. Oryginał zostaje obok jako .original i wraca, gdy ta opcja jest wyłączona.</translation>
     </message>
     <message>
         <source>Mods</source>
