@@ -47,6 +47,7 @@ const QString ServerTeleport = "teleport";
 const QString Camera = "camera";
 const QString LowLatency = "low-latency";
 const QString UseIcon = "use-icon";
+const QString VehicleSeat = "vehicle-seat";
 const QString ResizableWindow = "resizable-window";
 const QString Mods = "mods";
 const QString ModLoader = "okmod.dll";
@@ -684,6 +685,7 @@ QString describe(const QString &fix) {
     if (fix == Camera) return QCoreApplication::translate("ClientPatches", "the camera no longer leaves only the sky after it touches a wall");
     if (fix == LowLatency) return QCoreApplication::translate("ClientPatches", "other players show up 150 ms behind instead of 600 ms");
     if (fix == UseIcon) return QCoreApplication::translate("ClientPatches", "the game no longer closes when it hides the E icon of an interface that is gone");
+    if (fix == VehicleSeat) return QCoreApplication::translate("ClientPatches", "getting into a vehicle no longer stops halfway with your avatar left outside");
     return fix;
 }
 
@@ -752,6 +754,11 @@ const QList<ClientPatch> &ClientPatches::all() {
              "frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no "
              "longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. "
              "The original stays as .original next to it and comes back when this is off.")},
+        {VehicleSeat, QCoreApplication::translate("ClientPatches", "Vehicle seat fix"),
+         QCoreApplication::translate("ClientPatches",
+             "Keeps you from driving a vehicle while your avatar stands outside, which 3.5 does when someone got out of that vehicle before. "
+             "Makes AvatarModifierPackages.RemoveModifierPackage in GameAssembly.dll return when there is nothing left to remove instead of failing. "
+             "The original stays as .original next to it and comes back when this is off.")},
         {Mods, QCoreApplication::translate("ClientPatches", "Mods"),
          QCoreApplication::translate("ClientPatches",
              "Loads the mods you put in the mods folder in the launcher's data folder into the game, and the launcher's own scripts mod "
@@ -791,6 +798,7 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (Settings::clientPatch(Camera)) fixes << Camera;
     if (Settings::clientPatch(LowLatency) && features && features->contains(LowLatency)) fixes << LowLatency;
     if (Settings::clientPatch(UseIcon)) fixes << UseIcon;
+    if (Settings::clientPatch(VehicleSeat)) fixes << VehicleSeat;
     if (!tunneled && Settings::clientPatch(Tcp) && features && features->contains(Tcp) && !udpReaches(serverUrl, ServerFeatures::udpPort(serverUrl)))
         fixes << Tcp;
     QStringList applied;
@@ -808,7 +816,7 @@ QStringList ClientPatches::apply(const QString &instancePath, const QString &ser
     if (!native.isEmpty()) {
         const bool wide = is64Bit(native);
         QStringList nativeFixes;
-        for (const QString &fix : {WorldSwitch, Tcp, ServerTeleport, LowLatency, UseIcon})
+        for (const QString &fix : {WorldSwitch, Tcp, ServerTeleport, LowLatency, UseIcon, VehicleSeat})
             if (fixes.contains(fix)) nativeFixes << fix;
         const bool scripts = serverScripts(features, wide);
         if (mods && (!ownMods(wide).isEmpty() || scripts) && stageLoader(instancePath, wide)) nativeFixes << Mods;
