@@ -1362,6 +1362,14 @@ Jeśli to twoje konto, zaloguj się. W przeciwnym razie wybierz inny nick.</tran
         <translation>KoGaMa %1</translation>
     </message>
     <message>
+        <source>This server doesn&apos;t support %1. Pick another game version.</source>
+        <translation>Ten serwer nie obsługuje gry %1. Wybierz inną wersję gry.</translation>
+    </message>
+    <message>
+        <source>%1 closes itself when its files are changed, so it runs without patches and mods</source>
+        <translation>%1 zamyka się, gdy jej pliki są zmienione, więc działa bez poprawek i modów</translation>
+    </message>
+    <message>
         <source>signed in as %1</source>
         <translation>zalogowano jako %1</translation>
     </message>

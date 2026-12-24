@@ -8,6 +8,7 @@
 #include "languages.h"
 #include "paths.h"
 #include "playerprofile.h"
+#include "regama.h"
 #include "webplayerruntime.h"
 #include "consolewindow.h"
 #include "settings.h"
@@ -166,6 +167,7 @@ static QString instanceTitle(const QString &path)
     QJsonObject info;
     if (file.open(QIODevice::ReadOnly))
         info = QJsonDocument::fromJson(file.readAll()).object();
+    if (const QString regama = Regama::titleOf(info); !regama.isEmpty()) return regama;
     for (const char *key : {"name", "version"}) {
         QString value = info.value(key).toString().trimmed();
         if (!value.isEmpty())
@@ -290,15 +292,31 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
         QString unity = info.value("unityVersion").toString();
         if (!unity.isEmpty())
             session += "&unity=" + unity;
+        const QString regama = Regama::titleOf(info);
+        if (!regama.isEmpty() && features && !features->contains("regama")) {
+            client->deleteLater();
+            Dialogs::information(parent, QCoreApplication::translate("GameLauncher", "Join"),
+                QCoreApplication::translate("GameLauncher", "This server doesn't support %1. Pick another game version.").arg(regama));
+            return nullptr;
+        }
         QStringList active;
         QString themes;
-        notes += ClientPatches::apply(path, url, version, features, &active, &themes, viaCode);
+        std::optional<QStringList> offered = features;
+        if (!regama.isEmpty()) {
+            session += "&transport=ws&platform=windows";
+            if (offered) offered->removeAll("tcp");
+        }
+        if (Regama::guardsFiles(info))
+            notes << QCoreApplication::translate("GameLauncher", "%1 closes itself when its files are changed, so it runs without patches and mods").arg(regama);
+        else
+            notes += ClientPatches::apply(path, url, version, offered, &active, &themes, viaCode);
         if (!active.isEmpty())
             session += "&patches=" + active.join(',');
         if (!themes.isEmpty())
             session += "&themes=" + themes;
-        arguments = [gameLog](const QString &ready) {
-            return QStringList{"kogamaPackage:" + QString::fromLatin1(ready.toUtf8().toBase64()), "-logFile", gameLog};
+        const QString prefix = regama.isEmpty() ? "kogamaPackage:" : QString();
+        arguments = [gameLog, prefix](const QString &ready) {
+            return QStringList{prefix + QString::fromLatin1(ready.toUtf8().toBase64()), "-logFile", gameLog};
         };
     }
     client->setWorkingDirectory(path);

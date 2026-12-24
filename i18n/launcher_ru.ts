@@ -1358,6 +1358,14 @@ If it is yours, sign in. Otherwise pick another nickname.</source>
         <translation>KoGaMa %1</translation>
     </message>
     <message>
+        <source>This server doesn&apos;t support %1. Pick another game version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 closes itself when its files are changed, so it runs without patches and mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>signed in as %1</source>
         <translation>вы вошли как %1</translation>
     </message>

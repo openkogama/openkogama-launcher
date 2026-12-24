@@ -26,6 +26,7 @@
 #include "theme.h"
 #include "updater.h"
 #include "webplayerruntime.h"
+#include "regama.h"
 #include <QAction>
 #include <QApplication>
 #include <QResizeEvent>
@@ -75,6 +76,7 @@
 static constexpr int NameRole = Qt::UserRole + 1;
 static constexpr int VersionRole = Qt::UserRole + 2;
 static constexpr int UnityRole = Qt::UserRole + 3;
+static constexpr int RegamaRole = Qt::UserRole + 4;
 
 static QString clientVersion(const QStandardItem *item) {
     if (!item) return {};
@@ -82,7 +84,12 @@ static QString clientVersion(const QStandardItem *item) {
     return version.isEmpty() && item->data(UnityRole).toString().startsWith("3.4") ? "2012" : version;
 }
 
-static QString versionTitle(const QString &name, const QString &version) {
+static bool joinsAnywhere(const QStandardItem *item) {
+    return item && item->data(RegamaRole).toString().isEmpty();
+}
+
+static QString versionTitle(const QString &name, const QString &version, const QString &regama) {
+    if (!regama.isEmpty()) return name == regama ? name : name + " (" + regama + ")";
     if (version.isEmpty()) return name;
     return name == version ? QCoreApplication::translate("MainWindow", "KoGaMa %1").arg(version)
                            : QCoreApplication::translate("MainWindow", "%1 (KoGaMa %2)").arg(name, version);
@@ -415,17 +422,19 @@ void MainWindow::loadInstances(const QString &selectPath) {
         QDir instanceDir(dir.filePath(folder));
         QString version = meta.value("version").toString();
         QString name = meta.value("name").toString();
-        if (name.isEmpty()) name = version.isEmpty() ? folder : version;
+        const QString regama = Regama::titleOf(meta);
+        if (name.isEmpty()) name = !regama.isEmpty() ? regama : version.isEmpty() ? folder : version;
 
         const QIcon icon = instanceIcon(instanceDir, iconProvider);
         auto *item = new QStandardItem(icon, name);
-        item->setToolTip(tr("KoGaMa %1").arg(version));
+        item->setToolTip(regama.isEmpty() ? tr("KoGaMa %1").arg(version) : regama);
         item->setData(instanceDir.path(), Qt::UserRole);
         item->setData(name, NameRole);
         item->setData(version, VersionRole);
         item->setData(meta.value("unityVersion").toString(), UnityRole);
+        item->setData(regama, RegamaRole);
         instances->appendRow(item);
-        ui->versionCombo->addItem(icon, versionTitle(name, version), instanceDir.path());
+        ui->versionCombo->addItem(icon, versionTitle(name, version, regama), instanceDir.path());
     }
     int selected = ui->versionCombo->findData(wanted);
     if (selected < 0 && ui->versionCombo->count() > 0) selected = 0;
@@ -564,7 +573,7 @@ void MainWindow::onInstallTriggered() {
         const QList<Version> chosen = dialog.selectedVersions();
         QString installed;
         for (const Version &version : chosen) {
-            InstallProgressDialog progress(version, chosen.size() == 1 ? dialog.instanceName() : version.version, this);
+            InstallProgressDialog progress(version, chosen.size() == 1 ? dialog.instanceName() : version.title(), this);
             if (progress.exec() != QDialog::Accepted) break;
             installed = progress.installedPath();
         }
@@ -655,7 +664,7 @@ void MainWindow::onInstanceRenamed(QStandardItem *item) {
     if (row >= 0) {
         QSignalBlocker blocker(ui->versionCombo);
         const QString version = item->data(VersionRole).toString();
-        ui->versionCombo->setItemText(row, versionTitle(name, version));
+        ui->versionCombo->setItemText(row, versionTitle(name, version, item->data(RegamaRole).toString()));
     }
     updateInstanceActions();
 }
@@ -834,7 +843,7 @@ void MainWindow::joinServer(const QString &address) {
     if (current < 0 || !server.accepts(clientVersion(instances->item(current)))) {
         int match = -1;
         for (int row = instances->rowCount() - 1; row >= 0 && match < 0; --row)
-            if (server.accepts(clientVersion(instances->item(row)))) match = row;
+            if (joinsAnywhere(instances->item(row)) && server.accepts(clientVersion(instances->item(row)))) match = row;
         if (match < 0) {
             offerVersion(server.clients, m_servers->titleOf(address), [this, address]() { joinServer(address); });
             return;
@@ -996,7 +1005,7 @@ bool MainWindow::offerMapClient(const QString &published, const QString &mapName
         const int yr = versionYears.value(ver, 0);
         if (ver == best->version || (bestYear > 0 && yr == bestYear)) {
             installedPath = idx.data(Qt::UserRole).toString();
-            installedName = versionTitle(idx.data(NameRole).toString(), ver);
+            installedName = versionTitle(idx.data(NameRole).toString(), ver, idx.data(RegamaRole).toString());
             if (installedPath == m_activePath) break;
         }
     }
@@ -1263,10 +1272,10 @@ void MainWindow::joinCode(const QString &address) {
             m_servers->showFound(address, info);
             const GameServer host{QString(), address, QString(), {}, Tunnel::clients(info)};
             int row = ui->versionCombo->currentIndex();
-            if (row < 0 || !host.accepts(clientVersion(instances->item(row)))) {
+            if (!joinsAnywhere(instances->item(row)) || !host.accepts(clientVersion(instances->item(row)))) {
                 row = -1;
                 for (int candidate = instances->rowCount() - 1; candidate >= 0 && row < 0; --candidate)
-                    if (host.accepts(clientVersion(instances->item(candidate)))) row = candidate;
+                    if (joinsAnywhere(instances->item(candidate)) && host.accepts(clientVersion(instances->item(candidate)))) row = candidate;
             }
             if (row < 0) {
                 trip->missing = true;

@@ -1,6 +1,8 @@
 #include "installdialog.h"
+#include "regama.h"
 #include "theme.h"
 #include "ui_installdialog.h"
+#include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -8,6 +10,7 @@
 #include <QTimeZone>
 #include <QHeaderView>
 #include <QStandardItemModel>
+#include <QTabBar>
 #include <QDebug>
 #include <algorithm>
 #include <limits>
@@ -16,14 +19,31 @@ namespace {
 constexpr int MaxListed = 3;
 }
 
+QString Version::title() const {
+    return regama.isEmpty() ? version : Regama::title(regama);
+}
+
 InstallDialog::InstallDialog(const QByteArray &versionsJson, QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::InstallDialog)
+    , games(new QTabBar(this))
 {
     ui->setupUi(this);
     setWindowIcon(Theme::icon(":/install.png"));
+    games->setObjectName("gameTabs");
+    games->setDrawBase(false);
+    games->setExpanding(false);
+    games->addTab("KoGaMa");
+    games->addTab("Regama");
+    ui->verticalLayout_3->insertWidget(0, games);
     loadVersions();
-    populate(versionsJson);
+    const QList<Version> kogama = parse(versionsJson);
+    const QList<Version> own = regama(versionsJson);
+    populate(kogama);
+    connect(games, &QTabBar::currentChanged, this, [this, kogama, own](int index) {
+        ui->searchLineEdit->clear();
+        populate(index == 0 ? kogama : own);
+    });
 }
 
 InstallDialog::~InstallDialog()
@@ -50,7 +70,7 @@ QList<Version> InstallDialog::selectedVersions() const {
 
 QString InstallDialog::instanceName() const {
     QString name = ui->versionNameLineEdit->text().trimmed();
-    return name.isEmpty() ? selectedVersion().version : name;
+    return name.isEmpty() ? selectedVersion().title() : name;
 }
 
 void InstallDialog::onVersionSelected(const QModelIndex &current, const QModelIndex &previous) {
@@ -59,14 +79,14 @@ void InstallDialog::onVersionSelected(const QModelIndex &current, const QModelIn
 }
 
 void InstallDialog::showVersion(const Version &version) {
-    ui->versionValue->setText(version.version);
+    ui->versionValue->setText(version.title());
     ui->releasedValue->setText(version.date);
     ui->unityValue->setText(version.unity);
     ui->backendValue->setText(version.backend);
     ui->downloadValue->setText(version.download);
     ui->installedValue->setText(version.installed);
     ui->shaValue->setText(version.sha);
-    ui->versionNameLineEdit->setPlaceholderText(version.version);
+    ui->versionNameLineEdit->setPlaceholderText(version.title());
 }
 
 void InstallDialog::showSelection() {
@@ -96,13 +116,13 @@ void InstallDialog::showSelection() {
     ui->shaValue->setText(QString());
 }
 
-QList<Version> InstallDialog::parse(const QByteArray &data) {
+QList<Version> InstallDialog::parse(const QByteArray &data, const QString &list) {
     QList<Version> parsed;
     QJsonParseError err;
     auto document = QJsonDocument::fromJson(data, &err);
     if (err.error != QJsonParseError::NoError) return parsed;
 
-    const auto array = document.object().value("versions").toArray();
+    const auto array = document.object().value(list).toArray();
 
     for (const auto& entry : array) {
         auto object = entry.toObject();
@@ -125,9 +145,15 @@ QList<Version> InstallDialog::parse(const QByteArray &data) {
             urls.append(u.toString());
 
         parsed.append({version, date, unity, backend, download, installed,
-                       sha256.left(7), urls, sha256, zipSize, id, unpackedSize, timestamp});
+                       sha256.left(7), urls, sha256, zipSize, id, unpackedSize, timestamp, object.value("regama").toString()});
     }
     return parsed;
+}
+
+QList<Version> InstallDialog::regama(const QByteArray &data) {
+    const QList<Version> listed = parse(data, "regama");
+    QFile bundled(":/versions.json");
+    return listed.isEmpty() && bundled.open(QIODevice::ReadOnly) ? parse(bundled.readAll(), "regama") : listed;
 }
 
 int InstallDialog::yearOf(const Version &version) {
@@ -174,10 +200,11 @@ std::optional<Version> InstallDialog::bestForDate(const QList<Version> &versions
     return sameYearBest ? sameYearBest : closest;
 }
 
-void InstallDialog::populate(const QByteArray &data) {
-    versions = parse(data);
+void InstallDialog::populate(const QList<Version> &listed) {
+    model->removeRows(0, model->rowCount());
+    versions = listed;
     for (const Version &version : std::as_const(versions))
-        model->appendRow({new QStandardItem(version.version), new QStandardItem(version.date)});
+        model->appendRow({new QStandardItem(version.title()), new QStandardItem(version.date)});
     ui->versionsTreeView->setCurrentIndex(proxy->index(0,0));
 }
 

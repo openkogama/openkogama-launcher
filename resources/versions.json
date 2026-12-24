@@ -1,5 +1,78 @@
 {
     "schema": 2,
+    "regama": [
+        {
+            "id": "daa85e23-4968-518f-80b1-2aa2a369186e",
+            "version": "1.25.12.280",
+            "regama": "0.0.15",
+            "unityVersion": "6000.4.10f1",
+            "timestamp": 1797627646,
+            "il2cpp": true,
+            "zipSize": 58574491,
+            "unpackedSize": 154967926,
+            "sha256": "495dde8b017070180a0f5fc6a4641e97ecab7973f37e0684560e6e425469a455",
+            "urls": [
+                "https://cdn.regama.xyz/standalone/0.0.15/Regama.zip"
+            ]
+        },
+        {
+            "id": "30ff8c23-5400-5a7a-982b-59da873d8438",
+            "version": "1.25.12.280",
+            "regama": "0.0.14",
+            "unityVersion": "6000.4.10f1",
+            "timestamp": 1797371630,
+            "il2cpp": true,
+            "zipSize": 58571189,
+            "unpackedSize": 154964974,
+            "sha256": "778c2d4a91496e63773e6515ff7938ecedce2422671688e225cf74108aade689",
+            "urls": [
+                "https://cdn.regama.xyz/standalone/0.0.14/Regama.zip"
+            ]
+        },
+        {
+            "id": "9caec705-6fa5-5414-93f0-c3222cf3dbb1",
+            "version": "1.25.12.280",
+            "regama": "0.0.13",
+            "unityVersion": "6000.4.10f1",
+            "timestamp": 1797188289,
+            "il2cpp": true,
+            "zipSize": 58565818,
+            "unpackedSize": 154954698,
+            "sha256": "d18ef4e0e8d3af7f6cccc45514b301f837e15b81c21696e4f44adc14ebc90b3c",
+            "urls": [
+                "https://cdn.regama.xyz/standalone/0.0.13/Regama.zip"
+            ]
+        },
+        {
+            "id": "74bf50cb-ca13-5d64-92f7-6adf58898526",
+            "version": "1.25.12.280",
+            "regama": "0.0.12",
+            "unityVersion": "6000.4.10f1",
+            "timestamp": 1794686365,
+            "il2cpp": true,
+            "zipSize": 62853381,
+            "unpackedSize": 169614409,
+            "sha256": "f22fe8c8b06b0050043ef4a0afc2dcb31f330f71f59e41c9b39431536b894c15",
+            "urls": [
+                "https://cdn.openkogama.org/versions/f22fe8c8b06b0050043ef4a0afc2dcb31f330f71f59e41c9b39431536b894c15.zip",
+                "https://cdn.regama.xyz/downloads/standalone/game/Regama.zip"
+            ]
+        },
+        {
+            "id": "f80a04e5-cf77-5977-a629-4fbdc4c3071f",
+            "version": "1.25.12.280",
+            "regama": "0.0.1",
+            "unityVersion": "5.1.1f1",
+            "timestamp": 1781633396,
+            "il2cpp": false,
+            "zipSize": 17260661,
+            "unpackedSize": 51875474,
+            "sha256": "4cd2e3e30a0c9c08172b26712c862d5eef33d8bc20359a9df2aef647ae8fa95c",
+            "urls": [
+                "https://cdn.openkogama.org/versions/4cd2e3e30a0c9c08172b26712c862d5eef33d8bc20359a9df2aef647ae8fa95c.zip"
+            ]
+        }
+    ],
     "versions": [
         {
             "id": "119989fe-87c4-4d35-b53d-7ac0db503f1b",

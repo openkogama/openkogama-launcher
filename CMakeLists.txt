@@ -17,6 +17,7 @@ qt_add_executable(openkogama-launcher
     src/assetinstaller.h src/assetinstaller.cpp
     src/worldsdialog.h src/worldsdialog.cpp src/worldsdialog.ui
     src/gamelauncher.h src/gamelauncher.cpp
+    src/regama.h src/regama.cpp
     src/singleinstance.h src/singleinstance.cpp
     src/clientpatches.h src/clientpatches.cpp
     src/serverfeatures.h src/serverfeatures.cpp
@@ -200,6 +201,7 @@ if(BUILD_TESTING)
         src/gamelauncher.cpp src/gamelauncher.h src/singleinstance.cpp src/singleinstance.h src/clientpatches.cpp src/clientpatches.h src/serverfeatures.cpp src/serverfeatures.h src/account.cpp src/account.h src/playerprofile.cpp src/playerprofile.h src/discordpresence.cpp src/discordpresence.h src/consolewindow.cpp src/consolewindow.h src/webplayerruntime.cpp src/webplayerruntime.h src/paths.cpp src/paths.h src/theme.cpp src/theme.h
         src/launchdialog.cpp src/launchdialog.h src/launchdialog.ui src/assetinstaller.cpp src/assetinstaller.h
         src/installdialog.cpp src/installdialog.h src/installdialog.ui
+        src/regama.cpp src/regama.h
         src/gameruntime.cpp src/gameruntime.h
         src/archivebrowser.cpp src/archivebrowser.h
         src/contentimporter.cpp src/contentimporter.h
@@ -213,7 +215,7 @@ if(BUILD_TESTING)
     if(WIN32)
         target_link_libraries(launcher-tests PRIVATE crypt32)
     endif()
-    qt_add_resources(launcher-tests "test_resources" PREFIX "/" BASE resources FILES resources/logo.png)
+    qt_add_resources(launcher-tests "test_resources" PREFIX "/" BASE resources FILES resources/logo.png resources/versions.json)
     add_test(NAME launcher-servers COMMAND launcher-tests -o ${CMAKE_CURRENT_BINARY_DIR}/launcher-tests.txt,txt)
     set_tests_properties(launcher-servers PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

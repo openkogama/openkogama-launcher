@@ -1372,6 +1372,14 @@ Bu hesap seninse giriş yap. Değilse başka bir takma ad seç.</translation>
         <translation>Bu sürümde avatar editörü yok</translation>
     </message>
     <message>
+        <source>This server doesn&apos;t support %1. Pick another game version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 closes itself when its files are changed, so it runs without patches and mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Console - %1</source>
         <translation>Konsol - %1</translation>
     </message>

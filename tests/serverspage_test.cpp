@@ -27,6 +27,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QSettings>
 #include <QTabBar>
 #include <QToolButton>
@@ -47,7 +48,9 @@
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QThread>
+#include <QTimer>
 #include <QTranslator>
+#include <QTreeView>
 #include <QUrl>
 #include <QUrlQuery>
 #include <QtEndian>
@@ -278,6 +281,55 @@ private slots:
         QTRY_VERIFY(!client || client->state() == QProcess::NotRunning);
     }
 
+    void regamaStartsItsOwnWay()
+    {
+        QWidget owner;
+        const auto launch = [&owner](const QByteArray &regama, const QByteArray &unity) {
+            QTemporaryDir instance;
+            QFile meta(instance.filePath("instance.json"));
+            if (!meta.open(QIODevice::WriteOnly)) return QJsonObject();
+            meta.write("{\"name\":\"Test\",\"version\":\"1.25.12.280\",\"regama\":\"" + regama + "\",\"unityVersion\":\"" + unity + "\"}");
+            meta.close();
+            QPointer<QProcess> client = GameLauncher::start(instance.path(), QApplication::applicationFilePath(),
+                "http://127.0.0.1:8080", "play", 0, &owner, &owner);
+            QFile capture(instance.filePath("launch-capture.json"));
+            if (!QTest::qWaitFor([&]() { return capture.exists() && (!client || client->state() == QProcess::NotRunning); })) return QJsonObject();
+            return capture.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(capture.readAll()).object() : QJsonObject();
+        };
+        for (const auto &[regama, unity] : {std::pair("0.0.15", "6000.4.10f1"), std::pair("0.0.1", "5.1.1f1")}) {
+            const QJsonObject launched = launch(regama, unity);
+            const QUrlQuery session(QUrl(launched.value("session").toString()));
+            QVERIFY(!launched.value("prefixed").toBool(true));
+            QCOMPARE(session.queryItemValue("client"), QString("1.25.12.280"));
+            QCOMPARE(session.queryItemValue("transport"), QString("ws"));
+            QCOMPARE(session.queryItemValue("platform"), QString("windows"));
+        }
+    }
+
+    void regamaNeedsServerThatSupportsIt()
+    {
+        MockServer server;
+        server.routes["/api/server"] = "{\"title\":\"Older\",\"features\":[\"player\",\"content\"]}";
+        QTemporaryDir instance;
+        QFile meta(instance.filePath("instance.json"));
+        QVERIFY(meta.open(QIODevice::WriteOnly));
+        meta.write("{\"version\":\"1.25.12.280\",\"regama\":\"0.0.15\",\"unityVersion\":\"6000.4.10f1\"}");
+        meta.close();
+        QWidget owner;
+        QString said;
+        QTimer answer;
+        connect(&answer, &QTimer::timeout, this, [&said]() {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                said = box->text();
+                box->accept();
+            }
+        });
+        answer.start(20);
+        QVERIFY(!GameLauncher::start(instance.path(), QApplication::applicationFilePath(), server.url(), "play", 0, &owner, &owner));
+        QVERIFY(said.contains("Regama 0.0.15"));
+        QVERIFY(!QFile::exists(instance.filePath("launch-capture.json")));
+    }
+
     void codeShowsHostedWorld()
     {
         QCOMPARE(Tunnel::normalize("abc-def"), QString("ABCDEF"));
@@ -456,6 +508,35 @@ private slots:
         const auto m2012 = InstallDialog::bestForDate(versions, "2012-01-22");
         QVERIFY(m2012.has_value());
         QVERIFY(!m2012->version.isEmpty());
+    }
+
+    void regamaVersionsStayApart()
+    {
+        const QByteArray versionsJson = QByteArrayLiteral(
+            "{\"regama\":[{\"version\":\"1.25.12.280\",\"regama\":\"0.0.15\",\"timestamp\":1797627646,\"unityVersion\":\"6000.4.10f1\",\"il2cpp\":true,\"sha256\":\"aaaa\",\"urls\":[\"https://cdn.regama.xyz/a.zip\"]}],"
+            "\"versions\":[{\"version\":\"3.5.25\",\"timestamp\":1770681600,\"unityVersion\":\"6000.2.7f2\",\"il2cpp\":true,\"sha256\":\"bbbb\",\"urls\":[\"https://cdn.openkogama.org/b.zip\"]}]}");
+        const QList<Version> versions = InstallDialog::parse(versionsJson);
+        QCOMPARE(versions.size(), 1);
+        QCOMPARE(versions.first().title(), QString("3.5.25"));
+        const QList<Version> regama = InstallDialog::regama(versionsJson);
+        QCOMPARE(regama.size(), 1);
+        QCOMPARE(regama.first().title(), QString("Regama 0.0.15"));
+        QCOMPARE(regama.first().version, QString("1.25.12.280"));
+        QCOMPARE(InstallDialog::regama("{\"versions\":[]}").size(), 5);
+
+        InstallDialog dialog(versionsJson);
+        QCOMPARE(dialog.selectedVersion().version, QString("3.5.25"));
+        QCOMPARE(dialog.instanceName(), QString("3.5.25"));
+        auto *list = dialog.findChild<QTreeView *>("versionsTreeView");
+        QCOMPARE(list->model()->rowCount(), 1);
+        dialog.findChild<QLineEdit *>("searchLineEdit")->setText("3.5");
+        auto *games = dialog.findChild<QTabBar *>("gameTabs");
+        games->setCurrentIndex(1);
+        QCOMPARE(list->model()->rowCount(), 1);
+        QCOMPARE(dialog.selectedVersions().size(), 1);
+        QCOMPARE(dialog.instanceName(), QString("Regama 0.0.15"));
+        games->setCurrentIndex(0);
+        QCOMPARE(dialog.instanceName(), QString("3.5.25"));
     }
 
     void archiveAvatarsBrowseFilterAndImport()
@@ -886,10 +967,12 @@ int main(int argc, char **argv)
         out << "found {\"title\":\"Fake world (Ann)\",\"version\":\"3.5.20\",\"world\":4}" << Qt::endl;
         return 0;
     }
-    if (package.startsWith("kogamaPackage:")) {
+    const bool prefixed = package.startsWith("kogamaPackage:");
+    const QByteArray session = QByteArray::fromBase64(package.mid(prefixed ? 14 : 0).toLatin1());
+    if (session.startsWith("http")) {
         QFile capture(QDir::current().filePath("launch-capture.json"));
         if (!capture.open(QIODevice::WriteOnly)) return 1;
-        capture.write(QJsonDocument(QJsonObject{{"session", QString::fromUtf8(QByteArray::fromBase64(package.mid(14).toLatin1()))},
+        capture.write(QJsonDocument(QJsonObject{{"session", QString::fromUtf8(session)}, {"prefixed", prefixed},
             {"cwd", QDir::currentPath()}}).toJson());
         return 0;
     }

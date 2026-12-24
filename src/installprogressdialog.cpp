@@ -42,8 +42,8 @@ InstallProgressDialog::InstallProgressDialog(const Version &version, const QStri
 {
     ui->setupUi(this);
     setWindowIcon(Theme::icon(":/install.png"));
-    setWindowTitle(tr("Installing %1").arg(version.version));
-    ui->nameLabel->setText(tr("Installing KoGaMa %1").arg(version.version));
+    setWindowTitle(tr("Installing %1").arg(version.title()));
+    ui->nameLabel->setText((version.regama.isEmpty() ? tr("Installing KoGaMa %1") : tr("Installing %1")).arg(version.title()));
     ui->progressBar->setRange(0, 100);
     ui->progressBar->setValue(0);
 
@@ -154,6 +154,7 @@ void InstallProgressDialog::onExtracted() {
     meta["il2cpp"] = m_version.backend == "IL2CPP";
     meta["sha256"] = m_version.sha256;
     meta["id"] = m_version.id;
+    if (!m_version.regama.isEmpty()) meta["regama"] = m_version.regama;
     meta["installedAt"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
 
     QFile f(m_dest + "/instance.json");

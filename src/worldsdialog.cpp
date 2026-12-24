@@ -5,6 +5,7 @@
 #include "launchdialog.h"
 #include "gamelauncher.h"
 #include "playerprofile.h"
+#include "regama.h"
 #include "centereddelegate.h"
 #include "tilegrid.h"
 #include "webplayerruntime.h"
@@ -155,6 +156,7 @@ static QString instanceTitle(const QString &path)
     QJsonObject info;
     if (file.open(QIODevice::ReadOnly))
         info = QJsonDocument::fromJson(file.readAll()).object();
+    if (const QString regama = Regama::titleOf(info); !regama.isEmpty()) return regama;
     for (const char *key : {"name", "version"}) {
         QString value = info.value(key).toString().trimmed();
         if (!value.isEmpty())
