@@ -23,6 +23,7 @@ class QPushButton;
 class ServersPage;
 class ArchivePage;
 class EventPage;
+struct EventMap;
 class VersionPrompt;
 class QDialog;
 class QProcess;
@@ -75,6 +76,7 @@ private:
     bool prepareInstance(const QString &path, QString *executable);
     void joinServer(const QString &address);
     void joinCode(const QString &address);
+    void playEventMap(const EventMap &map);
     void openImport(const ImportRequest &request, bool confirm = true, const QUrl &thumbnailUrl = {});
     bool offerMapClient(const QString &published, const QString &mapName, bool explicitRequest, bool *cancelled = nullptr);
     void updateDownloadsButton();

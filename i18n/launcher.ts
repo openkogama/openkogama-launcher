@@ -904,6 +904,123 @@
     </message>
 </context>
 <context>
+    <name>EventBallot</name>
+    <message>
+        <source>Vote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play %1 a little longer, a minute in the map is enough.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The ranking comes from pairs: players played two maps and picked the better one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load the maps. Check your internet connection and open this tab again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New accounts need an email to vote, so nobody votes from many accounts. Add it on the account page, then open this tab again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voting is over. We are checking the votes, the ranking shows up here soon.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You have compared all the maps. Thank you!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading maps...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start voting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the account page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pairs compared: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip this pair (%1 left)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For a map that does not work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>For several players, %n playing now</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>For several players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts together with its plugin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Played, play again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This one is better</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play both maps first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme: %1. Pick the map that fits it better.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You get two maps. Play both, then pick the better one and get the next pair. The ranking shows up here after voting ends and the votes are checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Won %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to worlds</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>EventEntryDialog</name>
     <message>
         <source>Choose...</source>
@@ -1075,7 +1192,66 @@
     </message>
 </context>
 <context>
+    <name>EventGame</name>
+    <message>
+        <source>Downloading...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plugin of this map is not on the list of checked plugins. Update the launcher and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download this map. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save this map. Check if there is free space on the disk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the server of this map.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open this map.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>EventPage</name>
+    <message>
+        <source>Sign in to vote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voting needs an OpenKogama account, so nobody votes twice.
+
+Sign in or create a free account in your browser and the first two maps show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voting ended %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) left, voting ends %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Less than a day left, voting ends %1</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Entries closed %1</source>
         <translation type="unfinished"></translation>
@@ -1749,6 +1925,18 @@ Download and install the latest GE-Proton now? (~600 MB)</source>
     </message>
     <message>
         <source>Pick a nickname that other players will see:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a game version first, then play the maps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the game before starting another map.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

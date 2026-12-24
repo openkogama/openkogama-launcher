@@ -205,6 +205,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_event, &EventPage::availableChanged, this, [this](bool available) {
         ui->mainTabs->setTabVisible(ui->mainTabs->indexOf(m_event), available);
     });
+    connect(m_event, &EventPage::importRequested, this, [this](const ImportRequest &request, const QUrl &thumbnailUrl) {
+        openImport(request, false, thumbnailUrl);
+    });
+    connect(m_event, &EventPage::playRequested, this, &MainWindow::playEventMap);
     connect(m_archive, &ArchivePage::importRequested, this, [this](const ImportRequest &request, const QUrl &thumbnailUrl) {
         openImport(request, false, thumbnailUrl);
     });
@@ -855,6 +859,32 @@ void MainWindow::joinServer(const QString &address) {
     });
     Settings::setLastInstance(path);
     updateInstanceActions();
+}
+
+void MainWindow::playEventMap(const EventMap &map) {
+    const QString path = ui->versionCombo->currentData().toString();
+    if (path.isEmpty()) {
+        Dialogs::information(this, tr("Play"), tr("Add a game version first, then play the maps."));
+        return;
+    }
+    if (hasRemoteGames()) {
+        Dialogs::information(this, tr("Play"), tr("Close the game before starting another map."));
+        return;
+    }
+    QString exe;
+    if (!launchInstance(path) || !prepareInstance(path, &exe)) return;
+    auto *game = new EventGame(map, path, exe, this);
+    connect(game, &EventGame::launched, this, [this, path](QProcess *client) {
+        client->setProperty("instancePath", path);
+        m_remoteClients.append(client);
+        connect(client, &QProcess::finished, this, [this, client]() {
+            m_remoteClients.removeAll(client);
+            updateInstanceActions();
+        });
+        updateInstanceActions();
+    });
+    m_event->follow(game);
+    game->start();
 }
 
 void MainWindow::offerVersion(const QStringList &clients, const QString &title, std::function<void()> then) {

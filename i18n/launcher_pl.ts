@@ -924,6 +924,125 @@
     </message>
 </context>
 <context>
+    <name>EventBallot</name>
+    <message>
+        <source>Vote</source>
+        <translation>Głosuj</translation>
+    </message>
+    <message>
+        <source>Play %1 a little longer, a minute in the map is enough.</source>
+        <translation>Pograj jeszcze chwilę na %1, wystarczy minuta na mapie.</translation>
+    </message>
+    <message>
+        <source>The ranking comes from pairs: players played two maps and picked the better one.</source>
+        <translation>Ranking powstał z pojedynków: gracze grali w dwie mapy i wybierali lepszą.</translation>
+    </message>
+    <message>
+        <source>Could not load the maps. Check your internet connection and open this tab again.</source>
+        <translation>Nie udało się wczytać map. Sprawdź połączenie z internetem i otwórz tę kartę jeszcze raz.</translation>
+    </message>
+    <message>
+        <source>New accounts need an email to vote, so nobody votes from many accounts. Add it on the account page, then open this tab again.</source>
+        <translation>Nowe konta potrzebują e-maila, żeby głosować, dzięki czemu nikt nie głosuje z wielu kont. Dodaj go na stronie konta i otwórz tę zakładkę ponownie.</translation>
+    </message>
+    <message>
+        <source>Voting is over. We are checking the votes, the ranking shows up here soon.</source>
+        <translation>Głosowanie zakończone. Sprawdzamy głosy, ranking pojawi się tu niedługo.</translation>
+    </message>
+    <message>
+        <source>You have compared all the maps. Thank you!</source>
+        <translation>Wszystkie mapy już porównane. Dzięki!</translation>
+    </message>
+    <message>
+        <source>Loading maps...</source>
+        <translation>Wczytywanie map...</translation>
+    </message>
+    <message>
+        <source>Start voting</source>
+        <translation>Zacznij głosować</translation>
+    </message>
+    <message>
+        <source>Open the account page</source>
+        <translation>Otwórz stronę konta</translation>
+    </message>
+    <message>
+        <source>Pairs compared: %1</source>
+        <translation>Porównane pary: %1</translation>
+    </message>
+    <message>
+        <source>Skip this pair (%1 left)</source>
+        <translation>Pomiń tę parę (zostało: %1)</translation>
+    </message>
+    <message>
+        <source>For a map that does not work</source>
+        <translation>Gdy któraś mapa nie działa</translation>
+    </message>
+    <message numerus="yes">
+        <source>For several players, %n playing now</source>
+        <translation>
+            <numerusform>Dla kilku osób, teraz gra %n osoba</numerusform>
+            <numerusform>Dla kilku osób, teraz grają %n osoby</numerusform>
+            <numerusform>Dla kilku osób, teraz gra %n osób</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>For several players</source>
+        <translation>Dla kilku osób</translation>
+    </message>
+    <message>
+        <source>Starts together with its plugin</source>
+        <translation>Uruchamia się razem ze swoim pluginem</translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation>Uruchamianie...</translation>
+    </message>
+    <message>
+        <source>Played, play again</source>
+        <translation>Zagrane, zagraj jeszcze raz</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Graj</translation>
+    </message>
+    <message>
+        <source>This one is better</source>
+        <translation>Ta jest lepsza</translation>
+    </message>
+    <message>
+        <source>Play both maps first</source>
+        <translation>Najpierw zagraj w obie mapy</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>autor: %1</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>Pokaż mniej</translation>
+    </message>
+    <message>
+        <source>Theme: %1. Pick the map that fits it better.</source>
+        <translation>Temat: %1. Wybieraj mapę, która lepiej do niego pasuje.</translation>
+    </message>
+    <message>
+        <source>You get two maps. Play both, then pick the better one and get the next pair. The ranking shows up here after voting ends and the votes are checked.</source>
+        <translation>Dostajesz dwie mapy. Zagraj w obie, wybierz lepszą i bierz następną parę. Ranking pojawi się tutaj po zakończeniu głosowania i sprawdzeniu głosów.</translation>
+    </message>
+    <message>
+        <source>Show more</source>
+        <translation>Pokaż więcej</translation>
+    </message>
+    <message>
+        <source>Won %1 of %2</source>
+        <translation>Wygrane: %1 z %2</translation>
+    </message>
+    <message>
+        <source>Add to worlds</source>
+        <translation>Dodaj do światów</translation>
+    </message>
+</context>
+<context>
     <name>EventEntryDialog</name>
     <message>
         <source>Choose...</source>
@@ -1095,7 +1214,70 @@
     </message>
 </context>
 <context>
+    <name>EventGame</name>
+    <message>
+        <source>Downloading...</source>
+        <translation>Pobieranie...</translation>
+    </message>
+    <message>
+        <source>The plugin of this map is not on the list of checked plugins. Update the launcher and try again.</source>
+        <translation>Pluginu tej mapy nie ma na liście sprawdzonych. Zaktualizuj launcher i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <source>Could not download this map. Check your internet connection and try again.</source>
+        <translation>Nie udało się pobrać tej mapy. Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <source>Could not save this map. Check if there is free space on the disk.</source>
+        <translation>Nie udało się zapisać tej mapy. Sprawdź, czy na dysku jest wolne miejsce.</translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation>Uruchamianie...</translation>
+    </message>
+    <message>
+        <source>Could not start the server of this map.</source>
+        <translation>Nie udało się uruchomić serwera tej mapy.</translation>
+    </message>
+    <message>
+        <source>Could not open this map.</source>
+        <translation>Nie udało się otworzyć tej mapy.</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>Gra jest włączona</translation>
+    </message>
+</context>
+<context>
     <name>EventPage</name>
+    <message>
+        <source>Sign in to vote</source>
+        <translation>Zaloguj się, żeby zagłosować</translation>
+    </message>
+    <message>
+        <source>Voting needs an OpenKogama account, so nobody votes twice.
+
+Sign in or create a free account in your browser and the first two maps show up here.</source>
+        <translation>Do głosowania potrzebne jest konto OpenKogama, żeby nikt nie głosował dwa razy.
+
+Zaloguj się albo załóż darmowe konto w przeglądarce, a pierwsze dwie mapy pojawią się tutaj.</translation>
+    </message>
+    <message>
+        <source>Voting ended %1</source>
+        <translation>Głosowanie zakończyło się %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) left, voting ends %1</source>
+        <translation>
+            <numerusform>Został %n dzień, głosowanie kończy się %1</numerusform>
+            <numerusform>Zostały %n dni, głosowanie kończy się %1</numerusform>
+            <numerusform>Zostało %n dni, głosowanie kończy się %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Less than a day left, voting ends %1</source>
+        <translation>Został niecały dzień, głosowanie kończy się %1</translation>
+    </message>
     <message>
         <source>Entries closed %1</source>
         <translation>Zgłoszenia zamknięte %1</translation>
@@ -1787,6 +1969,18 @@ Pobrać i zainstalować teraz najnowszy GE-Proton? (~600 MB)</translation>
     <message>
         <source>Pick a nickname that other players will see:</source>
         <translation>Wybierz nick, który zobaczą inni gracze:</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Graj</translation>
+    </message>
+    <message>
+        <source>Add a game version first, then play the maps.</source>
+        <translation>Najpierw dodaj wersję gry, potem zagraj w mapy.</translation>
+    </message>
+    <message>
+        <source>Close the game before starting another map.</source>
+        <translation>Zamknij grę, zanim włączysz następną mapę.</translation>
     </message>
     <message>
         <source>This server</source>

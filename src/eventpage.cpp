@@ -1,5 +1,6 @@
 #include "eventpage.h"
 #include "account.h"
+#include "eventballot.h"
 #include "evententrydialog.h"
 #include "languages.h"
 #include "settings.h"
@@ -61,6 +62,21 @@ QString article(const QString &markdown, const QFont &font)
     return document.toHtml();
 }
 
+QString localized(const QJsonValue &text)
+{
+    if (text.isString()) return text.toString().trimmed();
+    const QJsonObject languages = text.toObject();
+    return languages.value(Languages::current()).toString(languages.value("en").toString()).trimmed();
+}
+
+QHBoxLayout *leading(QWidget *widget)
+{
+    auto *row = new QHBoxLayout;
+    row->addWidget(widget, 1);
+    row->addStretch();
+    return row;
+}
+
 QString friendlyTime(const QDateTime &time)
 {
     QLocale locale(Languages::current());
@@ -78,6 +94,7 @@ EventPage::EventPage(QWidget *parent)
     , m_text(new QLabel)
     , m_send(new QPushButton)
     , m_thread(new QPushButton)
+    , m_ballot(new EventBallot)
 {
     m_title->setObjectName("eventTitle");
     m_title->setTextFormat(Qt::PlainText);
@@ -112,13 +129,15 @@ EventPage::EventPage(QWidget *parent)
     columnLayout->addWidget(m_title);
     columnLayout->addWidget(m_deadline);
     columnLayout->addLayout(buttons);
-    columnLayout->addWidget(m_text);
-    columnLayout->addStretch();
 
+    m_text->setMaximumWidth(ColumnWidth);
     auto *content = new QWidget;
-    auto *contentLayout = new QHBoxLayout(content);
+    auto *contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins(0, 8, 0, 8);
-    contentLayout->addWidget(column, 1);
+    contentLayout->setSpacing(4);
+    contentLayout->addLayout(leading(column));
+    contentLayout->addLayout(leading(m_ballot));
+    contentLayout->addLayout(leading(m_text));
     contentLayout->addStretch();
 
     auto *scroll = new QScrollArea(this);
@@ -138,8 +157,20 @@ EventPage::EventPage(QWidget *parent)
         const QUrl link = safeLink(m_event.value("link").toString());
         if (link.isValid()) QDesktopServices::openUrl(link);
     });
+    connect(m_ballot, &EventBallot::importRequested, this, &EventPage::importRequested);
+    connect(m_ballot, &EventBallot::playRequested, this, &EventPage::playRequested);
+    connect(m_ballot, &EventBallot::signInNeeded, this, [this]() {
+        askSignIn(tr("Sign in to vote"), tr("Voting needs an OpenKogama account, so nobody votes twice.\n\n"
+                                            "Sign in or create a free account in your browser and the first two maps show up here."));
+    });
     m_thread->hide();
+    m_ballot->hide();
     retranslate();
+}
+
+void EventPage::follow(EventGame *game)
+{
+    m_ballot->follow(game);
 }
 
 void EventPage::load()
@@ -171,10 +202,13 @@ void EventPage::present(const QJsonObject &event)
 {
     m_event = event;
     m_ends = QDateTime::fromString(event.value("ends").toString(), Qt::ISODate);
+    m_votingEnds = QDateTime::fromString(event.value("voting").toString(), Qt::ISODate);
     m_title->setText(event.value("title").toString().trimmed());
     m_text->setText(article(event.value("text").toString().trimmed(), m_text->font()));
     m_thread->setVisible(safeLink(event.value("link").toString()).isValid());
+    m_ballot->setTheme(localized(event.value("theme")));
     updateDeadline();
+    if (voting()) m_ballot->load();
     const bool available = !event.isEmpty();
     if (available == m_available) return;
     m_available = available;
@@ -187,9 +221,27 @@ bool EventPage::open() const
     return !m_ends.isValid() || QDateTime::currentDateTimeUtc() < m_ends;
 }
 
+bool EventPage::voting() const
+{
+    return !m_event.isEmpty() && !open() && m_votingEnds.isValid();
+}
+
 void EventPage::updateDeadline()
 {
     m_send->setEnabled(open());
+    m_send->setVisible(!voting());
+    m_ballot->setVisible(voting());
+    if (voting()) {
+        const qint64 left = QDateTime::currentDateTimeUtc().secsTo(m_votingEnds);
+        const QString when = friendlyTime(m_votingEnds);
+        const int days = int(left / Day);
+        m_ballot->setOpen(left > 0);
+        m_deadline->setVisible(true);
+        m_deadline->setText(left <= 0 ? tr("Voting ended %1").arg(when)
+                            : days > 0 ? tr("%n day(s) left, voting ends %1", nullptr, days).arg(when)
+                                       : tr("Less than a day left, voting ends %1").arg(when));
+        return;
+    }
     m_deadline->setVisible(m_ends.isValid());
     if (!m_ends.isValid()) return;
     const QString when = friendlyTime(m_ends);
@@ -206,26 +258,31 @@ void EventPage::sendEntry()
 {
     if (!open()) return;
     if (Account::name().isEmpty()) {
-        QMessageBox box(QMessageBox::Information, tr("Sign in to send a map"),
+        askSignIn(tr("Sign in to send a map"),
             tr("Sending a map needs an OpenKogama account, so we know whose map it is.\n\n"
-               "Sign in or create a free account in your browser, then press Send your map again."),
-            QMessageBox::Cancel, this);
-        box.setTextFormat(Qt::PlainText);
-        QPushButton *signIn = box.addButton(tr("Sign in"), QMessageBox::AcceptRole);
-        signIn->setProperty("primary", true);
-        box.setDefaultButton(signIn);
-        box.exec();
-        if (box.clickedButton() == signIn) QDesktopServices::openUrl(Account::signInPage());
+               "Sign in or create a free account in your browser, then press Send your map again."));
         return;
     }
     EventEntryDialog dialog(m_title->text(), m_ends, this);
     dialog.exec();
 }
 
+void EventPage::askSignIn(const QString &title, const QString &text)
+{
+    QMessageBox box(QMessageBox::Information, title, text, QMessageBox::Cancel, this);
+    box.setTextFormat(Qt::PlainText);
+    QPushButton *signIn = box.addButton(tr("Sign in"), QMessageBox::AcceptRole);
+    signIn->setProperty("primary", true);
+    box.setDefaultButton(signIn);
+    box.exec();
+    if (box.clickedButton() == signIn) QDesktopServices::openUrl(Account::signInPage());
+}
+
 void EventPage::retranslate()
 {
     m_send->setText(tr("Send your map..."));
     m_thread->setText(tr("Open the thread"));
+    m_ballot->setTheme(localized(m_event.value("theme")));
     updateDeadline();
 }
 

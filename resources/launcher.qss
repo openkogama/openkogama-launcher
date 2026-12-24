@@ -135,4 +135,9 @@ QFrame#downloadRow { background: transparent; border: none; border-bottom: 1px s
 QProgressBar#downloadProgress { border: none; border-radius: 2px; background: @button@; }
 QProgressBar#downloadProgress::chunk { border-radius: 2px; }
 QPushButton#downloadsButton[active="true"] { border-color: #3a7a80; color: @text@; font-weight: bold; padding: 0 8px; }
+QFrame#ballotCard { background: @field@; border: 1px solid @border@; }
+QFrame#ballotCard[primary="true"] { border-color: #3a7a80; }
+QLabel#ballotDetail { color: @muted@; }
+QPushButton#ballotMore { padding: 0; min-height: 18px; color: @muted@; }
+QPushButton#ballotMore:hover { background: transparent; color: @text@; }
 QLabel#serverConfigError, QLabel#serverStatus { color: #e05d5d; }

@@ -44,7 +44,7 @@ static bool udpFree(int port) {
     return probe.bind(QHostAddress::Any, port, QAbstractSocket::DontShareAddress);
 }
 
-static int freePort(bool udp) {
+int LaunchDialog::freePort(bool udp) {
     for (int attempt = 0; attempt < PortTries; ++attempt) {
         const int port = int(QRandomGenerator::global()->bounded(MinPort, MaxPort + 1));
         if (tcpFree(port) && (!udp || udpFree(port))) return port;
@@ -56,11 +56,11 @@ static void choosePorts(bool retry, int busy) {
     const bool both = busy != LocalHttpPort && busy != LocalPhotonPort;
     int http = LocalHttpPort;
     if (!retry || both || busy == LocalHttpPort)
-        http = !retry && tcpFree(DefaultHttpPort) ? DefaultHttpPort : freePort(false);
+        http = !retry && tcpFree(DefaultHttpPort) ? DefaultHttpPort : LaunchDialog::freePort(false);
     int photon = LocalPhotonPort;
     if (!retry || both || busy == LocalPhotonPort)
-        photon = !retry && tcpFree(DefaultPhotonPort) && udpFree(DefaultPhotonPort) ? DefaultPhotonPort : freePort(true);
-    if (photon == http) photon = freePort(true);
+        photon = !retry && tcpFree(DefaultPhotonPort) && udpFree(DefaultPhotonPort) ? DefaultPhotonPort : LaunchDialog::freePort(true);
+    if (photon == http) photon = LaunchDialog::freePort(true);
     if (http > 0) LocalHttpPort = http;
     if (photon > 0) LocalPhotonPort = photon;
     LocalServerUrl = "http://127.0.0.1:" + QString::number(LocalHttpPort);

@@ -26,6 +26,8 @@ qt_add_executable(openkogama-launcher
     src/dialogs.h src/dialogs.cpp
     src/eventpage.h src/eventpage.cpp
     src/evententrydialog.h src/evententrydialog.cpp
+    src/eventballot.h src/eventballot.cpp
+    src/eventgame.h src/eventgame.cpp
     src/serverspage.h src/serverspage.cpp
     src/pluginspage.h src/pluginspage.cpp
     src/tunnel.h src/tunnel.cpp

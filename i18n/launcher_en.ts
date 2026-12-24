@@ -78,7 +78,24 @@
     </message>
 </context>
 <context>
+    <name>EventBallot</name>
+    <message numerus="yes">
+        <source>For several players, %n playing now</source>
+        <translation>
+            <numerusform>For several players, %n playing now</numerusform>
+            <numerusform>For several players, %n playing now</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>EventPage</name>
+    <message numerus="yes">
+        <source>%n day(s) left, voting ends %1</source>
+        <translation>
+            <numerusform>%n day left, voting ends %1</numerusform>
+            <numerusform>%n days left, voting ends %1</numerusform>
+        </translation>
+    </message>
     <message numerus="yes">
         <source>%n day(s) left, entries close %1</source>
         <translation>

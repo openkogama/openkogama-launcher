@@ -23,6 +23,7 @@ public:
 
     QProcess *server() const { return m_server; }
     static void stopServer(QProcess *server);
+    static int freePort(bool udp);
 
 protected:
     void reject() override;
