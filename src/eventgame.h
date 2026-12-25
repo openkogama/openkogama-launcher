@@ -44,6 +44,7 @@ signals:
 
 private:
     void download(const QUrl &url, const QString &sha256, const QString &file, const std::function<void()> &then);
+    void addPlugin();
     void startServer();
     void waitForServer(int attempts);
     void addMap();

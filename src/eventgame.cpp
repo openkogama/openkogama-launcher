@@ -31,7 +31,9 @@ constexpr int StopTimeout = 5000;
 constexpr int ShaShown = 12;
 const QStringList CheckedPlugins = {
     "bdb2f461cc843dd6ef670c28a0c27140a028dc7dd1a2108adfec6bbbb111d543",
+    "7576f9cf908a89a72d17720c5d36cef38131d838d41b9e2440ba2d310ffb6979",
 };
+const QUrl CheckedPluginsList("https://raw.githubusercontent.com/openkogama/data/main/checked-plugins.json");
 
 QByteArray contents(const QString &path)
 {
@@ -51,7 +53,7 @@ bool matches(const QByteArray &data, const QString &sha256)
     return !sha256.isEmpty() && QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() == sha256.toLatin1();
 }
 
-bool unpack(const QString &archive, const QString &folder)
+bool unpack(const QString &archive, const QString &folder, const QStringList &checked)
 {
     QZipReader zip(archive);
     if (!zip.isReadable()) return false;
@@ -61,7 +63,7 @@ bool unpack(const QString &archive, const QString &folder)
         if (QDir::isAbsolutePath(name) || name.startsWith("..") || name.contains(':')) return false;
         const QByteArray data = zip.fileData(entry.filePath);
         const bool settings = name.startsWith("data/") && name.endsWith(".json");
-        if (!settings && !CheckedPlugins.contains(QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()))) return false;
+        if (!settings && !checked.contains(QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()))) return false;
         const QString target = QDir(folder).filePath(name);
         if ((!settings || !QFileInfo::exists(target)) && !write(target, data)) return false;
     }
@@ -101,10 +103,25 @@ void EventGame::start()
             startServer();
             return;
         }
-        download(m_map.plugin, m_map.pluginSha256, m_folder + "/plugin.zip", [this]() {
-            if (unpack(m_folder + "/plugin.zip", m_folder + "/plugins")) startServer();
-            else finish(tr("The plugin of this map is not on the list of checked plugins. Update the launcher and try again."));
-        });
+        download(m_map.plugin, m_map.pluginSha256, m_folder + "/plugin.zip", [this]() { addPlugin(); });
+    });
+}
+
+void EventGame::addPlugin()
+{
+    const QString archive = m_folder + "/plugin.zip";
+    const QString folder = m_folder + "/plugins";
+    if (unpack(archive, folder, CheckedPlugins)) {
+        startServer();
+        return;
+    }
+    QNetworkRequest request(CheckedPluginsList);
+    request.setTransferTimeout(Timeout);
+    then(m_net->get(request), [this, archive, folder](QNetworkReply *reply) {
+        const QStringList checked = CheckedPlugins + QJsonDocument::fromJson(reply->readAll()).object().keys();
+        if (reply->error() != QNetworkReply::NoError) finish(tr("Could not download this map. Check your internet connection and try again."));
+        else if (unpack(archive, folder, checked)) startServer();
+        else finish(tr("The plugin of this map is not on the list of checked plugins. Update the launcher and try again."));
     });
 }
 
