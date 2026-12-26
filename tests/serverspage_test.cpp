@@ -303,6 +303,7 @@ private slots:
             QCOMPARE(session.queryItemValue("client"), QString("1.25.12.280"));
             QCOMPARE(session.queryItemValue("transport"), QString("ws"));
             QCOMPARE(session.queryItemValue("platform"), QString("windows"));
+            QCOMPARE(session.queryItemValue("regama"), QString(regama));
         }
     }
 

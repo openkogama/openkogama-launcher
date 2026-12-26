@@ -303,7 +303,7 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
         QString themes;
         std::optional<QStringList> offered = features;
         if (!regama.isEmpty()) {
-            session += "&transport=ws&platform=windows";
+            session += "&transport=ws&platform=windows&regama=" + info.value("regama").toString().trimmed();
             if (offered) offered->removeAll("tcp");
         }
         if (Regama::guardsFiles(info))
