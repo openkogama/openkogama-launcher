@@ -12,6 +12,7 @@
             "unpackedSize": 154967926,
             "sha256": "495dde8b017070180a0f5fc6a4641e97ecab7973f37e0684560e6e425469a455",
             "urls": [
+                "https://cdn.openkogama.org/versions/495dde8b017070180a0f5fc6a4641e97ecab7973f37e0684560e6e425469a455.zip",
                 "https://cdn.regama.xyz/standalone/0.0.15/Regama.zip"
             ]
         },
@@ -26,6 +27,7 @@
             "unpackedSize": 154964974,
             "sha256": "778c2d4a91496e63773e6515ff7938ecedce2422671688e225cf74108aade689",
             "urls": [
+                "https://cdn.openkogama.org/versions/778c2d4a91496e63773e6515ff7938ecedce2422671688e225cf74108aade689.zip",
                 "https://cdn.regama.xyz/standalone/0.0.14/Regama.zip"
             ]
         },
@@ -40,6 +42,7 @@
             "unpackedSize": 154954698,
             "sha256": "d18ef4e0e8d3af7f6cccc45514b301f837e15b81c21696e4f44adc14ebc90b3c",
             "urls": [
+                "https://cdn.openkogama.org/versions/d18ef4e0e8d3af7f6cccc45514b301f837e15b81c21696e4f44adc14ebc90b3c.zip",
                 "https://cdn.regama.xyz/standalone/0.0.13/Regama.zip"
             ]
         },

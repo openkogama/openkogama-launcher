@@ -94,7 +94,6 @@ EventBallot::EventBallot(QWidget *parent)
     m_begin->setProperty("primary", true);
     m_skip->setObjectName("ballotMore");
     m_skip->setFlat(true);
-    m_skip->setCursor(Qt::PointingHandCursor);
     m_sides->setContentsMargins(0, 0, 0, 0);
     m_sides->setSpacing(Gap);
     for (int i = 0; i < 2; ++i) m_side.append(addSide());
@@ -154,7 +153,6 @@ EventBallot::Side EventBallot::addSide()
     side.more->setObjectName("ballotMore");
     side.more->setFlat(true);
     side.more->setCheckable(true);
-    side.more->setCursor(Qt::PointingHandCursor);
     side.play = new QPushButton;
     side.choose = new QPushButton;
 
