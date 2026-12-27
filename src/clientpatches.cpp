@@ -764,14 +764,19 @@ const QList<ClientPatch> &ClientPatches::all() {
     return patches;
 }
 
+QStringList ClientPatches::openWindows() {
+    if (!Settings::clientPatch(SeveralWindows)) return {};
+    const int released = SingleInstance::release(Paths::instances());
+    if (released == 0) return {};
+    return {QCoreApplication::translate("ClientPatches", "closed the one window lock in %n running game(s)", nullptr, released)};
+}
+
 QStringList ClientPatches::apply(const QString &instancePath, const QString &serverUrl, const QString &version, const std::optional<QStringList> &features,
     QStringList *active, QString *themes, bool tunneled) {
     QStringList notes;
     const bool windows = Settings::clientPatch(SeveralWindows);
     if (const QString note = oneWindowLock(instancePath, windows); !note.isEmpty()) notes << note;
-    if (windows)
-        if (const int released = SingleInstance::release(Paths::instances()); released > 0)
-            notes << QCoreApplication::translate("ClientPatches", "closed the one window lock in %n running game(s)", nullptr, released);
+    notes += openWindows();
     if (const QString note = patchResizableWindow(instancePath, Settings::clientPatch(ResizableWindow)); !note.isEmpty())
         notes << note;
 

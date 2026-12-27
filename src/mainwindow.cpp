@@ -106,13 +106,23 @@ static void openSite(const QString &page) {
     QDesktopServices::openUrl(url);
 }
 
+static bool inCorner(const QPixmap &icon) {
+    const QImage image = icon.toImage();
+    for (int y = 0; y < image.height(); ++y)
+        for (int x = 0; x < image.width(); ++x)
+            if ((x >= image.width() / 2 || y >= image.height() / 2) && qAlpha(image.pixel(x, y)) > 0) return false;
+    return true;
+}
+
 static QIcon instanceIcon(const QDir &dir, const QFileIconProvider &provider) {
     const QString cached = dir.filePath("icon.png");
-    if (QFile::exists(cached)) return QIcon(cached);
+    if (const QPixmap saved(cached); !saved.isNull() && !inCorner(saved)) return QIcon(saved);
     const QString exe = dir.entryList({"*.exe"}, QDir::Files).value(0);
     if (exe.isEmpty()) return unknownIcon();
-    const QPixmap pixmap = provider.icon(QFileInfo(dir.filePath(exe))).pixmap(64);
+    const QIcon icon = provider.icon(QFileInfo(dir.filePath(exe)));
+    QPixmap pixmap = icon.pixmap(64);
     if (pixmap.isNull()) return unknownIcon();
+    if (inCorner(pixmap)) pixmap = icon.pixmap(QSize(48, 48), 1);
     pixmap.save(cached);
     return QIcon(pixmap);
 }

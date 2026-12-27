@@ -306,10 +306,12 @@ QProcess *GameLauncher::start(const QString &path, const QString &exe, const QSt
             session += "&transport=ws&platform=windows&regama=" + info.value("regama").toString().trimmed();
             if (offered) offered->removeAll("tcp");
         }
-        if (Regama::guardsFiles(info))
+        if (Regama::guardsFiles(info)) {
             notes << QCoreApplication::translate("GameLauncher", "%1 closes itself when its files are changed, so it runs without patches and mods").arg(regama);
-        else
+            notes += ClientPatches::openWindows();
+        } else {
             notes += ClientPatches::apply(path, url, version, offered, &active, &themes, viaCode);
+        }
         if (!active.isEmpty())
             session += "&patches=" + active.join(',');
         if (!themes.isEmpty())
