@@ -74,6 +74,17 @@ QProcessEnvironment wineEnvironment(QProcessEnvironment env)
     return env;
 }
 
+// BepInEx and MelonLoader start from a dll next to the game that has the name of a system one. Windows takes that one first, Wine takes its own.
+void preferLoaders(QProcessEnvironment &env, const QString &program)
+{
+    const QDir game = QFileInfo(program).dir();
+    QStringList overrides = env.value("WINEDLLOVERRIDES").split(';', Qt::SkipEmptyParts);
+    for (const QString &name : {QStringLiteral("winhttp"), QStringLiteral("version"), QStringLiteral("winmm"), QStringLiteral("dinput8")}) {
+        if (game.exists(name + ".dll")) overrides.append(name + "=n,b");
+    }
+    if (!overrides.isEmpty()) env.insert("WINEDLLOVERRIDES", overrides.join(';'));
+}
+
 QString compatDataPath()
 {
     const QString configured = qEnvironmentVariable("STEAM_COMPAT_DATA_PATH").trimmed();
@@ -663,7 +674,9 @@ void prepare(QProcess *process)
         if (wine.isEmpty()) return;
         process->setArguments(QStringList{program} + process->arguments());
         process->setProgram(wine);
-        process->setProcessEnvironment(wineEnvironment(process->processEnvironment()));
+        QProcessEnvironment env = wineEnvironment(process->processEnvironment());
+        preferLoaders(env, program);
+        process->setProcessEnvironment(env);
         return;
     }
     const QString proton = activeProton();
@@ -671,7 +684,9 @@ void prepare(QProcess *process)
     ensureProtonFonts();
     process->setArguments(QStringList{QStringLiteral("run"), program} + process->arguments());
     process->setProgram(proton);
-    process->setProcessEnvironment(protonEnvironment(process->processEnvironment()));
+    QProcessEnvironment env = protonEnvironment(process->processEnvironment());
+    preferLoaders(env, program);
+    process->setProcessEnvironment(env);
 #endif
 }
 

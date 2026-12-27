@@ -619,9 +619,11 @@ void ServersPage::probeThrough(const QString &address, const QString &base, int 
 void ServersPage::fetchThumbnail(const QString &address, const QString &url)
 {
     get(url, DownloadLimit, [this, address](int status, const QByteArray &data) {
-        if (status != 200) return;
-        const QByteArray thumbnail = normalizedThumbnail(data);
-        if (thumbnail.isEmpty()) return;
+        const QByteArray thumbnail = status == 200 ? normalizedThumbnail(data) : QByteArray();
+        if (thumbnail.isEmpty()) {
+            if (m_thumbnails.value(address).isEmpty()) m_thumbnails.remove(address);
+            return;
+        }
         m_thumbnails.insert(address, thumbnail);
         auto servers = Settings::servers();
         auto it = std::find_if(servers.begin(), servers.end(), [&](const GameServer &s) { return s.address == address; });

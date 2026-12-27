@@ -232,6 +232,10 @@ private slots:
             QVERIFY(page.isPublic("p2p:ABCDEF"));
             QCOMPARE(page.clientsOf(server.url()), QStringList({"3.5.20"}));
             QTRY_VERIFY(!server.requests.filter("/thumbnail?address=").isEmpty());
+            QTest::qWait(100);
+            server.requests.clear();
+            emit page.findChild<QShortcut *>("refreshServersShortcut")->activated();
+            QTRY_VERIFY(!server.requests.filter("/thumbnail?address=").isEmpty());
             list->setCurrentRow(0);
             QAction *save = nullptr;
             for (QAction *action : page.findChild<QToolButton *>("moreServerButton")->menu()->actions())
@@ -913,6 +917,17 @@ private slots:
         QCOMPARE(proc.arguments(), QStringList({"run", fakeExe, "-logFile", "Z:\\tmp\\game.log"}));
         QCOMPARE(proc.processEnvironment().value("STEAM_COMPAT_DATA_PATH"), QDir::cleanPath(compat));
         QCOMPARE(proc.processEnvironment().value("STEAM_COMPAT_CLIENT_INSTALL_PATH"), QDir::cleanPath(compat));
+        QVERIFY(!proc.processEnvironment().value("WINEDLLOVERRIDES").contains("winhttp"));
+
+        QFile loader(temp.path() + "/winhttp.dll");
+        QVERIFY(loader.open(QIODevice::WriteOnly));
+        QProcess modded;
+        QProcessEnvironment given = QProcessEnvironment::systemEnvironment();
+        given.insert("WINEDLLOVERRIDES", "dxgi=n");
+        modded.setProcessEnvironment(given);
+        modded.setProgram(fakeExe);
+        GameRuntime::prepare(&modded);
+        QCOMPARE(modded.processEnvironment().value("WINEDLLOVERRIDES"), QString("dxgi=n;winhttp=n,b"));
 
         // Only builds inside OpenKogama's managed proton/runtimes directory are listed
         const QString managedRoot = QDir::cleanPath(Paths::data() + "/proton/runtimes") + "/";
