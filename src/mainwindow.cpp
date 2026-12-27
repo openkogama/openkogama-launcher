@@ -1253,7 +1253,8 @@ void MainWindow::updateHostVersion() {
 void MainWindow::fitStyle() {
     const bool retro = Theme::style() == "retro";
     const int edge = retro ? 12 : 0;
-    ui->headerLayout->setContentsMargins(0, retro ? 3 : 0, 12, retro ? 3 : 0);
+    ui->headerLayout->setContentsMargins(0, retro ? 3 : 0, retro ? 6 : 12, retro ? 3 : 0);
+    ui->headerLayout->setSpacing(retro ? 6 : 8);
     ui->verticalLayout->setSpacing(retro ? 0 : 8);
     QMargins margins = ui->verticalLayout->contentsMargins();
     if (margins.left() == 12 - edge) return;
