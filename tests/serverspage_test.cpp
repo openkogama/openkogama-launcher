@@ -527,7 +527,7 @@ private slots:
         QCOMPARE(regama.size(), 1);
         QCOMPARE(regama.first().title(), QString("Regama 0.0.15"));
         QCOMPARE(regama.first().version, QString("1.25.12.280"));
-        QCOMPARE(InstallDialog::regama("{\"versions\":[]}").size(), 5);
+        QCOMPARE(InstallDialog::regama("{\"versions\":[]}").size(), 7);
 
         InstallDialog dialog(versionsJson);
         QCOMPARE(dialog.selectedVersion().version, QString("3.5.25"));
