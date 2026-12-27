@@ -49,10 +49,10 @@
 <context>
     <name>ChatWindow</name>
     <message numerus="yes">
-        <source>%n playing now</source>
+        <source>%n player(s)</source>
         <translation>
-            <numerusform>%n playing now</numerusform>
-            <numerusform>%n playing now</numerusform>
+            <numerusform>%n player</numerusform>
+            <numerusform>%n players</numerusform>
         </translation>
     </message>
 </context>

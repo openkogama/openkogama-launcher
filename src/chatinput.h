@@ -17,6 +17,7 @@ protected:
 
 private:
     void drawEmotes();
+    void fit();
 
     bool m_drawing = false;
 };

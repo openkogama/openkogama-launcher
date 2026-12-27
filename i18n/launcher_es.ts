@@ -518,16 +518,8 @@
         <translation>Opciones</translation>
     </message>
     <message>
-        <source>Minimize</source>
-        <translation>Minimizar</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>Cerrar</translation>
-    </message>
-    <message>
-        <source>Write a message</source>
-        <translation>Escribe un mensaje</translation>
     </message>
     <message>
         <source>Emotes</source>
@@ -538,31 +530,12 @@
         <translation>Añadir reacción</translation>
     </message>
     <message>
-        <source>Join the game</source>
-        <translation>Unirse al juego</translation>
-    </message>
-    <message>
-        <source>Join %1</source>
-        <translation>Unirse a %1</translation>
-    </message>
-    <message>
         <source>Message deleted</source>
         <translation>Mensaje eliminado</translation>
     </message>
     <message>
         <source>This invite does not work</source>
         <translation>Esta invitación no funciona</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n playing now</source>
-        <translation>
-            <numerusform>%n jugando ahora</numerusform>
-            <numerusform>%n jugando ahora</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>invites you to play</source>
-        <translation>te invita a jugar</translation>
     </message>
     <message>
         <source>Join</source>
@@ -575,6 +548,25 @@
     <message>
         <source>Map</source>
         <translation>Mapa</translation>
+    </message>
+    <message>
+        <source>Message %1</source>
+        <translation>Escribe a %1</translation>
+    </message>
+    <message>
+        <source>No messages yet</source>
+        <translation>Aún no hay mensajes</translation>
+    </message>
+    <message>
+        <source>Say hi</source>
+        <translation>Saludar</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n jugador</numerusform>
+            <numerusform>%n jugadores</numerusform>
+        </translation>
     </message>
     <message>
         <source>Avatar</source>
@@ -601,18 +593,6 @@
         <translation>Añadir a mi inventario</translation>
     </message>
     <message>
-        <source>sends you something</source>
-        <translation>te envía algo</translation>
-    </message>
-    <message>
-        <source>Show older messages</source>
-        <translation>Mostrar mensajes anteriores</translation>
-    </message>
-    <message>
-        <source>Say hi, or invite them to your game from the options above.</source>
-        <translation>Saluda o invita a tu juego desde las opciones de arriba.</translation>
-    </message>
-    <message>
         <source>Today</source>
         <translation>Hoy</translation>
     </message>
@@ -621,8 +601,8 @@
         <translation>Ayer</translation>
     </message>
     <message>
-        <source>New messages</source>
-        <translation>Mensajes nuevos</translation>
+        <source>New</source>
+        <translation>Nuevos</translation>
     </message>
     <message>
         <source>Deleted player</source>
@@ -639,6 +619,10 @@
     <message>
         <source>The message goes to the OpenKogama team. What is wrong with it?</source>
         <translation>El mensaje llegará al equipo de OpenKogama. ¿Qué tiene de malo?</translation>
+    </message>
+    <message>
+        <source>Report</source>
+        <translation>Denunciar</translation>
     </message>
     <message>
         <source>Reported, thank you.</source>
@@ -1499,32 +1483,12 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Añade un amigo o crea un grupo</translation>
     </message>
     <message>
-        <source>Add a friend by their name to see what they play and join them.</source>
-        <translation>Añade a un amigo por su nombre para ver a qué juega y unirte.</translation>
-    </message>
-    <message>
-        <source>Sign in to see what your friends play, join them and chat.</source>
-        <translation>Inicia sesión para ver a qué juegan tus amigos, unirte y chatear.</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>Iniciar sesión</translation>
     </message>
     <message>
-        <source>Ask</source>
-        <translation>Enviar</translation>
-    </message>
-    <message>
         <source>Ignore</source>
         <translation>Ignorar</translation>
-    </message>
-    <message>
-        <source>You added %1 in the game on %2. Send the friend request?</source>
-        <translation>Añadiste a %1 en el juego en %2. ¿Enviar la solicitud de amistad?</translation>
-    </message>
-    <message>
-        <source>Never ask from this server</source>
-        <translation>No preguntar desde este servidor</translation>
     </message>
     <message>
         <source>Cancel request</source>
@@ -1559,7 +1523,7 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Editing an avatar</source>
-        <translation>Editando un avatar</translation>
+        <translation>Editando avatar</translation>
     </message>
     <message>
         <source>Playing</source>
@@ -1606,14 +1570,6 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Jugadores bloqueados</translation>
     </message>
     <message>
-        <source>Unblock:</source>
-        <translation>Desbloquear:</translation>
-    </message>
-    <message>
-        <source>Blocked players...</source>
-        <translation>Jugadores bloqueados...</translation>
-    </message>
-    <message>
         <source>Join</source>
         <translation>Unirse</translation>
     </message>
@@ -1624,6 +1580,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Add to crew</source>
         <translation>Añadir al grupo</translation>
+    </message>
+    <message>
+        <source>Block %1? They won&apos;t be able to add or message you.</source>
+        <translation>¿Bloquear a %1? No podrá añadirte ni escribirte.</translation>
     </message>
     <message>
         <source>Mute</source>
@@ -1638,8 +1598,56 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Tu estado y foto</translation>
     </message>
     <message>
+        <source>No friends yet</source>
+        <translation>Aún no tienes amigos</translation>
+    </message>
+    <message>
+        <source>Sign in to play and chat with friends.</source>
+        <translation>Inicia sesión para jugar y chatear con amigos.</translation>
+    </message>
+    <message>
+        <source>Playing now</source>
+        <translation>Jugando ahora</translation>
+    </message>
+    <message>
+        <source>You added %1 on %2. Add them here too?</source>
+        <translation>Añadiste a %1 en %2. ¿Añadir también aquí?</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again on this server</source>
+        <translation>No volver a preguntar en este servidor</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Mensajes nuevos</translation>
+    </message>
+    <message>
+        <source>Requests</source>
+        <translation>Solicitudes</translation>
+    </message>
+    <message>
+        <source>Crews</source>
+        <translation>Grupos</translation>
+    </message>
+    <message>
+        <source>Sent requests</source>
+        <translation>Solicitudes enviadas</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Crear</translation>
+    </message>
+    <message>
         <source>Picture from your avatar</source>
         <translation>Foto de tu avatar</translation>
+    </message>
+    <message>
+        <source>Open your worlds and pick an avatar first.</source>
+        <translation>Abre primero tus mundos y elige un avatar.</translation>
     </message>
     <message>
         <source>Remove picture</source>
@@ -1652,6 +1660,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Turn on notifications</source>
         <translation>Activar notificaciones</translation>
+    </message>
+    <message>
+        <source>Unblock</source>
+        <translation>Desbloquear</translation>
     </message>
     <message>
         <source>Picture</source>
@@ -1670,20 +1682,16 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Bloquear...</translation>
     </message>
     <message>
-        <source>Block %1? They will not be able to add you or write to you.</source>
-        <translation>¿Bloquear a %1? No podrá añadirte ni escribirte.</translation>
+        <source>Pin your game</source>
+        <translation>Fijar tu juego</translation>
+    </message>
+    <message>
+        <source>Unpin the game</source>
+        <translation>Desfijar el juego</translation>
     </message>
     <message>
         <source>Unmute</source>
         <translation>Quitar silencio</translation>
-    </message>
-    <message>
-        <source>Make your game the crew&apos;s place</source>
-        <translation>Hacer de tu juego el lugar del grupo</translation>
-    </message>
-    <message>
-        <source>Clear the crew&apos;s place</source>
-        <translation>Quitar el lugar del grupo</translation>
     </message>
     <message>
         <source>Players</source>
@@ -1700,6 +1708,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Rename crew</source>
         <translation>Cambiar nombre del grupo</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Cambiar nombre</translation>
     </message>
     <message>
         <source>Leave...</source>
@@ -3352,6 +3364,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>too many tries, wait a bit</source>
         <translation>demasiados intentos, espera un poco</translation>
+    </message>
+    <message>
+        <source>that picture is not allowed</source>
+        <translation>esa imagen no está permitida</translation>
+    </message>
+    <message>
+        <source>pictures cannot be checked right now, try again later</source>
+        <translation>ahora no se pueden revisar las imágenes, inténtalo más tarde</translation>
     </message>
 </context>
 <context>

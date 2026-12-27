@@ -52,6 +52,7 @@ qt_add_executable(openkogama-launcher
     src/friendspanel.h src/friendspanel.cpp
     src/chatinput.h src/chatinput.cpp
     src/chatwindow.h src/chatwindow.cpp
+    src/chatview.h src/chatview.cpp
     src/emotepicker.h src/emotepicker.cpp
     src/emotes.h src/emotes.cpp
     src/chatdock.h src/chatdock.cpp
@@ -75,6 +76,7 @@ qt_add_resources(openkogama-launcher "resources"
     FILES
         resources/versions.json
         resources/discord.png
+        resources/heads.png
         resources/install.png
         resources/unknown.png
         resources/launch.png
@@ -86,7 +88,6 @@ qt_add_resources(openkogama-launcher "resources"
         resources/retro.qss
         resources/icons/book.svg
         resources/icons/cog.svg
-        resources/icons/compress.svg
         resources/icons/emote.svg
         resources/icons/ban.svg
         resources/icons/bell.svg
@@ -103,7 +104,6 @@ qt_add_resources(openkogama-launcher "resources"
         resources/icons/trash.svg
         resources/icons/user-times.svg
         resources/icons/users.svg
-        resources/icons/fold.svg
         resources/emotes/angry.png
         resources/emotes/cool.png
         resources/emotes/fire.png
@@ -116,7 +116,6 @@ qt_add_resources(openkogama-launcher "resources"
         resources/emotes/smile.png
         resources/emotes/sob.png
         resources/emotes/star.png
-        resources/icons/unfold.svg
         resources/icons/file.svg
         resources/icons/heart.svg
         resources/icons/lock.svg
@@ -137,6 +136,8 @@ qt_add_resources(openkogama-launcher "resources"
         resources/icons/user-plus.svg
         resources/icons/wrench.svg
         resources/arrow-down.svg
+        resources/arrow-left.svg
+        resources/arrow-right.svg
         resources/check.svg
         resources/plus.svg
         resources/plus-light.svg

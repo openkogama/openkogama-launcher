@@ -13,8 +13,8 @@
 namespace {
 
 constexpr int Columns = 6;
-constexpr int CellSize = 42;
-constexpr int NameHeight = 22;
+constexpr int CellSize = 40;
+constexpr int NameHeight = 24;
 
 }
 
@@ -26,6 +26,7 @@ EmotePicker::EmotePicker(QWidget *parent)
     setObjectName("emotePicker");
     m_name->setObjectName("emoteName");
     m_name->setFixedHeight(NameHeight);
+    m_name->setContentsMargins(6, 0, 6, 0);
     m_grid->setSpacing(0);
     m_grid->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     for (const QString &emote : Emotes::names()) {
@@ -44,7 +45,7 @@ EmotePicker::EmotePicker(QWidget *parent)
         m_buttons.append(button);
     }
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(8, 6, 8, 2);
+    layout->setContentsMargins(7, 7, 7, 2);
     layout->setSpacing(0);
     layout->addLayout(m_grid);
     layout->addWidget(m_name);

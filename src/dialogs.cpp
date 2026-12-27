@@ -1,6 +1,10 @@
 #include "dialogs.h"
 #include <QDialogButtonBox>
+#include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
+#include <QStyle>
+#include <QVBoxLayout>
 
 namespace {
 QMessageBox::StandardButton show(QMessageBox::Icon icon, QWidget *parent, const QString &title, const QString &text,
@@ -46,5 +50,38 @@ QMessageBox::StandardButton critical(QWidget *parent, const QString &title, cons
     QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
 {
     return show(QMessageBox::Critical, parent, title, text, buttons, defaultButton);
+}
+
+std::optional<QString> text(QWidget *parent, const QString &title, const QString &hint, const QString &button, int limit,
+    const QString &value, bool needed)
+{
+    QDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    dialog.setMinimumWidth(380);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(10);
+    auto *label = new QLabel(hint, &dialog);
+    label->setTextFormat(Qt::PlainText);
+    label->setWordWrap(true);
+    layout->addWidget(label);
+    auto *line = new QLineEdit(value, &dialog);
+    line->setMaxLength(limit);
+    line->selectAll();
+    layout->addWidget(line);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    auto *confirm = buttons->button(QDialogButtonBox::Ok);
+    confirm->setText(button);
+    confirm->setProperty("primary", true);
+    confirm->style()->polish(confirm);
+    confirm->setEnabled(!needed || !value.trimmed().isEmpty());
+    QObject::connect(line, &QLineEdit::textChanged, confirm, [confirm, needed](const QString &text) { confirm->setEnabled(!needed || !text.trimmed().isEmpty()); });
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addStretch();
+    layout->addWidget(buttons);
+    line->setFocus();
+    if (dialog.exec() != QDialog::Accepted) return std::nullopt;
+    return line->text().trimmed();
 }
 }

@@ -512,16 +512,8 @@
         <translation>Seçenekler</translation>
     </message>
     <message>
-        <source>Minimize</source>
-        <translation>Küçült</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>Kapat</translation>
-    </message>
-    <message>
-        <source>Write a message</source>
-        <translation>Mesaj yaz</translation>
     </message>
     <message>
         <source>Emotes</source>
@@ -532,30 +524,12 @@
         <translation>Tepki ekle</translation>
     </message>
     <message>
-        <source>Join the game</source>
-        <translation>Oyuna katıl</translation>
-    </message>
-    <message>
-        <source>Join %1</source>
-        <translation>Katıl: %1</translation>
-    </message>
-    <message>
         <source>Message deleted</source>
         <translation>Mesaj silindi</translation>
     </message>
     <message>
         <source>This invite does not work</source>
         <translation>Bu davet çalışmıyor</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n playing now</source>
-        <translation>
-            <numerusform>Şu an %n oyuncu</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>invites you to play</source>
-        <translation>seni oyuna davet ediyor</translation>
     </message>
     <message>
         <source>Join</source>
@@ -568,6 +542,24 @@
     <message>
         <source>Map</source>
         <translation>Harita</translation>
+    </message>
+    <message>
+        <source>Message %1</source>
+        <translation>Mesaj yaz: %1</translation>
+    </message>
+    <message>
+        <source>No messages yet</source>
+        <translation>Henüz mesaj yok</translation>
+    </message>
+    <message>
+        <source>Say hi</source>
+        <translation>Selam ver</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n oyuncu</numerusform>
+        </translation>
     </message>
     <message>
         <source>Avatar</source>
@@ -594,18 +586,6 @@
         <translation>Envanterime ekle</translation>
     </message>
     <message>
-        <source>sends you something</source>
-        <translation>sana bir şey gönderdi</translation>
-    </message>
-    <message>
-        <source>Show older messages</source>
-        <translation>Eski mesajları göster</translation>
-    </message>
-    <message>
-        <source>Say hi, or invite them to your game from the options above.</source>
-        <translation>Selam ver ya da yukarıdaki seçeneklerden oyununa davet et.</translation>
-    </message>
-    <message>
         <source>Today</source>
         <translation>Bugün</translation>
     </message>
@@ -614,8 +594,8 @@
         <translation>Dün</translation>
     </message>
     <message>
-        <source>New messages</source>
-        <translation>Yeni mesajlar</translation>
+        <source>New</source>
+        <translation>Yeni</translation>
     </message>
     <message>
         <source>Deleted player</source>
@@ -632,6 +612,10 @@
     <message>
         <source>The message goes to the OpenKogama team. What is wrong with it?</source>
         <translation>Mesaj OpenKogama ekibine gidecek. Sorun nedir?</translation>
+    </message>
+    <message>
+        <source>Report</source>
+        <translation>Bildir</translation>
     </message>
     <message>
         <source>Reported, thank you.</source>
@@ -745,6 +729,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>getting into a vehicle no longer stops halfway with your avatar left outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Several game windows</source>
         <translation>Birden fazla oyun penceresi</translation>
     </message>
@@ -826,6 +814,14 @@
     </message>
     <message>
         <source>Keeps the game from closing when it tries to hide the E icon after the interface it belongs to is gone, which 3.5 does every frame on the death screen until it gives up and reloads. Makes DesktopPlayModeController.HideEUseIcon skip an icon that no longer exists in GameAssembly.dll, or wraps it in a try block in kogama_Data/Managed/Assembly-CSharp.dll. The original stays as .original next to it and comes back when this is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vehicle seat fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps you from driving a vehicle while your avatar stands outside, which 3.5 does when someone got out of that vehicle before. Makes AvatarModifierPackages.RemoveModifierPackage in GameAssembly.dll return when there is nothing left to remove instead of failing. The original stays as .original next to it and comes back when this is off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1473,32 +1469,12 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Arkadaş ekle ya da ekip kur</translation>
     </message>
     <message>
-        <source>Add a friend by their name to see what they play and join them.</source>
-        <translation>Ne oynadığını görmek ve katılmak için arkadaşını adıyla ekle.</translation>
-    </message>
-    <message>
-        <source>Sign in to see what your friends play, join them and chat.</source>
-        <translation>Arkadaşlarının ne oynadığını görmek, katılmak ve sohbet etmek için giriş yap.</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>Giriş yap</translation>
     </message>
     <message>
-        <source>Ask</source>
-        <translation>Gönder</translation>
-    </message>
-    <message>
         <source>Ignore</source>
         <translation>Yok say</translation>
-    </message>
-    <message>
-        <source>You added %1 in the game on %2. Send the friend request?</source>
-        <translation>%2 üzerinde oyunda %1 adlı oyuncuyu ekledin. Arkadaşlık isteği gönderilsin mi?</translation>
-    </message>
-    <message>
-        <source>Never ask from this server</source>
-        <translation>Bu sunucudan bir daha sorma</translation>
     </message>
     <message>
         <source>Cancel request</source>
@@ -1532,7 +1508,7 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Editing an avatar</source>
-        <translation>Avatar düzenliyor</translation>
+        <translation>Avatar yapıyor</translation>
     </message>
     <message>
         <source>Playing</source>
@@ -1579,14 +1555,6 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Engellenen oyuncular</translation>
     </message>
     <message>
-        <source>Unblock:</source>
-        <translation>Engeli kaldır:</translation>
-    </message>
-    <message>
-        <source>Blocked players...</source>
-        <translation>Engellenen oyuncular...</translation>
-    </message>
-    <message>
         <source>Join</source>
         <translation>Katıl</translation>
     </message>
@@ -1597,6 +1565,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Add to crew</source>
         <translation>Ekibe ekle</translation>
+    </message>
+    <message>
+        <source>Block %1? They won&apos;t be able to add or message you.</source>
+        <translation>%1 engellensin mi? Seni ekleyemez ve sana yazamaz.</translation>
     </message>
     <message>
         <source>Mute</source>
@@ -1611,8 +1583,56 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Durumun ve resmin</translation>
     </message>
     <message>
+        <source>No friends yet</source>
+        <translation>Henüz arkadaşın yok</translation>
+    </message>
+    <message>
+        <source>Sign in to play and chat with friends.</source>
+        <translation>Arkadaşlarınla oynamak ve sohbet etmek için giriş yap.</translation>
+    </message>
+    <message>
+        <source>Playing now</source>
+        <translation>Şu an oynayanlar</translation>
+    </message>
+    <message>
+        <source>You added %1 on %2. Add them here too?</source>
+        <translation>%1 adlı oyuncuyu %2 üzerinde ekledin. Burada da eklensin mi?</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Ekle</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again on this server</source>
+        <translation>Bu sunucuda bir daha sorma</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Yeni mesajlar</translation>
+    </message>
+    <message>
+        <source>Requests</source>
+        <translation>İstekler</translation>
+    </message>
+    <message>
+        <source>Crews</source>
+        <translation>Ekipler</translation>
+    </message>
+    <message>
+        <source>Sent requests</source>
+        <translation>Gönderilen istekler</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Oluştur</translation>
+    </message>
+    <message>
         <source>Picture from your avatar</source>
         <translation>Avatarından resim</translation>
+    </message>
+    <message>
+        <source>Open your worlds and pick an avatar first.</source>
+        <translation>Önce dünyalarını aç ve bir avatar seç.</translation>
     </message>
     <message>
         <source>Remove picture</source>
@@ -1625,6 +1645,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Turn on notifications</source>
         <translation>Bildirimleri aç</translation>
+    </message>
+    <message>
+        <source>Unblock</source>
+        <translation>Engeli kaldır</translation>
     </message>
     <message>
         <source>Picture</source>
@@ -1643,20 +1667,16 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Engelle...</translation>
     </message>
     <message>
-        <source>Block %1? They will not be able to add you or write to you.</source>
-        <translation>%1 engellensin mi? Seni ekleyemez ve sana yazamaz.</translation>
+        <source>Pin your game</source>
+        <translation>Oyununu sabitle</translation>
+    </message>
+    <message>
+        <source>Unpin the game</source>
+        <translation>Sabitlemeyi kaldır</translation>
     </message>
     <message>
         <source>Unmute</source>
         <translation>Sessizden çıkar</translation>
-    </message>
-    <message>
-        <source>Make your game the crew&apos;s place</source>
-        <translation>Oyununu ekibin yeri yap</translation>
-    </message>
-    <message>
-        <source>Clear the crew&apos;s place</source>
-        <translation>Ekibin yerini kaldır</translation>
     </message>
     <message>
         <source>Players</source>
@@ -1673,6 +1693,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Rename crew</source>
         <translation>Ekibi yeniden adlandır</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Yeniden adlandır</translation>
     </message>
     <message>
         <source>Leave...</source>
@@ -3325,6 +3349,14 @@ En yakın KoGaMa %3 istemcisini de indirmek ister misiniz (%4, %5)?</translation
     <message>
         <source>too many tries, wait a bit</source>
         <translation>çok fazla deneme, biraz bekle</translation>
+    </message>
+    <message>
+        <source>that picture is not allowed</source>
+        <translation>bu resme izin verilmiyor</translation>
+    </message>
+    <message>
+        <source>pictures cannot be checked right now, try again later</source>
+        <translation>resimler şu anda denetlenemiyor, daha sonra tekrar dene</translation>
     </message>
 </context>
 <context>

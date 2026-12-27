@@ -17,6 +17,7 @@
 #include <QStyledItemDelegate>
 #include <QTabBar>
 #include <optional>
+#include <utility>
 
 namespace {
 
@@ -45,17 +46,12 @@ public:
 };
 
 const QHash<QString, QString> DarkColors = {
-    {"chat", "#262626"},
-    {"chat-border", "#111111"},
-    {"chat-text", "#d6d6d6"},
-    {"chat-muted", "#8f8f8f"},
-    {"chat-name", "#6cc5cc"},
-    {"chat-mine", "#ffffff"},
-    {"chat-card", "#333333"},
-    {"chat-input", "#1c1c1c"},
-    {"chat-new", "#ff8a00"},
+    {"badge", "#c94040"},
+    {"fresh", "#e05d5d"},
+    {"online", "#23a55a"},
+    {"away", "#f0b232"},
+    {"offline", "#80848e"},
     {"side", "#1a1a1a"},
-    {"side-border", "#383838"},
     {"window", "#222222"},
     {"text", "#ffffff"},
     {"muted", "#9d9d9d"},
@@ -79,17 +75,12 @@ const QHash<QString, QString> DarkColors = {
 };
 
 const QHash<QString, QString> LightColors = {
-    {"chat", "#ffffff"},
-    {"chat-border", "#c4c4c4"},
-    {"chat-text", "#2e2e2e"},
-    {"chat-muted", "#767676"},
-    {"chat-name", "#2c6f76"},
-    {"chat-mine", "#1b1b1b"},
-    {"chat-card", "#eef1f2"},
-    {"chat-input", "#ffffff"},
-    {"chat-new", "#b35900"},
+    {"badge", "#c94040"},
+    {"fresh", "#c94040"},
+    {"online", "#23a55a"},
+    {"away", "#f0b232"},
+    {"offline", "#80848e"},
     {"side", "#eaecee"},
-    {"side-border", "#d4d4d4"},
     {"window", "#f7f7f7"},
     {"text", "#1b1b1b"},
     {"muted", "#666666"},
@@ -113,17 +104,12 @@ const QHash<QString, QString> LightColors = {
 };
 
 const QHash<QString, QString> RetroColors = {
-    {"chat", "#1b2329"},
-    {"chat-border", "#0b0e11"},
-    {"chat-text", "#d3d9de"},
-    {"chat-muted", "#7f8b95"},
-    {"chat-name", "#6cc5cc"},
-    {"chat-mine", "#ffffff"},
-    {"chat-card", "#2a353e"},
-    {"chat-input", "#11161a"},
-    {"chat-new", "#ff8a00"},
+    {"badge", "#c94040"},
+    {"fresh", "#e05d5d"},
+    {"online", "#23a55a"},
+    {"away", "#f0b232"},
+    {"offline", "#80848e"},
     {"side", "rgba(0, 0, 0, 85)"},
-    {"side-border", "rgba(0, 0, 0, 140)"},
     {"window", "#1d252c"},
     {"text", "#e8e8e8"},
     {"muted", "#8a959e"},
@@ -178,7 +164,7 @@ QString styleSheet() {
     for (const QString &sheet : look.sheets)
         style += resourceText(sheet);
 #ifndef Q_OS_WIN
-    style += resourceText(":/launcher-linux.qss");
+    if (look.id != "retro") style += resourceText(":/launcher-linux.qss");
 #endif
     const QHash<QString, QString> &colors = Theme::dark() ? *look.darkColors : *look.lightColors;
     for (auto it = colors.begin(); it != colors.end(); ++it)
@@ -315,7 +301,12 @@ private:
 };
 
 void setMenuIcon(QAction *action, const QString &icon) {
-    action->setIcon(chosenStyle == "retro" ? QIcon(tinted(icon, QColor("#e8e8e8"))) : QIcon());
+    QIcon drawn;
+    if (chosenStyle == "retro") {
+        drawn.addPixmap(tinted(icon, QColor("#e8e8e8")), QIcon::Normal);
+        drawn.addPixmap(tinted(icon, QColor("#626d76")), QIcon::Disabled);
+    }
+    action->setIcon(drawn);
 }
 
 void refresh() {
@@ -379,6 +370,34 @@ QIcon Theme::icon(const QString &path) {
         painter.fillRect(pixmap.rect(), QColor(0x3c, 0x3c, 0x3c));
     }
     return QIcon(pixmap);
+}
+
+QPixmap Theme::glyph(const QString &name, const QColor &color, int size, qreal ratio) {
+    QPixmap pixmap = QIcon(name.startsWith(':') ? name : ":/icons/" + name + ".svg").pixmap(QSize(size, size), ratio);
+    QPainter painter(&pixmap);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(pixmap.rect(), color);
+    return pixmap;
+}
+
+QIcon Theme::toolIcon(const QString &name, int size) {
+    QIcon icon;
+    for (const qreal ratio : {1.0, 1.25, 1.5, 2.0}) {
+        for (const auto &[mode, shown] : {std::pair(QIcon::Normal, "muted"), std::pair(QIcon::Active, "text"), std::pair(QIcon::Disabled, "disabled-text")}) {
+            QPixmap pixmap = glyph(name, QColor(color(shown)), size, ratio);
+            pixmap.setDevicePixelRatio(1);
+            icon.addPixmap(pixmap, mode);
+        }
+    }
+    return icon;
+}
+
+QColor Theme::shade(int alpha) {
+    return dark() ? QColor(255, 255, 255, alpha) : QColor(0, 0, 0, alpha);
+}
+
+int Theme::corner() {
+    return chosenStyle == "retro" ? 1 : 4;
 }
 
 QString Theme::color(const QString &name) {

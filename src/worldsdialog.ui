@@ -108,18 +108,25 @@
         </widget>
        </item>
        <item>
-        <widget class="TileList" name="worldsList">
-         <property name="accessibleName">
-          <string>Your worlds</string>
+        <layout class="QVBoxLayout" name="worldTiles">
+         <property name="spacing">
+          <number>0</number>
          </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="Line" name="worldActionsLine">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
+         <item>
+          <widget class="TileList" name="worldsList">
+           <property name="accessibleName">
+            <string>Your worlds</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="Line" name="worldActionsLine">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item>
         <layout class="QHBoxLayout" name="worldActions">
@@ -284,18 +291,25 @@
         </widget>
        </item>
        <item>
-        <widget class="TileList" name="avatarsList">
-         <property name="accessibleName">
-          <string>Your avatars</string>
+        <layout class="QVBoxLayout" name="avatarTiles">
+         <property name="spacing">
+          <number>0</number>
          </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="Line" name="avatarActionsLine">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
+         <item>
+          <widget class="TileList" name="avatarsList">
+           <property name="accessibleName">
+            <string>Your avatars</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="Line" name="avatarActionsLine">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item>
         <layout class="QHBoxLayout" name="avatarActions">
@@ -444,18 +458,25 @@
         </widget>
        </item>
        <item>
-        <widget class="TileList" name="inventoryList">
-         <property name="accessibleName">
-          <string>Your inventory</string>
+        <layout class="QVBoxLayout" name="inventoryTiles">
+         <property name="spacing">
+          <number>0</number>
          </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="Line" name="inventoryActionsLine">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
+         <item>
+          <widget class="TileList" name="inventoryList">
+           <property name="accessibleName">
+            <string>Your inventory</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="Line" name="inventoryActionsLine">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item>
         <layout class="QHBoxLayout" name="inventoryActions">

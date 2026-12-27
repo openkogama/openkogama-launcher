@@ -92,6 +92,7 @@ public:
     bool hasPicture() const { return !m_picture.isEmpty(); }
     void setPicture(const QImage &picture, Done done);
     QPixmap faceOf(qint64 account);
+    QList<QPixmap> facesOf(const Crew &crew);
 
     void call(const QString &action, const QJsonObject &body, Done done = {});
 
@@ -106,6 +107,7 @@ private:
     void take(const QJsonObject &state);
     void clear();
     QString pictureOf(qint64 account) const;
+    QPixmap plainHead(qint64 account) const;
 
     QNetworkAccessManager *m_net;
     QTimer *m_timer;
@@ -118,6 +120,7 @@ private:
     QList<Person> m_blocked;
     QHash<qint64, qint64> m_announced;
     QHash<QString, QPixmap> m_faces;
+    QList<QPixmap> m_heads;
     QSet<QString> m_asked;
     QString m_picture;
     qint64 m_id = 0;

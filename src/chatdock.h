@@ -4,6 +4,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QPoint>
 #include <QRect>
 #include <functional>
 
@@ -20,9 +21,9 @@ public:
 
     ChatDock(Social *social, FriendsPanel *friends, PlaceOf placeOf, QWidget *area);
     void open(qint64 chat);
-    void setArea(const QRect &area, const QRect &column);
-    int bubbleHeight() const { return m_bubbleHeight; }
+    void setArea(const QRect &area, const QPoint &corner);
     QSize openSize() const { return m_openSize; }
+    void redraw();
 
 signals:
     void rearranged();
@@ -41,8 +42,8 @@ private:
 
     Item *find(qint64 chat);
     void add(qint64 chat);
-    void minimize(qint64 chat);
-    void close(qint64 chat);
+    void hide(qint64 chat);
+    void remove(qint64 chat);
     void refresh();
     void wrote(qint64 chat);
     void place();
@@ -54,8 +55,7 @@ private:
     PlaceOf m_placeOf;
     QWidget *m_area;
     QRect m_rect;
-    QRect m_column;
-    int m_bubbleHeight = 0;
+    QPoint m_corner;
     QSize m_openSize{0, 0};
     QList<Item> m_items;
     qint64 m_wanted = 0;

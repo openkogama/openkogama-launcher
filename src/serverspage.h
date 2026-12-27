@@ -17,6 +17,7 @@ class QNetworkAccessManager;
 class QPushButton;
 class QShowEvent;
 class QTabBar;
+class QTimer;
 class QToolButton;
 
 class ServersPage : public QWidget
@@ -24,27 +25,6 @@ class ServersPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit ServersPage(QWidget *parent = nullptr);
-    void setCanJoin(bool enabled);
-    bool canJoin() const { return m_canJoin; }
-    void showFound(const QString &address, const QJsonObject &info);
-    void probeThrough(const QString &address, const QString &base, int world = 0);
-    bool isPublic(const QString &address) const;
-    QString titleOf(const QString &address) const;
-    QByteArray pictureOf(const QString &address) const { return m_thumbnails.value(address); }
-    int playersOf(const QString &address) const;
-    QStringList clientsOf(const QString &address) const;
-    void reportPlaying(QObject *game, const QString &address);
-
-signals:
-    void joinRequested(const QString &address);
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-    void showEvent(QShowEvent *event) override;
-    void changeEvent(QEvent *event) override;
-
-private:
     struct PublicServer
     {
         QString address;
@@ -54,6 +34,31 @@ private:
         bool thumbnail = false;
     };
 
+    explicit ServersPage(QWidget *parent = nullptr);
+    void setCanJoin(bool enabled);
+    bool canJoin() const { return m_canJoin; }
+    void showFound(const QString &address, const QJsonObject &info);
+    void probeThrough(const QString &address, const QString &base, int world = 0);
+    bool isPublic(const QString &address) const;
+    QString titleOf(const QString &address) const;
+    QByteArray pictureOf(const QString &address) const { return m_thumbnails.value(address); }
+    int playersOf(const QString &address) const;
+    QList<PublicServer> busiest(int count) const;
+    void setFollowed(bool followed) { m_followed = followed; }
+    void select(const QString &address);
+    QStringList clientsOf(const QString &address) const;
+    void reportPlaying(QObject *game, const QString &address);
+
+signals:
+    void joinRequested(const QString &address);
+    void publicChanged();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void changeEvent(QEvent *event) override;
+
+private:
     void retranslate();
     void showView(bool publicView, const QString &select = {});
     void load(const QString &select = {});
@@ -105,4 +110,6 @@ private:
     bool m_publicFailed = false;
     bool m_fetching = false;
     bool m_canJoin = false;
+    bool m_followed = false;
+    QTimer *m_told;
 };

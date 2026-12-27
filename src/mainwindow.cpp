@@ -92,7 +92,7 @@ static constexpr int NarrowBelow = 900;
 static constexpr int PanelGap = 12;
 static constexpr int RoomAboveChat = 170;
 static constexpr int ScrollGap = 4;
-static constexpr int ActionBarHeight = 48;
+static constexpr int PlacesShown = 3;
 static constexpr int NotificationMs = 8000;
 
 static QString clientVersion(const QStandardItem *item) {
@@ -1269,6 +1269,11 @@ void MainWindow::addSocial() {
     m_social = new Social(this);
     m_friends = new FriendsPanel(m_social, ui->centralwidget);
     m_friends->setInvite([this](QString *title) { return inviteAddress(title); });
+    m_friends->setPictureOf([this](const QString &address) {
+        QPixmap picture;
+        picture.loadFromData(m_servers->pictureOf(address));
+        return picture;
+    });
     m_chats = new ChatDock(m_social, m_friends, [this](const QString &address) {
         return ChatWindow::Place{m_servers->pictureOf(address), m_servers->playersOf(address)};
     }, ui->centralwidget);
@@ -1289,6 +1294,15 @@ void MainWindow::addSocial() {
     });
     connect(m_friends, &FriendsPanel::chatRequested, m_chats, &ChatDock::open);
     connect(m_friends, &FriendsPanel::joinRequested, this, &MainWindow::joinFriend);
+    connect(m_friends, &FriendsPanel::placeRequested, this, [this](const QString &address) {
+        m_servers->select(address);
+        ui->mainTabs->setCurrentWidget(m_servers);
+    });
+    connect(m_servers, &ServersPage::publicChanged, this, [this]() {
+        placeSocial();
+        m_friends->rebuildSoon();
+        m_chats->redraw();
+    });
     connect(m_chats, &ChatDock::joinRequested, this, &MainWindow::joinFriend);
     connect(m_chats, &ChatDock::importRequested, this, [this](const ImportRequest &request) { openImport(request); });
     connect(m_chats, &ChatDock::unreadMessage, this, [this](qint64, const QString &name) { notify(name, tr("New message")); });
@@ -1315,21 +1329,24 @@ void MainWindow::placeSocial() {
     const QSize chat = m_chats->openSize();
     const QList<TileList *> lists = ui->mainTabs->findChildren<TileList *>();
     const QWidget *page = ui->mainTabs->currentWidget();
-    const bool around = !chat.isEmpty() && area.height() - top - ActionBarHeight - chat.height() >= RoomAboveChat
+    const bool around = !chat.isEmpty() && area.height() - top - FriendsPanel::BarHeight - chat.height() >= RoomAboveChat
         && std::any_of(lists.begin(), lists.end(), [page](TileList *list) { return list->isVisibleTo(page) && page->isAncestorOf(list); });
     const int lane = around ? PanelGap + ui->verticalLayout->contentsMargins().right() + lists.first()->verticalScrollBar()->sizeHint().width() + ScrollGap : 0;
     if (auto *pages = ui->mainTabs->findChild<QStackedWidget *>("qt_tabwidget_stackedwidget"))
         pages->setContentsMargins(edge, 0, (shown ? panel + PanelGap : edge) + (around ? 0 : chat.width()), 0);
-    for (TileList *list : lists) list->setChat(ui->centralwidget, around ? QSize(panel + lane + chat.width(), ActionBarHeight + chat.height()) : QSize(0, 0));
+    for (TileList *list : lists) list->setChat(ui->centralwidget, around ? QSize(panel + lane + chat.width(), FriendsPanel::BarHeight + chat.height()) : QSize(0, 0));
     m_showFriends->setVisible(m_social->available());
     m_showFriends->setText(Settings::friendsShown() ? tr("Hide friends list") : tr("Show friends list"));
     m_friends->setNarrow(narrow, !small);
     m_friends->setVisible(shown);
-    const QRect column = shown ? QRect(area.width() - panel, top, panel, area.height() - top)
-                               : QRect(area.width() - FriendsPanel::Wide, top, FriendsPanel::Wide, area.height() - top - ActionBarHeight);
-    m_friends->setGeometry(column);
-    m_friends->setFoot(m_chats->bubbleHeight());
-    m_chats->setArea(QRect(0, top, area.width() - panel - lane, area.height() - top - (around ? ActionBarHeight : 0)), shown ? column.adjusted(0, 0, 0, -m_friends->meHeight()) : column);
+    m_friends->setGeometry(area.width() - panel, top, panel, area.height() - top);
+    QList<FriendsPanel::Place> places;
+    if (page != m_servers)
+        for (const ServersPage::PublicServer &server : m_servers->busiest(PlacesShown)) places.append({server.address, server.title, server.players});
+    m_friends->setPlaces(places);
+    m_servers->setFollowed(shown && m_friends->needsPlaces());
+    m_chats->setArea(QRect(0, top, area.width() - panel - lane, area.height() - top - (around ? FriendsPanel::BarHeight : 0)),
+        shown ? QPoint() : QPoint(area.width() - PanelGap, area.height() - FriendsPanel::BarHeight));
 }
 
 QString MainWindow::inviteAddress(QString *title) const {

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QColor>
 #include <QList>
 #include <QPixmap>
 #include <QRect>
@@ -8,51 +7,65 @@
 #include <QWidget>
 #include <functional>
 
-void paintAvatar(QPainter &painter, const QRect &circle, const QString &name, const QPixmap &face = {});
+class QHBoxLayout;
+class QIcon;
+
+void paintStatus(QPainter &painter, const QRectF &circle, const QString &status);
+void paintAvatar(QPainter &painter, const QRect &square, const QList<QPixmap> &faces, const QString &status = {});
+void paintBadge(QPainter &painter, const QPoint &right, const QString &text);
+QIcon joinIcon(bool plain, int size, qreal ratio);
 
 class PersonRow : public QWidget
 {
     Q_OBJECT
 
 public:
-    struct Link
+    enum class Kind { Tool, Join, Word };
+
+    struct Action
     {
+        QString icon;
         QString text;
-        std::function<void()> open;
+        std::function<void()> run;
+        Kind kind = Kind::Tool;
     };
 
-    static constexpr int RowHeight = 52;
+    static constexpr int RowHeight = 48;
+    static constexpr int TallHeight = 54;
+    static constexpr int AvatarSize = 36;
 
     explicit PersonRow(const QString &name, QWidget *parent = nullptr);
+    void setFaces(const QList<QPixmap> &faces);
+    void setFaceless();
     void setStatus(const QString &status);
-    void setLine(const QString &text, const QColor &color = {});
-    void setLinks(const QList<Link> &links);
-    void setUnread(int unread);
-    void setFace(const QPixmap &face);
+    void setLine(const QString &line);
+    void setPicture(const QPixmap &picture);
+    void setActions(const QList<Action> &actions);
+    void setBadge(const QString &badge);
     void setNarrow(bool narrow);
+    void setOpen(bool open);
 
 signals:
     void clicked();
 
 protected:
+    bool event(QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
-    void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
-    void leaveEvent(QEvent *event) override;
-    void enterEvent(QEnterEvent *event) override;
 
 private:
-    QList<QRect> linkRects() const;
-    QFont sized(int pixels) const;
-    int linkAt(const QPoint &point) const;
-
     QString m_name;
-    QString m_status;
-    QPixmap m_face;
     QString m_line;
-    QColor m_lineColor;
-    QList<Link> m_links;
-    int m_unread = 0;
-    int m_hovered = -1;
+    QString m_status;
+    QString m_badge;
+    QList<QPixmap> m_faces;
+    QPixmap m_picture;
+    QPixmap m_faded;
+    QHBoxLayout *m_actions;
+    int m_actionsWidth = 0;
+    bool m_faceless = false;
+    bool m_tall = false;
     bool m_narrow = false;
+    bool m_open = false;
+    bool m_cut = false;
 };

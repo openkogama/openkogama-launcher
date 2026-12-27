@@ -39,7 +39,6 @@ QScrollBar:vertical { background: rgba(0, 0, 0, 77); width: 10px; }
 QScrollBar:horizontal { background: rgba(0, 0, 0, 77); height: 10px; }
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal { border-radius: 0; margin: 0; }
 
-QFrame[frameShape="4"] { border: none; background: @separator@; min-height: 1px; max-height: 1px; }
 QPushButton { font-weight: bold; }
 QMenu, QToolTip { border-radius: 0; }
 QMenu::item { border-radius: 1px; padding: 5px 20px 5px 30px; }
@@ -63,3 +62,5 @@ QComboBox:hover, QComboBox:on { background: @field@; border-color: @hover-border
 QWidget#headerBar QComboBox QAbstractItemView { background: #1b1c1d; border: 1px solid #313233; }
 QLabel#serverPicture { background: #11161a; color: @muted@; }
 QLabel#serverHint { color: @muted@; }
+QTextEdit#chatInput, QFrame#chatTools, QFrame#emotePicker { border-radius: 1px; }
+QScrollArea#friendsScroll QScrollBar::handle:vertical, QTextBrowser#chatMessages QScrollBar::handle:vertical, QTextEdit#chatInput QScrollBar::handle:vertical { border-radius: 0; }

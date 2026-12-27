@@ -512,15 +512,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Minimize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Write a message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -532,29 +524,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Join the game</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Join %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Message deleted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>This invite does not work</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n playing now</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>invites you to play</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -568,6 +542,24 @@
     <message>
         <source>Map</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No messages yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Say hi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Avatar</source>
@@ -594,18 +586,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>sends you something</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show older messages</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Say hi, or invite them to your game from the options above.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Today</source>
         <translation type="unfinished"></translation>
     </message>
@@ -614,7 +594,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>New messages</source>
+        <source>New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -631,6 +611,10 @@
     </message>
     <message>
         <source>The message goes to the OpenKogama team. What is wrong with it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1485,31 +1469,11 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add a friend by their name to see what they play and join them.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Sign in to see what your friends play, join them and chat.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Ignore</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>You added %1 in the game on %2. Send the friend request?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Never ask from this server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1591,14 +1555,6 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Unblock:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Blocked players...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Join</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1608,6 +1564,10 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Add to crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block %1? They won&apos;t be able to add or message you.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1623,7 +1583,55 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No friends yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign in to play and chat with friends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You added %1 on %2. Add them here too?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again on this server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Crews</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sent requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Picture from your avatar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open your worlds and pick an avatar first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1636,6 +1644,10 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Turn on notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unblock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1655,19 +1667,15 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Block %1? They will not be able to add you or write to you.</source>
+        <source>Pin your game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unpin the game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Unmute</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Make your game the crew&apos;s place</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear the crew&apos;s place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1684,6 +1692,10 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Rename crew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3325,6 +3337,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     </message>
     <message>
         <source>too many tries, wait a bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that picture is not allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pictures cannot be checked right now, try again later</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

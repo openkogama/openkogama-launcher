@@ -40,6 +40,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <iterator>
 #include <memory>
 
 namespace {
@@ -53,6 +54,7 @@ constexpr int PublicLimit = 200;
 constexpr int ClientsLimit = 10;
 constexpr int PlayingEveryMs = 60000;
 constexpr int RefreshMs = 10000;
+constexpr int TellMs = 100;
 
 QString playersText(int count)
 {
@@ -178,13 +180,16 @@ ServersPage::ServersPage(QWidget *parent)
     m_list->setObjectName("serversList");
     m_list->setProperty(CenteredDelegate::DetailsProperty, true);
     TileGrid::setup(m_list, this);
-    layout->addWidget(m_list, 1);
 
     auto *line = new QFrame(this);
     line->setObjectName("serverActionsLine");
     line->setFrameShape(QFrame::HLine);
     line->setFrameShadow(QFrame::Sunken);
-    layout->addWidget(line);
+    auto *tiles = new QVBoxLayout;
+    tiles->setSpacing(0);
+    tiles->addWidget(m_list, 1);
+    tiles->addWidget(line);
+    layout->addLayout(tiles, 1);
 
     auto *actions = new QHBoxLayout;
     m_selected->setObjectName("selectedServerLabel");
@@ -231,8 +236,13 @@ ServersPage::ServersPage(QWidget *parent)
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this]() {
         if (isVisible()) refresh();
+        else if (m_followed) fetchPublic();
     });
     timer->start(RefreshMs);
+    m_told = new QTimer(this);
+    m_told->setSingleShot(true);
+    m_told->setInterval(TellMs);
+    connect(m_told, &QTimer::timeout, this, &ServersPage::publicChanged);
     load(Settings::currentServer());
     refresh();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
@@ -470,6 +480,7 @@ void ServersPage::fetchPublic()
         };
         const bool changed = servers.size() != m_public.size() || !std::equal(servers.cbegin(), servers.cend(), m_public.cbegin(), same);
         m_public = servers;
+        if (changed) m_told->start();
         if (m_showPublic && changed) load(selectedAddress());
         else if (m_showPublic) filter();
         for (const PublicServer &server : std::as_const(m_public)) {
@@ -496,6 +507,20 @@ int ServersPage::playersOf(const QString &address) const
     for (const PublicServer &server : m_public)
         if (server.address == address) return server.players;
     return -1;
+}
+
+QList<ServersPage::PublicServer> ServersPage::busiest(int count) const
+{
+    QList<PublicServer> servers;
+    std::copy_if(m_public.cbegin(), m_public.cend(), std::back_inserter(servers), [](const PublicServer &server) { return server.players > 0; });
+    std::stable_sort(servers.begin(), servers.end(), [](const PublicServer &a, const PublicServer &b) { return a.players > b.players; });
+    return servers.mid(0, count);
+}
+
+void ServersPage::select(const QString &address)
+{
+    m_search->clear();
+    showView(isPublic(address), address);
 }
 
 QString ServersPage::titleOf(const QString &address) const
@@ -655,6 +680,7 @@ void ServersPage::showThumbnail(const QString &address, const QByteArray &thumbn
         if (m_thumbnails.value(address).isEmpty()) m_thumbnails.remove(address);
         return;
     }
+    if (m_thumbnails.value(address) != thumbnail) m_told->start();
     m_thumbnails.insert(address, thumbnail);
     auto servers = Settings::servers();
     auto it = std::find_if(servers.begin(), servers.end(), [&](const GameServer &s) { return s.address == address; });

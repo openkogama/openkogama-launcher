@@ -43,6 +43,8 @@ const char *const Errors[] = {
     QT_TRANSLATE_NOOP("Social", "you are in too many crews"),
     QT_TRANSLATE_NOOP("Social", "only the crew's owner can do that"),
     QT_TRANSLATE_NOOP("Social", "too many tries, wait a bit"),
+    QT_TRANSLATE_NOOP("Social", "that picture is not allowed"),
+    QT_TRANSLATE_NOOP("Social", "pictures cannot be checked right now, try again later"),
 };
 
 QJsonObject translated(QJsonObject body)
@@ -75,6 +77,8 @@ Social::Social(QObject *parent)
     , m_net(new QNetworkAccessManager(this))
     , m_timer(new QTimer(this))
 {
+    const QPixmap heads(":/heads.png");
+    for (int left = 0; left < heads.width(); left += heads.height()) m_heads.append(heads.copy(left, 0, heads.height(), heads.height()));
     m_timer->setSingleShot(true);
     connect(m_timer, &QTimer::timeout, this, &Social::wait);
     connect(Account::events(), &AccountEvents::changed, this, [this]() {
@@ -171,12 +175,17 @@ QString Social::pictureOf(qint64 account) const
     return {};
 }
 
+QPixmap Social::plainHead(qint64 account) const
+{
+    return m_heads.at(qAbs(account) % m_heads.size());
+}
+
 QPixmap Social::faceOf(qint64 account)
 {
     const QString hash = pictureOf(account);
-    if (hash.isEmpty()) return {};
+    if (hash.isEmpty()) return plainHead(account);
     if (const auto known = m_faces.constFind(hash); known != m_faces.cend()) return *known;
-    if (m_asked.contains(hash)) return {};
+    if (m_asked.contains(hash)) return plainHead(account);
     m_asked.insert(hash);
     call("picture/get", {{"hash", hash}}, [this, hash](bool ok, const QJsonObject &answer, const QString &) {
         QPixmap face;
@@ -184,7 +193,15 @@ QPixmap Social::faceOf(qint64 account)
         m_faces.insert(hash, face);
         emit changed();
     });
-    return {};
+    return plainHead(account);
+}
+
+QList<QPixmap> Social::facesOf(const Crew &crew)
+{
+    QList<QPixmap> faces;
+    for (const Person &member : crew.members)
+        if (member.id != m_id && faces.size() < 2) faces.append(faceOf(member.id));
+    return faces.isEmpty() ? QList<QPixmap>{faceOf(m_id)} : faces;
 }
 
 void Social::restart()

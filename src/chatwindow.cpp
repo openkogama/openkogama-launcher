@@ -1,5 +1,7 @@
 #include "chatwindow.h"
 #include "chatinput.h"
+#include "chatview.h"
+#include "dialogs.h"
 #include "emotepicker.h"
 #include "emotes.h"
 #include "friendspanel.h"
@@ -9,21 +11,19 @@
 #include "settings.h"
 #include "social.h"
 #include "theme.h"
+#include "tilegrid.h"
 #include "tunnel.h"
 
 #include <QApplication>
 #include <QClipboard>
 #include <QDateTime>
 #include <QHBoxLayout>
-#include <QInputDialog>
-#include <QJsonObject>
 #include <QHelpEvent>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
-#include <QMimeData>
-#include <QMouseEvent>
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
@@ -31,61 +31,45 @@
 #include <QScopedValueRollback>
 #include <QScrollBar>
 #include <QStyle>
-#include <QAbstractTextDocumentLayout>
 #include <QTextBlock>
-#include <QTextFrame>
-#include <QTextBrowser>
+#include <QTextDocument>
 #include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
 #include <algorithm>
-#include <cmath>
 #include <utility>
 
 namespace {
 
-constexpr int HeaderHeight = 40;
-constexpr int InputHeight = 60;
-constexpr int MessagesMin = 200;
-constexpr int MessagesMax = 292;
-constexpr int HeaderAvatar = 24;
+constexpr int HeaderHeight = 49;
+constexpr int IntroAvatar = 48;
+constexpr int Side = 12;
+constexpr int ToolSize = 22;
+constexpr int InputHeight = 28;
+constexpr int EmoteEdge = 2;
+constexpr int KindSize = 32;
+constexpr int CardPadding = 10;
+constexpr int CardTop = 8;
 constexpr int TextLimit = 1000;
 constexpr int ReasonLimit = 300;
-constexpr int PictureWidth = 196;
-constexpr int PictureHeight = 88;
-constexpr int NearEnd = 30;
-constexpr int FaceSize = 28;
-constexpr int FaceColumn = FaceSize + 8;
 constexpr qint64 GroupGap = 7 * 60;
-constexpr int ChipHeight = 22;
-constexpr int ChipPadding = 5;
-constexpr int EmoteButton = 28;
-constexpr QSize ReactButton(28, 24);
-constexpr QColor Turquoise(0x3a, 0x7a, 0x80);
+const QString Greeting = ":smile:";
 
 qint64 idOf(const QJsonValue &message)
 {
     return message.toObject().value("id").toInteger();
 }
 
-QPixmap avatarOf(const QString &name, const QPixmap &face, qreal ratio)
+QPixmap avatarOf(const QList<QPixmap> &faces, const QString &status, int size, qreal ratio)
 {
-    QPixmap pixmap(QSize(HeaderAvatar, HeaderAvatar) * ratio);
+    const int edge = status.isEmpty() ? 0 : 2;
+    QPixmap pixmap(QSize(size + edge, size + edge) * ratio);
     pixmap.setDevicePixelRatio(ratio);
     pixmap.fill(Qt::transparent);
     QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing);
-    paintAvatar(painter, QRect(0, 0, HeaderAvatar, HeaderAvatar), name, face);
+    paintAvatar(painter, QRect(0, 0, size, size), faces, status);
     return pixmap;
-}
-
-QImage cropped(const QByteArray &bytes)
-{
-    QImage image;
-    if (!image.loadFromData(bytes)) return {};
-    image = image.scaled(PictureWidth, PictureHeight, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    return image.copy((image.width() - PictureWidth) / 2, (image.height() - PictureHeight) / 2, PictureWidth, PictureHeight);
 }
 
 QString timeText(const QDateTime &time, const QString &format)
@@ -93,220 +77,55 @@ QString timeText(const QDateTime &time, const QString &format)
     return QLocale(Languages::current()).toString(time, format).toHtmlEscaped();
 }
 
-QPixmap chip(const QString &emote, int count, bool mine, QFont font, qreal ratio)
+QString dateFormat(bool year)
 {
-    font.setPixelSize(12);
-    font.setBold(true);
-    const QString number = QString::number(count);
-    const int width = ChipPadding * 3 + Emotes::Small + QFontMetrics(font).horizontalAdvance(number);
-    QPixmap pixmap(QSize(width, ChipHeight) * ratio);
-    pixmap.setDevicePixelRatio(ratio);
-    pixmap.fill(QColor(Theme::color("chat-card")));
-    QPainter painter(&pixmap);
-    if (mine) {
-        QColor tint = Turquoise;
-        tint.setAlpha(90);
-        painter.fillRect(0, 0, width, ChipHeight, tint);
-        painter.setPen(Turquoise);
-        painter.drawRect(0, 0, width - 1, ChipHeight - 1);
-    }
-    painter.drawPixmap(ChipPadding, (ChipHeight - Emotes::Small) / 2, Emotes::picture(emote, Emotes::Small, ratio));
-    painter.setFont(font);
-    painter.setPen(QColor(Theme::color(mine ? "chat-mine" : "chat-text")));
-    painter.drawText(QRect(ChipPadding * 2 + Emotes::Small, 0, width, ChipHeight), Qt::AlignLeft | Qt::AlignVCenter, number);
-    return pixmap;
+    if (Languages::current().startsWith("es")) return year ? "d 'de' MMMM 'de' yyyy" : "d 'de' MMMM";
+    return year ? "d MMMM yyyy" : "d MMMM";
 }
 
-struct Sender
+QString colored(const QString &color, const QString &html)
 {
-    qint64 id;
-    QString name;
-};
+    return "<span style=\"color:" + Theme::color(color) + ";\">" + html + "</span>";
+}
 
-class ChatView : public QTextBrowser
+QString table(int width, const QString &rows, const QString &color = {})
+{
+    return "<table width=\"" + QString::number(width) + "\" cellpadding=\"0\" cellspacing=\"0\"" + (color.isEmpty() ? QString() : " bgcolor=\"" + color + "\"") + ">" + rows + "</table>";
+}
+
+}
+
+class CutLabel : public QLabel
 {
 public:
-    explicit ChatView(Social *social)
-        : m_social(social)
+    CutLabel()
     {
+        setTextFormat(Qt::PlainText);
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     }
 
-    QRect rowOf(int message) const
+    void setFull(const QString &text)
     {
-        QRectF row;
-        for (QTextBlock block = document()->begin(); block.isValid(); block = block.next()) {
-            if (block.userState() != message) continue;
-            QTextFrame *frame = QTextCursor(block).currentFrame();
-            row |= frame == document()->rootFrame() ? document()->documentLayout()->blockBoundingRect(block)
-                                                    : document()->documentLayout()->frameBoundingRect(frame);
-        }
-        return QRect(0, int(row.top()) - verticalScrollBar()->value() - 1, viewport()->width(), int(std::ceil(row.height())) + 3);
-    }
-
-    int messageUnder(const QPoint &point) const
-    {
-        const int message = cursorForPosition(point).block().userState();
-        return message >= 0 && rowOf(message).contains(point) ? message : -1;
-    }
-
-    void track(const QPoint &point)
-    {
-        const int message = viewport()->rect().contains(point) ? messageUnder(point) : -1;
-        if (message == m_row) return;
-        m_row = message;
-        viewport()->update();
-    }
-
-    int newTop() const
-    {
-        return m_new.isValid() ? int(document()->documentLayout()->blockBoundingRect(m_new).top()) : -1;
-    }
-
-    void showHtml(const QString &html, const QList<Sender> &senders)
-    {
-        m_faces.clear();
-        m_new = {};
-        m_row = -1;
-        hover({});
-        setHtml(html);
-        QTextDocument *text = document();
-        QTextCursor cursor(text);
-        int message = -1;
-        for (QTextBlock block = text->begin(); block.isValid(); block = block.next()) {
-            bool marked = false;
-            for (auto piece = block.begin(); !piece.atEnd(); ++piece) {
-                for (const QString &name : piece.fragment().charFormat().anchorNames()) {
-                    if (name == "new") m_new = block;
-                    if (!name.startsWith('m')) continue;
-                    marked = true;
-                    message = name.section('.', 0, 0).mid(1).toInt();
-                    const int face = name.section('.', 1).toInt();
-                    if (face >= 0) m_faces.append({block, senders.at(face)});
-                }
-            }
-            block.setUserState(block.blockFormat().alignment() & Qt::AlignHCenter ? -1 : message);
-            if (!marked) continue;
-            cursor.setPosition(block.position());
-            cursor.deleteChar();
-        }
-        for (QTextFrame *card : text->rootFrame()->childFrames()) {
-            QTextFrameFormat format = card->frameFormat();
-            format.setLeftMargin(FaceColumn);
-            card->setFrameFormat(format);
-        }
+        m_full = text;
+        cut();
     }
 
 protected:
-    void mouseMoveEvent(QMouseEvent *event) override
+    void resizeEvent(QResizeEvent *event) override
     {
-        QTextBrowser::mouseMoveEvent(event);
-        track(event->position().toPoint());
-        const QString anchor = anchorAt(event->position().toPoint());
-        viewport()->setCursor(anchor.isEmpty() ? Qt::IBeamCursor : Qt::ArrowCursor);
-        if (anchor != m_anchor) hover(anchor);
-    }
-
-    void leaveEvent(QEvent *event) override
-    {
-        QTextBrowser::leaveEvent(event);
-        hover({});
-        track({-1, -1});
-    }
-
-    void scrollContentsBy(int dx, int dy) override
-    {
-        QTextBrowser::scrollContentsBy(dx, dy);
-        if (m_row >= 0) track(viewport()->mapFromGlobal(QCursor::pos()));
-    }
-
-    QVariant loadResource(int type, const QUrl &url) override
-    {
-        return url.scheme() == "emote" ? QVariant(Emotes::resource(url, devicePixelRatioF())) : QTextBrowser::loadResource(type, url);
-    }
-
-    QMimeData *createMimeDataFromSelection() const override
-    {
-        static const QRegularExpression gaps("\\n{2,}");
-        auto *data = new QMimeData;
-        data->setText(Emotes::textOf(textCursor()).replace(gaps, "\n").trimmed());
-        return data;
-    }
-
-    void paintEvent(QPaintEvent *event) override
-    {
-        if (m_row >= 0) QPainter(viewport()).fillRect(rowOf(m_row), Theme::dark() ? QColor(255, 255, 255, 14) : QColor(0, 0, 0, 12));
-        QTextBrowser::paintEvent(event);
-        QPainter painter(viewport());
-        const int scrolled = verticalScrollBar()->value();
-        for (const auto &[block, sender] : std::as_const(m_faces)) {
-            const QRectF line = document()->documentLayout()->blockBoundingRect(block);
-            const QRect circle(int(document()->documentMargin()), int(line.top()) - scrolled + 2, FaceSize, FaceSize);
-            if (circle.intersects(event->rect())) paintAvatar(painter, circle, sender.name, m_social->faceOf(sender.id));
-        }
-        if (m_new.isValid()) {
-            const QRectF row = document()->documentLayout()->blockBoundingRect(m_new);
-            const QTextLine text = m_new.layout()->lineAt(0);
-            const int middle = int(row.top() + text.y() + text.height() / 2) - scrolled;
-            const int left = int(row.left() + text.naturalTextRect().left()) - 8;
-            const int right = int(row.left() + text.naturalTextRect().right()) + 8;
-            const QColor line(Theme::color("chat-new"));
-            painter.fillRect(QRect(QPoint(8, middle), QPoint(left, middle)), line);
-            painter.fillRect(QRect(QPoint(right, middle), QPoint(viewport()->width() - 9, middle)), line);
-        }
-        if (m_anchor.startsWith("react:")) painter.fillRect(chipRect(), Theme::dark() ? QColor(255, 255, 255, 45) : QColor(0, 0, 0, 30));
+        QLabel::resizeEvent(event);
+        cut();
     }
 
 private:
-    QTextCursor anchorText() const
+    void cut()
     {
-        for (QTextBlock block = document()->begin(); block.isValid(); block = block.next()) {
-            for (auto piece = block.begin(); !piece.atEnd(); ++piece) {
-                if (piece.fragment().charFormat().anchorHref() != m_anchor) continue;
-                QTextCursor cursor(document());
-                cursor.setPosition(piece.fragment().position());
-                cursor.setPosition(piece.fragment().position() + piece.fragment().length(), QTextCursor::KeepAnchor);
-                return cursor;
-            }
-        }
-        return {};
+        setText(fontMetrics().elidedText(m_full, Qt::ElideRight, width()));
+        setToolTip(text() == m_full ? QString() : Qt::convertFromPlainText(m_full));
     }
 
-    QRect chipRect() const
-    {
-        const QTextCursor text = anchorText();
-        if (text.isNull()) return {};
-        const QTextBlock block = document()->findBlock(text.selectionStart());
-        const QTextLine line = block.layout()->lineForTextPosition(text.selectionStart() - block.position());
-        if (!line.isValid()) return {};
-        const QPointF origin = document()->documentLayout()->blockBoundingRect(block).topLeft();
-        const int left = int(origin.x() + line.cursorToX(text.selectionStart() - block.position()));
-        const int right = int(origin.x() + line.cursorToX(text.selectionEnd() - block.position()));
-        return QRect(left, int(origin.y() + line.y() + line.ascent()) - ChipHeight - verticalScrollBar()->value(), right - left, ChipHeight);
-    }
-
-    void hover(const QString &anchor)
-    {
-        m_anchor = anchor;
-        QList<ExtraSelection> lit;
-        if (!anchor.isEmpty() && !anchor.startsWith("react:")) {
-            ExtraSelection link;
-            link.cursor = anchorText();
-            link.format.setForeground(QColor(Theme::color("chat-mine")));
-            link.format.setFontUnderline(true);
-            lit.append(link);
-        }
-        setExtraSelections(lit);
-        viewport()->update();
-    }
-
-    QString m_anchor;
-    int m_row = -1;
-    Social *m_social;
-    QTextBlock m_new;
-    QList<std::pair<QTextBlock, Sender>> m_faces;
+    QString m_full;
 };
-
-}
 
 ChatWindow::ChatWindow(qint64 chat, Social *social, FriendsPanel *friends, std::function<Place(const QString &)> placeOf, QWidget *parent)
     : QFrame(parent)
@@ -316,102 +135,114 @@ ChatWindow::ChatWindow(qint64 chat, Social *social, FriendsPanel *friends, std::
     , m_chat(chat)
     , m_header(new QFrame)
     , m_avatar(new QLabel)
-    , m_name(new QLabel)
+    , m_name(new CutLabel)
     , m_menu(new QToolButton)
-    , m_minimize(new QToolButton)
     , m_close(new QToolButton)
-    , m_join(new QPushButton)
-    , m_view(new ChatView(social))
+    , m_line(new CutLabel)
+    , m_join(new QToolButton)
+    , m_view(new ChatView(social, Width - 2))
     , m_error(new QLabel)
     , m_emote(new QToolButton)
-    , m_react(new QToolButton(m_view->viewport()))
+    , m_tools(new QFrame(m_view->viewport()))
+    , m_react(new QToolButton)
+    , m_options(new QToolButton)
     , m_picker(new EmotePicker(this))
-    , m_input(new ChatInput(EmoteButton + 8))
+    , m_input(new ChatInput(InputHeight))
 {
     setObjectName("chatWindow");
-    setFixedSize(Width, HeaderHeight + MessagesMin + InputHeight);
+    setFixedSize(Width, Height);
     m_header->setObjectName("chatHeader");
     m_header->setFixedHeight(HeaderHeight);
-    m_header->installEventFilter(this);
     m_name->setObjectName("chatName");
-    m_name->setTextFormat(Qt::PlainText);
-    m_name->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    m_menu->setIcon(QIcon(":/settings.svg"));
-    m_minimize->setIcon(QIcon(":/icons/compress.svg"));
-    m_close->setObjectName("chatClose");
-    m_close->setText(QString(QChar(0x00d7)));
-    for (QToolButton *button : {m_menu, m_minimize, m_close}) {
-        button->setIconSize(QSize(12, 12));
-        button->setFocusPolicy(Qt::NoFocus);
-    }
+    m_line->setObjectName("chatLine");
+    m_join->setObjectName("rowJoin");
+    auto *names = new QVBoxLayout;
+    names->setSpacing(0);
+    names->addStretch();
+    names->addWidget(m_name);
+    names->addWidget(m_line);
+    names->addStretch();
     auto *head = new QHBoxLayout(m_header);
-    head->setContentsMargins(8, 0, 4, 0);
-    head->setSpacing(2);
+    head->setContentsMargins(Side, 0, Side - (ToolSize - 12) / 2, 1);
+    head->setSpacing(0);
     head->addWidget(m_avatar);
-    head->addSpacing(6);
-    head->addWidget(m_name, 1);
+    head->addSpacing(8);
+    head->addLayout(names, 1);
+    head->addSpacing(4);
+    head->addWidget(m_join);
+    head->addSpacing(4);
     head->addWidget(m_menu);
-    head->addWidget(m_minimize);
     head->addWidget(m_close);
 
-    m_join->setObjectName("chatJoin");
-    m_join->setFocusPolicy(Qt::NoFocus);
-    m_view->setObjectName("chatMessages");
-    m_view->setFrameShape(QFrame::NoFrame);
-    m_view->setOpenLinks(false);
-    m_view->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
-    m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_view->viewport()->installEventFilter(this);
-    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
-    m_view->document()->setDocumentMargin(10);
     m_error->setObjectName("chatError");
     m_error->setTextFormat(Qt::PlainText);
     m_error->setWordWrap(true);
+    m_error->setContentsMargins(Side, 6, Side, 0);
     m_error->hide();
     m_input->setObjectName("chatInput");
-    m_input->setFixedHeight(InputHeight);
-    m_input->setFrameShape(QFrame::NoFrame);
     m_input->setTabChangesFocus(true);
     m_input->installEventFilter(this);
-    m_emote->setObjectName("chatEmote");
-    m_emote->setIconSize(QSize(18, 18));
-    m_emote->setFixedSize(EmoteButton, EmoteButton);
-    m_react->setObjectName("chatReact");
-    m_react->setIconSize(QSize(14, 14));
-    m_react->setFixedSize(ReactButton);
-    m_react->hide();
-    for (QToolButton *button : {m_emote, m_react}) {
+
+    m_tools->setObjectName("chatTools");
+    auto *tools = new QHBoxLayout(m_tools);
+    tools->setContentsMargins(1, 1, 1, 1);
+    tools->setSpacing(0);
+    tools->addWidget(m_react);
+    tools->addWidget(m_options);
+    m_tools->hide();
+    for (QToolButton *button : {m_menu, m_close, m_react, m_options, m_emote}) {
+        button->setObjectName("chatTool");
+        button->setAutoRaise(true);
+        button->setIconSize(QSize(16, 16));
+        button->setFixedSize(ToolSize, ToolSize);
         button->setFocusPolicy(Qt::NoFocus);
         button->setCursor(Qt::ArrowCursor);
-        button->setProperty("opensEmotes", true);
     }
+    m_join->setAutoRaise(true);
+    m_join->setProperty("plain", true);
+    m_join->setFixedSize(ToolSize, ToolSize);
+    m_join->setFocusPolicy(Qt::NoFocus);
+    for (QToolButton *button : {m_join, m_close}) button->setIconSize(QSize(12, 12));
+    for (QToolButton *button : {m_menu, m_options}) button->setText(QString::fromUtf8("\u2022\u2022\u2022"));
+    for (QToolButton *button : {m_react, m_emote}) button->setProperty("opensEmotes", true);
     auto *corner = new QHBoxLayout(m_input);
-    corner->setContentsMargins(0, 0, 6, 0);
-    corner->addWidget(m_emote, 0, Qt::AlignRight | Qt::AlignVCenter);
+    corner->setContentsMargins(0, 0, EmoteEdge, EmoteEdge);
+    m_input->verticalScrollBar()->installEventFilter(this);
+    corner->addWidget(m_emote, 0, Qt::AlignRight | Qt::AlignBottom);
 
+    auto *foot = new QHBoxLayout;
+    foot->setContentsMargins(Side, 6, Side, Side);
+    foot->addWidget(m_input);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(1, 1, 1, 0);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(m_header);
-    layout->addWidget(m_join);
     layout->addWidget(m_view, 1);
     layout->addWidget(m_error);
-    layout->addWidget(m_input);
+    layout->addLayout(foot);
 
     connect(m_close, &QToolButton::clicked, this, &ChatWindow::closed);
-    connect(m_minimize, &QToolButton::clicked, this, &ChatWindow::minimized);
     connect(m_menu, &QToolButton::clicked, this, &ChatWindow::showChatMenu);
     connect(m_view, &QTextBrowser::anchorClicked, this, [this](const QUrl &url) { follow(url.toString()); });
     connect(m_view, &QWidget::customContextMenuRequested, this, &ChatWindow::showMenu);
     connect(m_emote, &QToolButton::clicked, this, [this]() { pickEmote(0); });
     connect(m_react, &QToolButton::clicked, this, [this]() { pickEmote(m_hovered); });
+    connect(m_options, &QToolButton::clicked, this, [this]() {
+        QMenu menu(window());
+        fillMessageMenu(&menu, messageOf(m_hovered));
+        if (!menu.isEmpty()) menu.exec(m_options->mapToGlobal(QPoint(0, m_options->height())));
+    });
     connect(m_picker, &EmotePicker::chosen, this, [this](const QString &emote) {
         if (m_reactTo) react(m_reactTo, emote);
         else insertEmote(emote);
     });
     connect(m_input, &QTextEdit::textChanged, this, &ChatWindow::suggest);
-    connect(m_view->verticalScrollBar(), &QScrollBar::valueChanged, m_react, &QWidget::hide);
-    connect(m_join, &QPushButton::clicked, this, [this]() {
+    connect(m_view->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int value) {
+        m_tools->hide();
+        if (value == 0) loadOlder();
+    });
+    connect(m_join, &QToolButton::clicked, this, [this]() {
         if (const Friend *person = m_social->friendIn(m_chat)) emit joinRequested(person->address, person->title);
         else if (const Crew *crew = m_social->crewIn(m_chat)) emit joinRequested(crew->place, crew->placeTitle);
     });
@@ -426,51 +257,63 @@ QString ChatWindow::title() const
     return {};
 }
 
-QPixmap ChatWindow::face() const
+QList<QPixmap> ChatWindow::faces() const
 {
-    const Friend *person = m_social->friendIn(m_chat);
-    return person ? m_social->faceOf(person->id) : QPixmap();
+    if (const Friend *person = m_social->friendIn(m_chat)) return {m_social->faceOf(person->id)};
+    if (const Crew *crew = m_social->crewIn(m_chat)) return m_social->facesOf(*crew);
+    return {};
 }
 
 void ChatWindow::refresh()
 {
     const QString name = title();
     if (name.isEmpty()) return;
-    m_name->setText(name);
-    m_name->setToolTip(name);
-    m_avatar->setPixmap(avatarOf(name, face(), devicePixelRatioF()));
-    m_view->viewport()->update();
-    m_menu->setToolTip(tr("Options"));
-    m_minimize->setToolTip(tr("Minimize"));
-    m_close->setToolTip(tr("Close"));
-    m_input->setPlaceholderText(tr("Write a message"));
-    m_emote->setIcon(Theme::icon(":/icons/emote.svg"));
-    m_emote->setToolTip(tr("Emotes"));
-    m_emote->setAccessibleName(m_emote->toolTip());
-    m_react->setIcon(Theme::icon(":/icons/emote.svg"));
-    m_react->setToolTip(tr("Add reaction"));
-    m_react->setAccessibleName(m_react->toolTip());
     const Friend *person = m_social->friendIn(m_chat);
     const Crew *crew = m_social->crewIn(m_chat);
-    const QString address = person ? person->address : crew->place;
-    const QString place = person ? person->title : crew->placeTitle;
-    const QString join = place.isEmpty() ? tr("Join the game") : tr("Join %1").arg(place);
-    m_join->setText(m_join->fontMetrics().elidedText(join, Qt::ElideRight, Width - 32).replace('&', "&&"));
-    m_join->setToolTip(join);
-    m_join->setVisible(!address.isEmpty());
-    fit();
+    m_name->setFull(name);
+    m_avatar->setPixmap(avatarOf(faces(), person ? person->status : QString(), ChatView::FaceSize, devicePixelRatioF()));
+    m_view->viewport()->update();
+    drawIcons();
+    m_menu->setToolTip(tr("Options"));
+    m_close->setToolTip(tr("Close"));
+    m_input->setPlaceholderText(m_input->fontMetrics().elidedText(tr("Message %1").arg(name), Qt::ElideRight, Width - Side * 2 - InputHeight - CardPadding * 2));
+    m_emote->setToolTip(tr("Emotes"));
+    m_react->setToolTip(tr("Add reaction"));
+    m_options->setToolTip(tr("Options"));
+    m_join->setToolTip(tr("Join"));
+    for (QToolButton *button : {m_menu, m_close, m_react, m_options, m_emote, m_join}) button->setAccessibleName(button->toolTip());
+
+    const QString line = person ? FriendsPanel::lineOf(*person) : FriendsPanel::lineOf(*crew);
+    m_line->setFull(line);
+    m_line->setVisible(!line.isEmpty());
+    m_join->setVisible(!(person ? person->address : crew->place).isEmpty());
     const qint64 revision = person ? person->revision : crew->revision;
     if (revision == m_revision) return;
     m_revision = revision;
     load();
 }
 
+void ChatWindow::redraw()
+{
+    const bool invited = std::any_of(m_messages.cbegin(), m_messages.cend(), [](const QJsonValue &message) { return message.toObject().value("kind").toString() == "join"; });
+    if (m_loaded && invited && !m_view->textCursor().hasSelection()) render(true);
+}
+
+void ChatWindow::drawIcons()
+{
+    m_join->setIcon(joinIcon(true, 12, devicePixelRatioF()));
+    m_close->setIcon(Theme::toolIcon(":/close.svg", 12));
+    for (QToolButton *button : {m_react, m_emote}) button->setIcon(Theme::toolIcon("emote", 16));
+}
+
 void ChatWindow::blink(bool on)
 {
     if (m_header->property("blink").toBool() == on) return;
     m_header->setProperty("blink", on);
-    m_header->style()->unpolish(m_header);
-    m_header->style()->polish(m_header);
+    for (QWidget *part : QList<QWidget *>{m_header, m_name, m_line, m_menu}) {
+        part->style()->unpolish(part);
+        part->style()->polish(part);
+    }
 }
 
 void ChatWindow::write()
@@ -487,30 +330,16 @@ void ChatWindow::showError(const QString &error)
 {
     m_error->setText(error);
     m_error->setVisible(!error.isEmpty());
-    fit();
 }
 
 void ChatWindow::setLimit(int height)
 {
-    if (height == m_limit) return;
-    m_limit = height;
-    fit();
+    setFixedHeight(std::min(Height, height));
 }
 
-void ChatWindow::fit()
+void ChatWindow::loadOlder()
 {
-    int extra = HeaderHeight + InputHeight + 1;
-    if (!m_join->isHidden()) extra += m_join->sizeHint().height();
-    if (!m_error->isHidden()) extra += m_error->heightForWidth(Width);
-    int height = extra + std::clamp(int(std::ceil(m_view->document()->size().height())), MessagesMin, MessagesMax);
-    if (m_limit > 0) height = std::min(height, m_limit);
-    if (height == this->height()) return;
-    const bool atEnd = m_view->verticalScrollBar()->maximum() - m_view->verticalScrollBar()->value() < NearEnd;
-    setFixedHeight(height);
-    emit resized();
-    layout()->activate();
-    if (m_picker->isVisible()) placePicker();
-    if (atEnd) m_view->verticalScrollBar()->setValue(m_view->verticalScrollBar()->maximum());
+    if (m_more && !m_loading && !m_rendering && isVisible()) load(idOf(m_messages.first()));
 }
 
 void ChatWindow::load(qint64 before)
@@ -557,42 +386,99 @@ void ChatWindow::take(const QJsonObject &page, bool older)
     }
     render(older);
     markSeen();
+    if (m_view->verticalScrollBar()->maximum() == 0) loadOlder();
 }
 
-QString ChatWindow::card(const QString &intro, const QString &content) const
+QString ChatWindow::intro() const
 {
-    return "<span style=\"color:" + Theme::color("chat-muted") + ";\">" + intro + "</span></p><table width=\"100%\" cellpadding=\"6\" cellspacing=\"0\" bgcolor=\"" + Theme::color("chat-card") + "\"><tr><td>" + content + "</td></tr></table>";
+    m_view->setPicture("intro:", avatarOf(faces(), {}, IntroAvatar, devicePixelRatioF()));
+    QString html = "<p><img src=\"intro:\"></p><p style=\"margin-top:6px;\"><b>" + title().toHtmlEscaped() + "</b></p>";
+    if (m_messages.isEmpty() && m_sending.isEmpty())
+        html += "<p>" + colored("muted", tr("No messages yet")) + "</p><p style=\"margin-top:8px;\">" + m_view->buttonTo("hi:", tr("Say hi"), false) + "</p>";
+    return html;
 }
 
-QString ChatWindow::body(const QJsonObject &message) const
+QString ChatWindow::inviteCard(const QString &name, const QString &address, const QString &id, bool mine) const
 {
-    const QString text = message.value("text").toString().toHtmlEscaped();
+    const Place place = m_placeOf ? m_placeOf(address) : Place();
+    const int width = m_view->textWidth();
+    const qreal ratio = devicePixelRatioF();
+    const QString side = QString::number(CardPadding) + "px";
+    const QSize button = m_view->buttonSize(tr("Join"), true);
+    const int room = mine ? width - CardPadding : width - button.width() - CardPadding * 2;
+    QString rows;
+    if (QPixmap picture; picture.loadFromData(place.picture)) {
+        picture = TileGrid::cover(picture, QSize(width, width * TileGrid::ShareImage.height() / TileGrid::ShareImage.width()) * ratio);
+        picture.setDevicePixelRatio(ratio);
+        m_view->setPicture("place:" + id, picture);
+        rows = "<tr><td><img src=\"place:" + id + "\"></td></tr>";
+    }
+    QFont bold = font();
+    bold.setBold(true);
+    QString words = "<p><b>" + QFontMetrics(bold).elidedText(name, Qt::ElideRight, room - CardPadding).toHtmlEscaped() + "</b></p>";
+    if (place.players >= 0) words += "<p>" + colored("muted", tr("%n player(s)", nullptr, place.players)) + "</p>";
+    words = " style=\"padding:" + QString::number(CardTop) + "px 0 " + QString::number(CardTop) + "px " + side + ";\">" + words + "</td>";
+    if (mine) {
+        rows += "<tr><td" + words + "</tr>";
+    } else {
+        const int above = CardTop + (fontMetrics().height() * (place.players >= 0 ? 2 : 1) - button.height()) / 2;
+        rows += "<tr><td>" + table(width, "<tr><td width=\"" + QString::number(room) + "\"" + words + "<td align=\"right\" style=\"padding:" + QString::number(above)
+            + "px " + side + " 0 0;\">" + m_view->buttonTo("join:" + id, tr("Join"), true) + "</td></tr>") + "</td></tr>";
+    }
+    return table(width + ChatView::Indent, rows, Theme::color("field"));
+}
+
+QString ChatWindow::shareCard(const QString &name, const ImportRequest &request, const QString &id, bool mine) const
+{
+    const bool map = request.kind == "map", avatar = request.kind == "avatar";
+    const qreal ratio = devicePixelRatioF();
+    const int width = m_view->textWidth();
+    const QString side = QString::number(CardPadding) + "px";
+    QPixmap tile(QSize(KindSize, KindSize) * ratio);
+    tile.setDevicePixelRatio(ratio);
+    tile.fill(QColor(Theme::color("button")));
+    QPainter painter(&tile);
+    painter.drawPixmap((KindSize - 16) / 2, (KindSize - 16) / 2, Theme::glyph(map ? "globe" : avatar ? "user" : "cube", QColor(Theme::color("text")), 16, ratio));
+    painter.end();
+    m_view->setPicture("kind:" + request.kind, tile);
+    QFont bold = font();
+    bold.setBold(true);
+    const QString what = map ? tr("Map") : avatar ? tr("Avatar") : request.kind == "item" ? tr("Item") : tr("Model");
+    QString rows = "<tr><td>" + table(width, "<tr><td width=\"" + QString::number(KindSize + CardPadding * 2) + "\" style=\"padding:" + side + ";\"><img src=\"kind:" + request.kind
+        + "\"></td><td valign=\"middle\"><p><b>" + QFontMetrics(bold).elidedText(name, Qt::ElideRight, width - KindSize - CardPadding * 3).toHtmlEscaped() + "</b></p><p>"
+        + colored("muted", what) + "</p></td></tr>") + "</td></tr>";
+    if (!mine)
+        rows += "<tr><td style=\"padding:0 " + side + " " + side + " " + side + ";\">"
+            + m_view->buttonTo("import:" + id, map ? tr("Add to my worlds") : avatar ? tr("Add to my avatars") : tr("Add to my inventory"), false) + "</td></tr>";
+    return table(width + ChatView::Indent, rows, Theme::color("field"));
+}
+
+QString ChatWindow::cardOf(const QJsonObject &message) const
+{
     const QString kind = message.value("kind").toString();
     const QString link = message.value("link").toString();
+    const QString text = message.value("text").toString().simplified();
     const QString id = QString::number(idOf(message));
-    if (message.value("removed").toBool()) return "<i style=\"color:" + Theme::color("chat-muted") + ";\">" + tr("Message deleted") + "</i>";
+    const bool mine = message.value("sender").toInteger() == m_social->id();
+    if (message.value("removed").toBool()) return {};
     if (kind == "join") {
         const QString address = GameServer::addressOf(link);
-        if (address.isEmpty()) return "<i>" + tr("This invite does not work") + "</i>";
-        const Place place = m_placeOf ? m_placeOf(address) : Place();
-        QString content;
-        if (const QImage picture = cropped(place.picture); !picture.isNull()) {
-            m_view->document()->addResource(QTextDocument::ImageResource, QUrl("place:" + id), picture);
-            content = "<img src=\"place:" + id + "\"><br>";
-        }
+        if (address.isEmpty()) return {};
         const QString host = Tunnel::isAddress(address) ? Tunnel::display(Tunnel::code(address)) : QUrl(address).host();
-        content += "<b>" + (text.isEmpty() ? host.toHtmlEscaped() : text) + "</b>";
-        if (place.players >= 0) content += "<br>" + tr("%n playing now", nullptr, place.players);
-        return card(tr("invites you to play"), content + "<br><a href=\"join:" + id + "\">" + tr("Join") + "</a>");
+        return inviteCard(text.isEmpty() ? host : text, address, id, mine);
     }
-    if (kind == "share") {
-        const auto request = Links::importOf(link);
-        if (!request) return "<i>" + tr("This cannot be added") + "</i>";
-        const QString what = request->kind == "map" ? tr("Map") : request->kind == "avatar" ? tr("Avatar") : request->kind == "item" ? tr("Item") : tr("Model");
-        const QString label = request->kind == "map" ? tr("Add to my worlds") : request->kind == "avatar" ? tr("Add to my avatars") : tr("Add to my inventory");
-        return card(tr("sends you something"), "<b>" + text + "</b><br>" + what + "<br><a href=\"import:" + id + "\">" + label + "</a>");
-    }
-    return Emotes::toHtml(text).replace('\n', "<br>");
+    if (kind != "share") return {};
+    const auto request = Links::importOf(link);
+    return request ? shareCard(text, *request, id, mine) : QString();
+}
+
+QString ChatWindow::textOf(const QJsonObject &message) const
+{
+    const QString kind = message.value("kind").toString();
+    if (message.value("removed").toBool()) return colored("muted", tr("Message deleted"));
+    if (kind == "join") return colored("muted", tr("This invite does not work"));
+    if (kind == "share") return colored("muted", tr("This cannot be added"));
+    return Emotes::toHtml(message.value("text").toString().toHtmlEscaped()).replace('\n', "<br>");
 }
 
 QString ChatWindow::reactionsOf(const QJsonObject &message) const
@@ -602,79 +488,72 @@ QString ChatWindow::reactionsOf(const QJsonObject &message) const
         const QJsonObject reaction = value.toObject();
         const QString emote = reaction.value("emote").toString();
         if (!Emotes::names().contains(emote)) continue;
-        const QString key = QString::number(idOf(message)) + ":" + emote;
-        m_view->document()->addResource(QTextDocument::ImageResource, QUrl("chip:" + key),
-            chip(emote, int(reaction.value("names").toArray().size()), reaction.value("mine").toBool(), font(), devicePixelRatioF()));
-        chips += "<a href=\"react:" + key + "\"><img src=\"chip:" + key + "\"></a> ";
+        chips += m_view->chipTo("react:" + QString::number(idOf(message)) + ":" + emote, emote,
+            int(reaction.value("names").toArray().size()), reaction.value("mine").toBool());
     }
     return chips;
 }
 
 void ChatWindow::render(bool keepPlace)
 {
-    m_react->hide();
+    const QScopedValueRollback<bool> guard(m_rendering, true);
+    m_tools->hide();
     QScrollBar *bar = m_view->verticalScrollBar();
     const int value = bar->value();
     const int fromEnd = bar->maximum() - value;
-    const QString muted = Theme::color("chat-muted");
-    QString html = "<style>a { color: " + Theme::color("chat-name") + "; font-weight: bold; text-decoration: none; } p { margin: 0; }</style>";
-    if (m_more) html += "<p align=\"center\"><a href=\"older:\">" + tr("Show older messages") + "</a></p>";
-    if (m_messages.isEmpty() && m_sending.isEmpty())
-        html += "<p style=\"color:" + muted + ";\">" + tr("Say hi, or invite them to your game from the options above.") + "</p>";
+    const bool toEnd = !keepPlace && (m_view->atEnd() || !m_sending.isEmpty());
+    const QString indent = "margin-left:" + QString::number(ChatView::Indent) + "px;";
+    QString html = "<style>a { text-decoration: none; } p { margin: 0; }</style>";
+    if (m_loaded && !m_more) html += intro();
 
     const QDate today = QDate::currentDate();
-    QDateTime last;
+    QDateTime last, started;
     qint64 lastSender = -1;
     QString lastName;
-    QList<Sender> senders;
-    const QString indent = "margin-left:" + QString::number(FaceColumn) + "px;";
+    QList<ChatView::Row> rows;
     bool parted = false;
-    const auto add = [&](int index, qint64 sender, const QString &name, const QDateTime &sent, const QString &content, const QString &chips = {}) {
+    const auto add = [&](qint64 sender, const QString &name, const QDateTime &sent, bool fresh, const QString &text, const QString &card = {}, const QString &chips = {}) {
         const bool newDay = last.isValid() ? last.date() != sent.date() : sent.date() != today;
-        if (newDay) {
+        const bool part = fresh && !parted;
+        parted |= part;
+        if (newDay || part) {
             const QDate day = sent.date();
-            const QString label = day == today ? tr("Today") : day == today.addDays(-1) ? tr("Yesterday")
-                : timeText(sent, day.year() == today.year() ? "d MMMM" : "d MMMM yyyy");
-            html += "<p align=\"center\" style=\"margin-top:12px;color:" + muted + ";font-size:11px;font-weight:bold;\">" + label + "</p>";
+            const QString date = !newDay ? QString() : day == today ? tr("Today") : day == today.addDays(-1) ? tr("Yesterday")
+                : timeText(sent, day.year() == today.year() ? dateFormat(false) : "d MMM yyyy");
+            const QString label = !part ? date : "<b>" + (date.isEmpty() ? QString() : date + " &middot; ") + tr("New") + "</b>";
+            html += "<p align=\"center\" style=\"margin-top:12px;color:" + Theme::color(part ? "fresh" : "muted")
+                + ";\"><a name=\"" + (part ? "day.new" : "day") + "\">&nbsp;</a>" + label + "</p>";
         }
-        const auto mark = [index](qsizetype face) { return QStringLiteral("<a name=\"m%1.%2\">&#8203;</a>").arg(index).arg(face); };
-        const bool part = !parted && m_newAfter >= 0 && index >= 0 && isNew(m_messages.at(index).toObject(), m_newAfter);
-        if (part) {
-            parted = true;
-            html += "<p align=\"center\" style=\"margin-top:12px;color:" + Theme::color("chat-new") + ";font-size:11px;font-weight:bold;\"><a name=\"new\">&#8203;</a>" + tr("New messages") + "</p>";
-        }
-        const bool first = newDay || part || !last.isValid() || sender != lastSender || name != lastName || last.secsTo(sent) > GroupGap;
-        if (first) {
-            html += "<p style=\"" + indent + "margin-top:" + (part ? "6px" : last.isValid() || newDay ? "12px" : "0") + ";\">" + mark(senders.size())
-                + "<span style=\"font-weight:bold;color:" + Theme::color(sender == m_social->id() ? "chat-mine" : "chat-name") + ";\">" + name.toHtmlEscaped()
-                + "</span> <span style=\"color:" + muted + ";font-size:11px;\">&nbsp;" + timeText(sent, "HH:mm") + "</span></p>";
-            senders.append({sender, name});
-        }
-        html += "<p style=\"" + indent + "margin-top:" + (first ? "0" : "3px") + ";\">" + mark(-1) + content;
-        if (!content.endsWith("</table>")) html += "</p>";
-        if (!chips.isEmpty()) html += "<p style=\"" + indent + "margin-top:4px;margin-bottom:2px;\">" + chips + "</p>";
+        const bool first = newDay || part || !last.isValid() || sender != lastSender || name != lastName || started.secsTo(sent) > GroupGap;
+        if (first) started = sent;
+        const QString mark = "<a name=\"row." + QString::number(rows.size()) + "\">&nbsp;</a>";
+        if (first)
+            html += "<p style=\"" + indent + "margin-top:" + (part || newDay ? "8px" : html.contains("<p") ? "14px" : "0") + ";\">" + mark
+                + "<b>" + name.toHtmlEscaped() + "</b>" + colored("muted", "&nbsp;&nbsp;" + timeText(sent, "HH:mm")) + "</p>";
+        if (card.isEmpty()) html += "<p style=\"" + indent + "margin-top:" + (first ? "1px" : "4px") + ";\">" + mark + text + "</p>";
+        else html += (first ? QString() : "<p style=\"" + indent + "\">" + mark + "</p>") + card;
+        if (!chips.isEmpty()) html += "<p style=\"" + indent + "margin-top:4px;\">" + chips + "</p>";
+        rows.append({sender, timeText(sent, "HH:mm"), first});
         last = sent;
         lastSender = sender;
         lastName = name;
     };
-    for (int i = 0; i < m_messages.size(); ++i) {
-        const QJsonObject message = m_messages.at(i).toObject();
+    for (const QJsonValue &value : std::as_const(m_messages)) {
+        const QJsonObject message = value.toObject();
         const QString name = message.value("name").isString() ? message.value("name").toString() : tr("Deleted player");
-        add(i, message.value("sender").toInteger(), name, QDateTime::fromSecsSinceEpoch(message.value("sent").toInteger()), body(message), reactionsOf(message));
+        add(message.value("sender").toInteger(), name, QDateTime::fromSecsSinceEpoch(message.value("sent").toInteger()),
+            m_newAfter >= 0 && isNew(message, m_newAfter), textOf(message), cardOf(message), reactionsOf(message));
     }
     for (const QString &text : std::as_const(m_sending))
-        add(-1, m_social->id(), Settings::accountName(), QDateTime::currentDateTime(),
-            "<span style=\"color:" + muted + ";\">" + Emotes::toHtml(text.toHtmlEscaped()).replace('\n', "<br>") + "</span>");
-    static_cast<ChatView *>(m_view)->showHtml(html, senders);
-    fit();
-    const bool toEnd = !keepPlace && (fromEnd < NearEnd || !m_sending.isEmpty());
+        add(m_social->id(), Settings::accountName(), QDateTime::currentDateTime(), false, colored("muted", Emotes::toHtml(text.toHtmlEscaped()).replace('\n', "<br>")));
+    m_view->showHtml(html, rows);
     bar->setValue(toEnd ? bar->maximum() : keepPlace ? std::max(0, bar->maximum() - fromEnd) : value);
     showNew();
 }
 
 void ChatWindow::showNew()
 {
-    const int top = static_cast<ChatView *>(m_view)->newTop();
+    const int top = m_view->newTop();
     if (m_jump && top >= 0) m_view->verticalScrollBar()->setValue(top);
 }
 
@@ -687,6 +566,11 @@ void ChatWindow::send()
         return;
     }
     m_input->clear();
+    post(text);
+}
+
+void ChatWindow::post(const QString &text)
+{
     showError({});
     m_newAfter = -1;
     m_sending.append(text);
@@ -741,7 +625,7 @@ void ChatWindow::pickEmote(qint64 message)
 
 void ChatWindow::placePicker()
 {
-    m_picker->setGeometry(1, m_input->y() - m_picker->height(), width() - 2, m_picker->height());
+    m_picker->setGeometry(m_input->x(), m_input->y() - m_picker->height() - 6, m_input->width(), m_picker->height());
 }
 
 void ChatWindow::insertEmote(const QString &emote)
@@ -794,18 +678,13 @@ void ChatWindow::react(qint64 message, const QString &emote)
     }
 }
 
-void ChatWindow::showReactButton(const QPoint &point)
+void ChatWindow::showTools(const QPoint &point)
 {
-    const auto *view = static_cast<ChatView *>(m_view);
-    const int row = view->messageUnder(point);
+    const int row = m_view->rowUnder(point);
     const QJsonObject message = row < 0 || row >= m_messages.size() ? QJsonObject() : m_messages.at(row).toObject();
     m_hovered = message.value("removed").toBool() ? 0 : idOf(message);
-    if (!m_hovered) {
-        m_react->hide();
-        return;
-    }
-    m_react->move(m_view->viewport()->width() - m_react->width() - 6, std::max(2, view->rowOf(row).top()));
-    m_react->show();
+    m_tools->setVisible(m_hovered);
+    if (m_hovered) m_tools->move(m_view->viewport()->width() - m_tools->sizeHint().width() - Side, std::max(2, m_view->rowOf(row).top() - ToolSize / 2));
 }
 
 void ChatWindow::markSeen()
@@ -824,8 +703,8 @@ void ChatWindow::markSeen()
 
 void ChatWindow::follow(const QString &link)
 {
-    if (link == "older:") {
-        if (!m_messages.isEmpty()) load(idOf(m_messages.first()));
+    if (link == "hi:") {
+        post(Greeting);
         return;
     }
     const qint64 id = link.section(':', 1, 1).toLongLong();
@@ -846,56 +725,61 @@ void ChatWindow::follow(const QString &link)
     }
 }
 
+QJsonObject ChatWindow::messageOf(qint64 id) const
+{
+    for (const QJsonValue &message : m_messages)
+        if (idOf(message) == id) return message.toObject();
+    return {};
+}
+
 QJsonObject ChatWindow::messageAt(const QPoint &point) const
 {
-    const int found = m_view->cursorForPosition(point).block().userState();
-    return found < 0 || found >= m_messages.size() ? QJsonObject() : m_messages.at(found).toObject();
+    const int row = m_view->rowUnder(point);
+    return row < 0 || row >= m_messages.size() ? QJsonObject() : m_messages.at(row).toObject();
 }
 
 void ChatWindow::report(qint64 message)
 {
     QPointer<ChatWindow> self(this);
-    bool ok = false;
-    const QString reason = QInputDialog::getText(window(), tr("Report message"),
-        tr("The message goes to the OpenKogama team. What is wrong with it?"), QLineEdit::Normal, {}, &ok).trimmed();
-    if (!ok || !self) return;
-    m_social->call("report", {{"message", message}, {"reason", reason.left(ReasonLimit)}}, [self](bool ok, const QJsonObject &, const QString &error) {
+    const auto reason = Dialogs::text(window(), tr("Report message"), tr("The message goes to the OpenKogama team. What is wrong with it?"),
+        tr("Report"), ReasonLimit, {}, false);
+    if (!reason || !self) return;
+    m_social->call("report", {{"message", message}, {"reason", *reason}}, [self](bool ok, const QJsonObject &, const QString &error) {
         if (self) self->showError(ok ? tr("Reported, thank you.") : error);
     });
 }
 
+void ChatWindow::fillMessageMenu(QMenu *menu, const QJsonObject &message)
+{
+    const qint64 id = idOf(message);
+    if (!id || message.value("removed").toBool()) return;
+    Theme::decorate(menu->addAction(tr("Add reaction"), this, [this, id]() { pickEmote(id); }), "emote");
+    if (const QString text = message.value("text").toString(); !text.isEmpty())
+        Theme::decorate(menu->addAction(tr("Copy message"), this, [text]() { QApplication::clipboard()->setText(text); }), "copy");
+    if (message.value("sender").toInteger() == m_social->id())
+        Theme::decorate(menu->addAction(tr("Delete message"), this, [this, id]() { m_social->call("delete", {{"message", id}}); }), "trash");
+    else
+        Theme::decorate(menu->addAction(tr("Report message..."), this, [this, id]() { report(id); }), "flag");
+}
+
 void ChatWindow::showMenu(const QPoint &point)
 {
-    QMenu menu(this);
+    QMenu menu(window());
     if (m_view->textCursor().hasSelection()) Theme::decorate(menu.addAction(tr("Copy"), m_view, &QTextBrowser::copy), "copy");
-    const QJsonObject message = messageAt(point);
-    const qint64 id = message.value("id").toInteger();
-    if (id && !message.value("removed").toBool()) {
-        Theme::decorate(menu.addAction(tr("Add reaction"), this, [this, id]() { pickEmote(id); }), "emote");
-        if (const QString text = message.value("text").toString(); !text.isEmpty())
-            Theme::decorate(menu.addAction(tr("Copy message"), this, [text]() { QApplication::clipboard()->setText(text); }), "copy");
-        if (message.value("sender").toInteger() == m_social->id())
-            Theme::decorate(menu.addAction(tr("Delete message"), this, [this, id]() { m_social->call("delete", {{"message", id}}); }), "trash");
-        else
-            Theme::decorate(menu.addAction(tr("Report message..."), this, [this, id]() { report(id); }), "flag");
-    }
+    fillMessageMenu(&menu, messageAt(point));
     if (!menu.isEmpty()) menu.exec(m_view->viewport()->mapToGlobal(point));
 }
 
 void ChatWindow::showChatMenu()
 {
-    QMenu menu(this);
-    if (const Friend *person = m_social->friendIn(m_chat)) m_friends->fillFriendMenu(&menu, person->id);
+    QMenu menu(window());
+    if (const Friend *person = m_social->friendIn(m_chat)) m_friends->fillFriendMenu(&menu, person->id, true);
     else m_friends->fillCrewMenu(&menu, m_chat);
     menu.exec(m_menu->mapToGlobal(QPoint(0, m_menu->height())));
 }
 
 bool ChatWindow::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched == m_header && event->type() == QEvent::MouseButtonRelease && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
-        emit minimized();
-        return true;
-    }
     if (watched == m_view->viewport() && event->type() == QEvent::ToolTip) {
         const auto *help = static_cast<QHelpEvent *>(event);
         const QJsonObject message = messageAt(help->pos());
@@ -905,15 +789,18 @@ bool ChatWindow::eventFilter(QObject *watched, QEvent *event)
             for (const QJsonValue &value : message.value("reactions").toArray())
                 if (value.toObject().value("emote").toString() == emote)
                     for (const QJsonValue &name : value.toObject().value("names").toArray()) names.append(name.toString(tr("Deleted player")));
-            QToolTip::showText(help->globalPos(), ":" + emote + ": " + names.join(", "), m_view);
+            QToolTip::showText(help->globalPos(), Qt::convertFromPlainText(":" + emote + ": " + names.join(", ")), m_view);
             return true;
         }
-        if (message.isEmpty()) QToolTip::hideText();
-        else QToolTip::showText(help->globalPos(), timeText(QDateTime::fromSecsSinceEpoch(message.value("sent").toInteger()), "d MMMM yyyy, HH:mm"), m_view);
+        if (message.isEmpty() || !m_view->overTime(help->pos())) QToolTip::hideText();
+        else QToolTip::showText(help->globalPos(), timeText(QDateTime::fromSecsSinceEpoch(message.value("sent").toInteger()), dateFormat(true) + ", HH:mm"), m_view);
         return true;
     }
-    if (watched == m_view->viewport() && event->type() == QEvent::MouseMove) showReactButton(static_cast<QMouseEvent *>(event)->position().toPoint());
-    if (watched == m_view->viewport() && event->type() == QEvent::Leave) m_react->hide();
+    if (watched == m_view->viewport() && event->type() == QEvent::MouseMove) showTools(static_cast<QMouseEvent *>(event)->position().toPoint());
+    if (watched == m_view->viewport() && event->type() == QEvent::Leave) m_tools->hide();
+    if (watched == m_input->verticalScrollBar() && (event->type() == QEvent::Show || event->type() == QEvent::Hide))
+        m_input->layout()->setContentsMargins(0, 0, EmoteEdge + (event->type() == QEvent::Show ? m_input->verticalScrollBar()->sizeHint().width() : 0), EmoteEdge);
+    if (watched == m_input && event->type() == QEvent::Resize && m_picker->isVisible()) QTimer::singleShot(0, this, &ChatWindow::placePicker);
     if (watched == m_input && event->type() == QEvent::FocusIn) markSeen();
     if (watched == m_input && event->type() == QEvent::KeyPress) {
         const auto *key = static_cast<QKeyEvent *>(event);
@@ -938,7 +825,7 @@ bool ChatWindow::eventFilter(QObject *watched, QEvent *event)
             return true;
         }
         if (key->key() == Qt::Key_Escape) {
-            emit minimized();
+            emit closed();
             return true;
         }
     }
@@ -960,7 +847,7 @@ void ChatWindow::showEvent(QShowEvent *event)
     QFrame::showEvent(event);
     QTimer::singleShot(0, this, [this]() {
         render();
-        m_view->verticalScrollBar()->setValue(m_view->verticalScrollBar()->maximum());
+        m_view->toEnd();
         showNew();
         markSeen();
     });

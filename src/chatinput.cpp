@@ -1,17 +1,40 @@
 #include "chatinput.h"
 #include "emotes.h"
 
+#include <QAbstractTextDocumentLayout>
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QRegularExpression>
 #include <QScopedValueRollback>
 #include <QTextBlock>
+#include <algorithm>
+#include <cmath>
+
+namespace {
+
+constexpr int MostLines = 5;
+constexpr int Padding = 5;
+constexpr int Side = 3;
+
+}
 
 ChatInput::ChatInput(int corner)
 {
     setAcceptRichText(false);
-    setViewportMargins(0, 0, corner, 0);
+    setViewportMargins(Side, 0, corner, 0);
+    document()->setDocumentMargin(Padding);
     connect(this, &QTextEdit::textChanged, this, &ChatInput::drawEmotes);
+    connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged, this, &ChatInput::fit);
+    fit();
+}
+
+void ChatInput::fit()
+{
+    const int line = fontMetrics().lineSpacing();
+    const int text = int(std::ceil(document()->size().height()));
+    const int most = line * MostLines + Padding * 2;
+    setVerticalScrollBarPolicy(text > most ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff);
+    setFixedHeight(std::clamp(text, line + Padding * 2, most) + 2);
 }
 
 QString ChatInput::text() const

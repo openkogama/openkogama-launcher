@@ -524,16 +524,8 @@
         <translation>Параметры</translation>
     </message>
     <message>
-        <source>Minimize</source>
-        <translation>Свернуть</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>Закрыть</translation>
-    </message>
-    <message>
-        <source>Write a message</source>
-        <translation>Напишите сообщение</translation>
     </message>
     <message>
         <source>Emotes</source>
@@ -544,32 +536,12 @@
         <translation>Добавить реакцию</translation>
     </message>
     <message>
-        <source>Join the game</source>
-        <translation>Войти в игру</translation>
-    </message>
-    <message>
-        <source>Join %1</source>
-        <translation>Войти: %1</translation>
-    </message>
-    <message>
         <source>Message deleted</source>
         <translation>Сообщение удалено</translation>
     </message>
     <message>
         <source>This invite does not work</source>
         <translation>Это приглашение не работает</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n playing now</source>
-        <translation>
-            <numerusform>Сейчас играет: %n</numerusform>
-            <numerusform>Сейчас играет: %n</numerusform>
-            <numerusform>Сейчас играет: %n</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>invites you to play</source>
-        <translation>приглашает в игру</translation>
     </message>
     <message>
         <source>Join</source>
@@ -582,6 +554,26 @@
     <message>
         <source>Map</source>
         <translation>Карта</translation>
+    </message>
+    <message>
+        <source>Message %1</source>
+        <translation>Написать %1</translation>
+    </message>
+    <message>
+        <source>No messages yet</source>
+        <translation>Сообщений пока нет</translation>
+    </message>
+    <message>
+        <source>Say hi</source>
+        <translation>Поздороваться</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation>
+            <numerusform>%n игрок</numerusform>
+            <numerusform>%n игрока</numerusform>
+            <numerusform>%n игроков</numerusform>
+        </translation>
     </message>
     <message>
         <source>Avatar</source>
@@ -608,18 +600,6 @@
         <translation>Добавить в инвентарь</translation>
     </message>
     <message>
-        <source>sends you something</source>
-        <translation>отправляет вам кое-что</translation>
-    </message>
-    <message>
-        <source>Show older messages</source>
-        <translation>Показать старые сообщения</translation>
-    </message>
-    <message>
-        <source>Say hi, or invite them to your game from the options above.</source>
-        <translation>Поздоровайтесь или пригласите в свою игру через параметры выше.</translation>
-    </message>
-    <message>
         <source>Today</source>
         <translation>Сегодня</translation>
     </message>
@@ -628,8 +608,8 @@
         <translation>Вчера</translation>
     </message>
     <message>
-        <source>New messages</source>
-        <translation>Новые сообщения</translation>
+        <source>New</source>
+        <translation>Новые</translation>
     </message>
     <message>
         <source>Deleted player</source>
@@ -646,6 +626,10 @@
     <message>
         <source>The message goes to the OpenKogama team. What is wrong with it?</source>
         <translation>Сообщение увидит команда OpenKogama. Что с ним не так?</translation>
+    </message>
+    <message>
+        <source>Report</source>
+        <translation>Пожаловаться</translation>
     </message>
     <message>
         <source>Reported, thank you.</source>
@@ -1513,32 +1497,12 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Добавьте друга или создайте команду</translation>
     </message>
     <message>
-        <source>Add a friend by their name to see what they play and join them.</source>
-        <translation>Добавьте друга по имени, чтобы видеть, во что он играет, и заходить к нему.</translation>
-    </message>
-    <message>
-        <source>Sign in to see what your friends play, join them and chat.</source>
-        <translation>Войдите, чтобы видеть, во что играют друзья, заходить к ним и переписываться.</translation>
-    </message>
-    <message>
         <source>Sign in</source>
         <translation>Войти</translation>
     </message>
     <message>
-        <source>Ask</source>
-        <translation>Отправить</translation>
-    </message>
-    <message>
         <source>Ignore</source>
         <translation>Пропустить</translation>
-    </message>
-    <message>
-        <source>You added %1 in the game on %2. Send the friend request?</source>
-        <translation>Вы добавили %1 в игре на %2. Отправить запрос в друзья?</translation>
-    </message>
-    <message>
-        <source>Never ask from this server</source>
-        <translation>Не спрашивать с этого сервера</translation>
     </message>
     <message>
         <source>Cancel request</source>
@@ -1574,7 +1538,7 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Editing an avatar</source>
-        <translation>Редактирует аватар</translation>
+        <translation>Меняет аватар</translation>
     </message>
     <message>
         <source>Playing</source>
@@ -1621,14 +1585,6 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Заблокированные игроки</translation>
     </message>
     <message>
-        <source>Unblock:</source>
-        <translation>Разблокировать:</translation>
-    </message>
-    <message>
-        <source>Blocked players...</source>
-        <translation>Заблокированные игроки...</translation>
-    </message>
-    <message>
         <source>Join</source>
         <translation>Войти</translation>
     </message>
@@ -1641,6 +1597,10 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Добавить в команду</translation>
     </message>
     <message>
+        <source>Block %1? They won&apos;t be able to add or message you.</source>
+        <translation>Заблокировать %1? Этот игрок не сможет добавить вас и писать вам.</translation>
+    </message>
+    <message>
         <source>Mute</source>
         <translation>Без уведомлений</translation>
     </message>
@@ -1650,11 +1610,59 @@ Sign in or create a free account in your browser, then press Send your map again
     </message>
     <message>
         <source>Your status and picture</source>
-        <translation>Твой статус и фото</translation>
+        <translation>Ваш статус и фото</translation>
+    </message>
+    <message>
+        <source>No friends yet</source>
+        <translation>Пока нет друзей</translation>
+    </message>
+    <message>
+        <source>Sign in to play and chat with friends.</source>
+        <translation>Войдите, чтобы играть и общаться с друзьями.</translation>
+    </message>
+    <message>
+        <source>Playing now</source>
+        <translation>Сейчас играют</translation>
+    </message>
+    <message>
+        <source>You added %1 on %2. Add them here too?</source>
+        <translation>Вы добавили %1 на %2. Добавить и здесь?</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again on this server</source>
+        <translation>Больше не спрашивать на этом сервере</translation>
+    </message>
+    <message>
+        <source>New messages</source>
+        <translation>Новые сообщения</translation>
+    </message>
+    <message>
+        <source>Requests</source>
+        <translation>Запросы</translation>
+    </message>
+    <message>
+        <source>Crews</source>
+        <translation>Команды</translation>
+    </message>
+    <message>
+        <source>Sent requests</source>
+        <translation>Отправленные</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Создать</translation>
     </message>
     <message>
         <source>Picture from your avatar</source>
-        <translation>Фото с твоего аватара</translation>
+        <translation>Фото с вашего аватара</translation>
+    </message>
+    <message>
+        <source>Open your worlds and pick an avatar first.</source>
+        <translation>Сначала откройте свои миры и выберите аватар.</translation>
     </message>
     <message>
         <source>Remove picture</source>
@@ -1667,6 +1675,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Turn on notifications</source>
         <translation>Включить уведомления</translation>
+    </message>
+    <message>
+        <source>Unblock</source>
+        <translation>Разблокировать</translation>
     </message>
     <message>
         <source>Picture</source>
@@ -1685,20 +1697,16 @@ Sign in or create a free account in your browser, then press Send your map again
         <translation>Заблокировать...</translation>
     </message>
     <message>
-        <source>Block %1? They will not be able to add you or write to you.</source>
-        <translation>Заблокировать %1? Этот игрок не сможет добавлять вас и писать вам.</translation>
+        <source>Pin your game</source>
+        <translation>Закрепить свою игру</translation>
+    </message>
+    <message>
+        <source>Unpin the game</source>
+        <translation>Открепить игру</translation>
     </message>
     <message>
         <source>Unmute</source>
         <translation>Включить уведомления</translation>
-    </message>
-    <message>
-        <source>Make your game the crew&apos;s place</source>
-        <translation>Сделать свою игру местом команды</translation>
-    </message>
-    <message>
-        <source>Clear the crew&apos;s place</source>
-        <translation>Убрать место команды</translation>
     </message>
     <message>
         <source>Players</source>
@@ -1715,6 +1723,10 @@ Sign in or create a free account in your browser, then press Send your map again
     <message>
         <source>Rename crew</source>
         <translation>Переименовать команду</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Переименовать</translation>
     </message>
     <message>
         <source>Leave...</source>
@@ -3373,6 +3385,14 @@ Would you like to also download the closest KoGaMa %3 client (%4, %5)?</source>
     <message>
         <source>too many tries, wait a bit</source>
         <translation>слишком много попыток, подождите немного</translation>
+    </message>
+    <message>
+        <source>that picture is not allowed</source>
+        <translation>это изображение запрещено</translation>
+    </message>
+    <message>
+        <source>pictures cannot be checked right now, try again later</source>
+        <translation>сейчас нельзя проверить изображения, попробуйте позже</translation>
     </message>
 </context>
 <context>

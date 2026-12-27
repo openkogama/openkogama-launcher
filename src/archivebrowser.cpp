@@ -215,12 +215,15 @@ ArchiveBrowser::ArchiveBrowser(Kind kind, QWidget *parent)
     m_list->setObjectName(kind == Maps ? "archiveMapsList" : kind == Avatars ? "archiveAvatarsList" : kind == Items ? "archiveItemsList" : "archiveModelsList");
     TileGrid::setup(m_list, this);
     m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    layout->addWidget(m_list, 1);
 
     auto *line = new QFrame(this);
     line->setFrameShape(QFrame::HLine);
     line->setFrameShadow(QFrame::Sunken);
-    layout->addWidget(line);
+    auto *tiles = new QVBoxLayout;
+    tiles->setSpacing(0);
+    tiles->addWidget(m_list, 1);
+    tiles->addWidget(line);
+    layout->addLayout(tiles, 1);
 
     auto *actions = new QHBoxLayout;
     m_selected->setObjectName(kind == Maps ? "archiveSelectedMapLabel" : kind == Avatars ? "archiveSelectedAvatarLabel" : kind == Items ? "archiveSelectedItemLabel" : "archiveSelectedModelLabel");
