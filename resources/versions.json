@@ -2,6 +2,20 @@
     "schema": 2,
     "regama": [
         {
+            "id": "e7864aa7-924d-56c3-8b85-41c57c2931d3",
+            "version": "1.25.12.280",
+            "regama": "0.0.18",
+            "unityVersion": "6000.4.10f1",
+            "timestamp": 1798557321,
+            "il2cpp": true,
+            "zipSize": 59569082,
+            "unpackedSize": 160454287,
+            "sha256": "c3af23049d29892fa57d1972f960824fe07f9281f2edb96540f58604b6ff3965",
+            "urls": [
+                "https://cdn.regama.xyz/standalone/0.0.18/Regama.zip"
+            ]
+        },
+        {
             "id": "77c7bc23-f84c-5267-8add-c28406e4bf6f",
             "version": "1.25.12.280",
             "regama": "0.0.17",
